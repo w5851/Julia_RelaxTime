@@ -116,7 +116,7 @@ def render_spectra(source,mott,profile):
             threshold_label = r'$M_u+M_d$' if col == 0 else r'$M_u+M_s$'
             mass_label = r'$M_\pi$' if col == 0 else r'$M_K$'
             energy.text(.065, .80 if col == 0 else .805, threshold_label, transform=energy.transAxes, fontsize=13)
-            energy.text(.065, .17 if col == 0 else .54, mass_label, transform=energy.transAxes, fontsize=13)
+            energy.text(.065, .17 if col == 0 else .40, mass_label, transform=energy.transAxes, fontsize=13)
             for xi, style, mott_style in zip(SPECTRAL_XI, SPECTRAL_STYLES.styles[::2], SPECTRAL_STYLES.styles[1::2]):
                 subset=sorted([r for r in data if r['meson']==meson and abs(n(r,'xi')-xi)<1e-9],key=lambda r:n(r,'T_MeV'))
                 assert len(subset)==201
@@ -129,13 +129,13 @@ def render_spectra(source,mott,profile):
                     mec='white',mew=.45,ms=5.3,zorder=5,**mott_style.plot_kwargs())
             for row in range(2):
                 ax=axs[row,col]
-                ax.text(.97,.97,f'({chr(97+row*2+col)})'+(' Pion' if row==0 and col==0 else ' Kaon' if row==0 else ''),
+                ax.text(.97,.97,f'({chr(97+row*2+col)})'+(' Pion' if col==0 else ' Kaon'),
                     transform=ax.transAxes,ha='right',va='top',fontsize=11,fontweight='normal')
                 ax.set_xlim(100,280);ax.xaxis.set_major_locator(FixedLocator([100,150,200,250]))
-                ax.set_ylim((0,1000) if row==0 else (-40,650))
+                ax.set_ylim((0,1000) if row==0 else (-30,650))
                 ax.yaxis.set_major_locator(FixedLocator([0,400,800] if row==0 else [0,300,600]))
                 configure_axis_ticks(ax,profile)
-        axs[0,0].set_ylabel('Energy (MeV)',labelpad=7);axs[1,0].set_ylabel('Width (MeV)',labelpad=7)
+        axs[0,0].set_ylabel('Mass (MeV)',labelpad=7);axs[1,0].set_ylabel('Width (MeV)',labelpad=7)
         fig.align_ylabels()
         fig.supxlabel(r'$T$ (MeV)',x=.56,y=.012,fontsize=13)
         handles=[Line2D([],[],color=COLORS[i],ls=style,lw=1.4) for i,style in enumerate(('-','--','-.'))]
@@ -248,15 +248,23 @@ def render_mechanism(meta,profile):
             ids=[r['point_id'] for r in local];xs=[n(r,'xi') for r in local]
             pirows=[next(r for r in poles if r['point_id']==identifier and r['meson']=='pi') for identifier in ids]
             top=axs[0,col]
-            top.plot(xs,[n(r,'mass_MeV') for r in pirows],lw=1.25,ms=4.5,label=r'$M_\pi$',
+            masses=[n(r,'mass_MeV') for r in pirows];thresholds=[n(r,'threshold_MeV') for r in pirows]
+            top.plot(xs,masses,lw=1.25,ms=4.5,label=r'$M_\pi$',
                      **MECHANISM_LINES['pion_mass'].plot_kwargs())
-            top.plot(xs,[n(r,'threshold_MeV') for r in pirows],lw=1.15,label=r'$M_u+M_d$',
+            top.plot(xs,thresholds,lw=1.15,label=r'$M_u+M_d$',
                      **MECHANISM_LINES['pion_threshold'].plot_kwargs())
-            top.set_xticks(xs,[f'{x:.2f}'.replace('-', '\u2212') for x in xs]);top.set_xlabel(r'$\xi$')
+            # 居中窗口的端点不在主扫描网格上：空心中点标出这些精算点，刻度仍只落在
+            # Δξ=0.01 的网格点，否则两位小数标签会把 -0.044 与 -0.040 印成同一个数。
+            refined=[i for i,r in enumerate(local) if r.get('source_kind')=='refinement_window']
+            for values,series in ((masses,'pion_mass'),(thresholds,'pion_threshold')):
+                top.plot([xs[i] for i in refined],[values[i] for i in refined],ls='none',marker='o',ms=4.6,
+                         mfc='white',mec=MECHANISM_LINES[series].color,mew=1.15,zorder=4)
+            ticks=[x for x in xs if abs(x*100-round(x*100))<1e-9]
+            top.set_xticks(ticks,[f'{x:.2f}'.replace('-', '\u2212') for x in ticks]);top.set_xlabel(r'$\xi$')
             top.margins(y=.07)
             top.set_title(rf'$T={T:.0f}$ MeV',pad=6,fontsize=13)
             top.yaxis.set_major_locator(MaxNLocator(4,min_n_ticks=3))
-            top.set_ylabel('Energy (MeV)' if col==0 else '')
+            top.set_ylabel('Mass (MeV)' if col==0 else '')
             if col==0:
                 top.legend(loc='upper left',fontsize=11,frameon=False,handlelength=1.4,handletextpad=.35,labelspacing=.10)
 
@@ -266,11 +274,11 @@ def render_mechanism(meta,profile):
                 selected=sorted([r for r in spectra if r['point_id']==identifier],key=lambda r:n(r,'excess_energy_MeV'))
                 xi=next(n(r,'xi') for r in grid if r['point_id']==identifier)
                 ax.plot([n(r,'excess_energy_MeV') for r in selected],[n(r,'sigma_fm2') for r in selected],
-                    lw=1.25,label=rf'$\xi={xi:.2f}$',
+                    lw=1.25,label=rf'$\xi={xi:.3f}$',
                     **MECHANISM_LINES[('sigma_left','sigma_right')[i]].plot_kwargs())
                 curve_max=max(curve_max,*(n(r,'sigma_fm2') for r in selected))
                 peak=max(peak,*(n(r,'sigma_fm2') for r in selected if n(r,'excess_energy_MeV')<=80))
-            ax.set_yscale('log');ax.margins(y=.08);ax.set_xlim(-3,80);ax.set_xlabel(r'$\sqrt{\hat s}-M_u-M_d$ (MeV)')
+            ax.set_yscale('log');ax.margins(y=.08);ax.set_xlim(-3,80);ax.set_xlabel('Excess energy (MeV)')
             low,high=ax.get_ylim()
             # 顶部留白：按真实峰值在对数轴上留 8% 的 span，避免阈值尖峰顶死上框线
             span=math.log10(curve_max)-math.log10(max(low,1e-30))
@@ -293,10 +301,10 @@ def render_mechanism(meta,profile):
                 bottom=[b+v for b,v in zip(bottom,vals)]
             total_line, = ax.plot(positions,[n(win,'tauinv_ubar_left'),n(win,'tauinv_ubar_right')],
                 ms=4.8,lw=1.1,**MECHANISM_LINES['total_rate'].plot_kwargs())
-            ax.set_xticks(positions,[rf'$\xi={n(win,"xi_left"):.2f}$',rf'$\xi={n(win,"xi_right"):.2f}$'])
+            ax.set_xticks(positions,[rf'$\xi={n(win,"xi_left"):.3f}$',rf'$\xi={n(win,"xi_right"):.3f}$'])
             ax.set_ylim(0,1.15)
             ax.yaxis.set_major_locator(FixedLocator([0,.25,.50,.75,1.]))
-            ax.set_ylabel(r'Collision rate (fm$^{-1}$)' if col==0 else '')
+            ax.set_ylabel(r'$\bar u$ collision rate (fm$^{-1}$)' if col==0 else '')
             if col==0:
                 ax.legend(title='Excess energy (MeV)',loc='upper left',bbox_to_anchor=(.02,.638),
                     fontsize=11,title_fontsize=11,frameon=False,ncol=2,
@@ -315,15 +323,15 @@ def render_mechanism(meta,profile):
             weight=[sum(n(r,'delta_J_percent') for r in all_entries if r['species'] in ss) for _,ss in grouped]
             percentages = window_percentages(win, tau, weight)
             ax.axhline(0,color='#888888',lw=.65)
-            ax.bar([i-.14 for i in range(4)],tau,width=.27,color=COLORS[0],label=r'$\Delta_\tau$')
-            ax.bar([i+.14 for i in range(4)],weight,width=.27,color='#a84800',hatch='//',edgecolor='white',linewidth=.5,label=r'$\Delta_J$')
+            ax.bar([i-.14 for i in range(4)],tau,width=.27,color=COLORS[0],label=r'$\Delta_\tau$ (relaxation time)')
+            ax.bar([i+.14 for i in range(4)],weight,width=.27,color='#a84800',hatch='//',edgecolor='white',linewidth=.5,label=r'$\Delta_J$ (weights)')
             ax.plot(range(4),[a+b for a,b in zip(tau,weight)],ms=4.5,**MECHANISM_LINES['net_species'].plot_kwargs())
             ax.set_xticks(range(4),[label for label,_ in grouped],fontsize=13)
-            ax.set_ylabel(r'$\Delta(\sigma/T)/(\sigma/T)_L$ (%)' if col==0 else '')
-            ax.yaxis.set_major_locator(FixedLocator([-2,-1,0,1,2]));ax.set_ylim(-2.8,2.)
+            ax.set_ylabel(r'Relative change in $\sigma/T$ (%)' if col==0 else '')
+            ax.yaxis.set_major_locator(FixedLocator([-2,-1,0,1,2]));ax.set_ylim(-2.6,2.5)
             ax.text(.92,.05,f'Net: {signed_percent(percentages["sigma_change_percent"])}',transform=ax.transAxes,
                 ha='right',va='bottom',fontsize=11)
-            ax.legend(loc='upper right',fontsize=13,frameon=False,ncol=2,handlelength=.95,
+            ax.legend(loc='upper right',fontsize=13,frameon=False,ncol=1,handlelength=.95,
                 handletextpad=.3,labelspacing=.05,columnspacing=.55,borderpad=.05,borderaxespad=.25)
             for row in range(4):
                 ax=axs[row,col];configure_axis_ticks(ax,profile)

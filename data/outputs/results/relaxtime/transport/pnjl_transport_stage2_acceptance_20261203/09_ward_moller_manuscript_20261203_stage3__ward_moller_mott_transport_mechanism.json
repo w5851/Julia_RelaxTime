@@ -1,0 +1,38 @@
+{
+  "schema": "plot_png_acceptance_v1",
+  "status": "author_accepted",
+  "pdf_export_authorized": true,
+  "author_instruction": "接受，出PDF后先整理计算项目侧改动并提交，然后再处理论文侧",
+  "accepted_at": "2026-12-03",
+  "accepted_manifest": {
+    "path": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_png_review/plot_manifest.json",
+    "path_kind": "repository_relative",
+    "role": "accepted_png_manifest",
+    "bytes": 115202,
+    "sha256": "3587ca2729967daae805d97b3d16b00a38552386c269dd758a97d25338b10cbc"
+  },
+  "accepted_png": {
+    "path": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_png_review/mott_transport_mechanism.png",
+    "path_kind": "repository_relative",
+    "format": "png",
+    "dpi": 600,
+    "vector": false,
+    "bytes": 777484,
+    "sha256": "1b88ac3c99727263eadfcf6d6e36f0ebbbc438d5b6983d320b7721bb31e2f967",
+    "inspection": {
+      "size_pixels": [
+        4050,
+        4770
+      ],
+      "actual_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_size_inches": [
+        6.750013500027,
+        7.950015900031801
+      ]
+    },
+    "role": "color_review"
+  }
+}

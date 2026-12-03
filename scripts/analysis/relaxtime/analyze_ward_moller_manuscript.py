@@ -41,6 +41,11 @@ def audit(results):
     all_rows = [row for rows in grids.values() for row in rows]
     ids = {row["point_id"]: row for row in all_rows}
     assert len(ids) == 1867
+    # Centered Mott-window refinement: four off-grid points appended to the
+    # mechanism table only. They never enter all_rows, so the grid assertions
+    # and every figure built from the grids stay untouched.
+    ids.update({row["point_id"]: row for row in read(results/"mechanism_transport.csv")
+                if row["point_id"] not in ids})
     assert all(row["a_prescription"] == "ward_matched" and
                row["relative_velocity"] == "medium_moller" and
                row["b0_direction"] == "sphere_average" for row in all_rows)
@@ -141,7 +146,7 @@ def audit(results):
 
     windows = []
     species = []
-    for left_id,right_id in (("a0653","a0654"),("a0776","a0777")):
+    for left_id,right_id in (("r001","r002"),("r003","r004")):
         l,r=ids[left_id],ids[right_id]
         dtau = sum((number(r,"tau_"+s)-number(l,"tau_"+s))*number(l,"J_"+s) for s in SPECIES)
         dJ = sum(number(r,"tau_"+s)*(number(r,"J_"+s)-number(l,"J_"+s)) for s in SPECIES)
@@ -192,14 +197,14 @@ def audit(results):
     soft=max(all_rows,key=lambda r:abs(number(r,"soft_pion_residual")))
     threshold_poles=read(results/'mechanism_poles.csv')
     threshold_areas=read(results/'mechanism_thermal_areas.csv')
-    near_threshold=next(r for r in threshold_poles if r['point_id']=='a0777' and r['meson']=='pi')
+    near_threshold=next(r for r in threshold_poles if r['point_id']=='r004' and r['meson']=='pi')
     low_energy={r['point_id']:r for r in threshold_areas if number(r,'lower_excess_MeV')==0}
-    threshold_note=dict(point_id='a0777',xi=.18,
+    threshold_note=dict(point_id='r004',xi=.185,
         pion_binding_energy_MeV=number(near_threshold,'threshold_MeV')-number(near_threshold,'mass_MeV'),
         excess_energy_interval_MeV=[0,25],
-        left_collision_contribution_inv_fm=number(low_energy['a0776'],'inverse_ubar_contribution'),
-        right_collision_contribution_inv_fm=number(low_energy['a0777'],'inverse_ubar_contribution'),
-        contribution_change_percent=difference(low_energy['a0776'],low_energy['a0777'],'inverse_ubar_contribution'))
+        left_collision_contribution_inv_fm=number(low_energy['r003'],'inverse_ubar_contribution'),
+        right_collision_contribution_inv_fm=number(low_energy['r004'],'inverse_ubar_contribution'),
+        contribution_change_percent=difference(low_energy['r003'],low_energy['r004'],'inverse_ubar_contribution'))
     report=dict(status="complete_grid_analyzed",points=len(all_rows),sigma_decomposition_max_relative_error=sigma_closure,
         channel_rate_reassembly_max_relative_error=inverse_error,
         terminal_replay_max_relative_error=max(number(r,"terminal_replay_error") for r in all_rows),
