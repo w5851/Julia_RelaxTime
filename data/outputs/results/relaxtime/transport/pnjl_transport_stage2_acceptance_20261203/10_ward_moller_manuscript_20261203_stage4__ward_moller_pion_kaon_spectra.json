@@ -1,0 +1,38 @@
+{
+  "schema": "plot_png_acceptance_v1",
+  "status": "author_accepted",
+  "pdf_export_authorized": true,
+  "author_instruction": "也做了，然后也提交到计算和论文仓库；另外，是不是说明其他图的改动也还没走这个流程？",
+  "accepted_at": "2026-12-03",
+  "accepted_manifest": {
+    "path": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_png_review/plot_manifest.json",
+    "path_kind": "repository_relative",
+    "role": "accepted_png_manifest",
+    "bytes": 88597,
+    "sha256": "653b03b0130db20ed411866890b00c5ec89c1d65840b33648fb21c32d2b4eff0"
+  },
+  "accepted_png": {
+    "path": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_png_review/pion_kaon_spectra.png",
+    "path_kind": "repository_relative",
+    "format": "png",
+    "dpi": 600,
+    "vector": false,
+    "bytes": 474221,
+    "sha256": "95b0a9e86e6c3656b022174b31270639e45abd3fe7b15299600756efd13c8f76",
+    "inspection": {
+      "size_pixels": [
+        4050,
+        2520
+      ],
+      "actual_dpi": [
+        599.9988,
+        599.9988
+      ],
+      "physical_size_inches": [
+        6.750013500027,
+        4.2000084000168005
+      ]
+    },
+    "role": "color_review"
+  }
+}
