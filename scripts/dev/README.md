@@ -354,10 +354,10 @@ julia --project=. scripts/dev/check_pnjl_migration_guard.jl --base origin/main -
 - 当白名单文件在当前 diff 中变更时，门禁输出 `models-invokelatest-allowlist-diff`（added/removed 摘要）辅助 PR 审阅
 - 禁止在 `src/**` 新增 `PNJL.run_tmu_scan/run_trho_scan` 运行时调用（要求统一走 `Models.run_tmu_scan/run_trho_scan`）
 - 禁止在 `src/tests/scripts` 新增 `PNJL.TmuScan/PNJL.TrhoScan` 子模块直连依赖（要求统一走 `PNJL.run_*` 顶层入口）
-- 禁止在 `src/tests/scripts` 新增对 `src/pnjl/PNJL.jl` 的直接 include 路径依赖（要求统一走 `src/models/Models.jl` 入口）
+- 禁止在 `src/tests/scripts` 新增对历史路径 `src/pnjl/PNJL.jl` 的直接 include 依赖，防止旧入口回流（统一走 `src/models/Models.jl` 入口）
 - 输出 `pnjl-scan-runtime-dependency-audit`，审计 `src/**`（排除 `src/pnjl/**`）中残留 `PNJL.run_*` 调用点
-- 禁止在 `src/pnjl/PNJL.jl` 新增 `scans/*` 默认 include（避免默认耦合回流；当前仅允许门禁白名单项）
-- 输出 `pnjl-scan-default-include-audit`，审计 `src/pnjl/PNJL.jl` 中 `scans/*` 默认 include 现状（排除白名单）；非 0 将触发门禁失败
+- 若历史文件 `src/pnjl/PNJL.jl` 存在，禁止新增 `scans/*` 默认 include（避免默认耦合回流；仅允许门禁白名单项）
+- 输出 `pnjl-scan-default-include-audit`；目标树不存在该历史文件时检查为空操作，存在时审计其中的 `scans/*` 默认 include（排除白名单）；非 0 将触发门禁失败
 
 可复现安装（推荐）：
 

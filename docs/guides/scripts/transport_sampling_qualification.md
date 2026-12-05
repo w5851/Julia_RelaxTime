@@ -8,7 +8,7 @@
 [生产采样分析](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_sampling_20261022.md)。
 底层接口见 [AverageScatteringRate](../../api/relaxtime/transport/AverageScatteringRate.md)。
 
-当前完整 A^xi 生产、mode A/B 整批与η加密已完成；最新正式数值为1867点，正式图层仍为v14，v15 PDF暂缓。[生产计划当前入口](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)维护状态与未决研究边界。以下按各批次注明的数值口径保留证据。
+当前输运稿采用两级交付：1867 点 Ward/Møller 全网格数值见[数值包说明](../../../data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/README.md)，论文 Fig. 2–6 的矢量图件见[图包 manifest](../../../data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector/plot_manifest.json)，唯一当前选择入口为[输运图层 selector](../../analysis/relaxtime/phase_guided_transport/publication_clean_current.json)。v14 与 v15 均已退役；v15 的 cm 口径 PDF 不再是当前图层。下文各批次的采样、误差预算和验收数字按其原始日期与数值口径保留，不自动代表当前图层的独立资格。研究状态与未决边界见[生产计划历史记录](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)。
 
 切换完整 A^xi 耦合前的历史汇总为 `threshold_cache_upgrade_20261021/joint_complete_summary_v1`：
 十二点、108 项通过 1%，两点各两次完整计时的输出逐值复现候选。
