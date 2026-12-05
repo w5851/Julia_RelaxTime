@@ -78,5 +78,48 @@
     "fc2a4f55",
     "f57a1dea",
     "70d41402"
-  ]
+  ],
+  "decomposition": {
+    "dir": "decomposition",
+    "method": "reconstruct gauleg(0,8,24) weights from stored nodes; density reconstruction max rel err 6.5e-13",
+    "dominant_component": "bound",
+    "bound_share_range": [
+      0.9758,
+      0.9996
+    ],
+    "unitary_share_range": [
+      0.000445,
+      0.0242
+    ],
+    "landau_share_abs_max": 6.7E-06,
+    "band_share_peak_inv_fm": "1-2 (low energy), 2-4 (high energy)",
+    "nodes_with_root_direct": {
+      "pi_plus": 11,
+      "K_plus": 12,
+      "nodes_total": 24
+    },
+    "q_max_root_direct_inv_fm": {
+      "pi_plus": 3.2355,
+      "K_plus": 3.7438
+    },
+    "reference_share_from_nodes_without_direct_root": {
+      "3.0": 0.0113,
+      "200.0": 0.2018
+    },
+    "ratio_deviation_percent_plateau": 20.7,
+    "files": [
+      "per_shell_delta.csv",
+      "per_energy_channel_totals.csv",
+      "band_attribution.csv",
+      "root_persistence.csv",
+      "ratio_log_decomposition.csv",
+      "decomposition_summary.json",
+      "fig1_shell_ratio_vs_q.png",
+      "fig2_cumulative_share.png",
+      "fig3_component_share.png",
+      "fig4_ratio_deviation.png",
+      "fig5_bound_term_vs_q.png",
+      "README.md"
+    ]
+  }
 }
