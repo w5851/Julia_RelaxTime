@@ -11,6 +11,8 @@ include("audit_causal_gbu_validation.jl")
 using .CausalGBUValidation
 const V = CausalGBUValidation
 const R = V.CausalGBUResearch
+include("causal_gbu_dense_execution.jl")
+const E = CausalGBUDenseExecution
 using CSV, JSON3, SHA
 using Main.Models
 
@@ -113,7 +115,7 @@ function main()
         for channel in R.CHANNELS
             for (route, isref, target, shells) in (("direct_finite_q", false, direct, shells_direct), ("q0_lambda_reference", true, reference, shells_reference))
                 try
-                    d = R.density(bg, channel, settings; reference=isref)
+                    d = isref ? E.reference_density(bg, channel, settings) : R.density(bg, channel, settings)
                     append!(shells, [merge((sqrt_s_NN_GeV=pt.sqrt_s_NN_GeV, background_p=48), r) for r in d.rows])
                     push!(target, (sqrt_s_NN_GeV=Float64(pt.sqrt_s_NN_GeV), T_MeV=Float64(pt.T_MeV), muB_MeV=Float64(pt.muB_MeV), background_p=48,
                         channel=String(channel), route=route, density_inv_fm3=d.density, passed=d.passed,
