@@ -1,0 +1,48 @@
+name: Export Julia runtime (manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-runtime:
+    name: Package Julia 1.12.5 (Linux x86_64)
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Set up Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: '1.12.5'
+          arch: x64
+
+      - name: Package the Julia installation
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          julia_root="$(julia --startup-file=no -e 'print(dirname(Sys.BINDIR))')"
+          test -x "$julia_root/bin/julia"
+
+          archive="$RUNNER_TEMP/julia-1.12.5-linux-x86_64.tar.gz"
+          tar -czf "$archive" -C "$julia_root" .
+          (
+            cd "$RUNNER_TEMP"
+            sha256sum "$(basename "$archive")" > "$(basename "$archive").sha256"
+          )
+
+          echo "Packaged Julia installation from: $julia_root"
+          du -h "$archive"
+          cat "$archive.sha256"
+
+      - name: Upload one-time runtime artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: julia-1.12.5-linux-x86_64-runtime
+          path: |
+            ${{ runner.temp }}/julia-1.12.5-linux-x86_64.tar.gz
+            ${{ runner.temp }}/julia-1.12.5-linux-x86_64.tar.gz.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 3
