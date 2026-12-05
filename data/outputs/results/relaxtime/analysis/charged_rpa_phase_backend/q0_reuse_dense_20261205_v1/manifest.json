@@ -158,21 +158,48 @@
       "before": 1.0,
       "after": 3.7E-07
     },
-    "approach_exponent": {
-      "200.0_pi_plus": 2.12,
-      "200.0_K_plus": 2.09,
-      "19.6_pi_plus": 2.07,
-      "19.6_K_plus": 2.12
-    },
+    "approach_exponent": null,
     "exponent_log_rms_max": 0.032,
     "still_conditional": "two energies x two channels; empirical exponent over a limited range; pole residue/spectral weight not checked",
     "files": [
       "pole_threshold_scan.csv",
+      "asymptotic_scan.csv",
       "mott_crossing.csv",
       "mott_fit.csv",
+      "threshold_geometry.csv",
+      "backgrounds.csv",
       "mott_summary.json",
       "fig_mott_approach.png",
+      "fig_threshold_geometry.png",
       "README.md"
-    ]
+    ],
+    "approach_exponent_windowed": {
+      "cut_0.05_1.0": 2.07,
+      "mid_0.02_0.5": 1.92,
+      "near_0.001_0.02": 0.81,
+      "all_rooted": 1.62
+    },
+    "approach_flat_floor": {
+      "value_inv_fm": 3E-06,
+      "distance_inv_fm": 0.001,
+      "status": "undetermined: root-resolution near the gap boundary vs genuinely finite gap"
+    },
+    "threshold_geometry": {
+      "file": "threshold_geometry.csv",
+      "decomposition_residual_max": 1.79E-15,
+      "threshold_difference_K_minus_pi": [
+        0.4338,
+        0.763
+      ],
+      "pole_difference_K_minus_pi": [
+        0.4214,
+        0.7136
+      ],
+      "residual_delta_difference": [
+        0.0104,
+        0.0493
+      ],
+      "note": "near-cancellation: the channel difference in q_cross comes from the residual, not from threshold geometry"
+    }
   }
 }

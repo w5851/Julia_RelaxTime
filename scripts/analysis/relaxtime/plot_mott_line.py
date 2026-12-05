@@ -64,5 +64,6 @@ fig.tight_layout()
 fig.savefig(BASE / "fig_mott_approach.png", dpi=150)
 
 fit = pd.DataFrame(fit_rows).sort_values(["channel", "sqrt_s_NN_GeV"])
-fit.to_csv(BASE / "mott_fit.csv", index=False)
+# NOTE: mott_fit.csv is produced by threshold_geometry.py, which reports the
+# windowed effective exponents (including the near-crossing flattening).
 print(fit.round(4).to_string(index=False))
