@@ -1,0 +1,76 @@
+{
+  "schema": "charged_gbu_dense_freezeout_q0reuse_v1",
+  "created_local": "2026-12-05T22:27:18+08:00",
+  "branch": "optimize/dense-freezeout-q0-reference-reuse",
+  "commit": "2b9729d350eb1a7abb4ee8c239561cd1a0b62303",
+  "julia_version": "1.12.5",
+  "script": "scripts/analysis/relaxtime/audit_causal_gbu_dense_freezeout.jl",
+  "adapter": "scripts/analysis/relaxtime/causal_gbu_dense_execution.jl",
+  "background": "FixedMuBConservedCharges quark-only BQS; rhoQ/rhoB=0.4; rhoS=0",
+  "settings": {
+    "mesh": 512,
+    "ne": 128,
+    "nw": 4800,
+    "nq": 24,
+    "lower": 1E-05,
+    "upper": 56.0,
+    "thermal": 24.0
+  },
+  "energies_GeV": [
+    3.0,
+    5.0,
+    7.7,
+    11.5,
+    19.6,
+    27.0,
+    39.0,
+    62.4,
+    130.0,
+    200.0
+  ],
+  "routes": [
+    "direct_finite_q",
+    "q0_lambda_reference"
+  ],
+  "channels": [
+    "pi_plus",
+    "pi_minus",
+    "K_plus",
+    "K_minus"
+  ],
+  "ratio_rows": 10,
+  "density_rows": 80,
+  "failures": 0,
+  "all_gates_passed": true,
+  "production_authorized": false,
+  "equivalence": {
+    "unit_test": "tests/unit/relaxtime/test_causal_gbu_dense_execution.jl: 13/13 isequal, 14.9 s",
+    "production_density_isequal": true,
+    "production_shell_reldiff": 0.0,
+    "checked_channels": [
+      "pi_plus",
+      "K_plus"
+    ]
+  },
+  "vs_v3": {
+    "baseline_dir": "fig4_like_freezeout_ratio_dense_20260905_v3",
+    "direct_rel_diff_max": 3E-11,
+    "reference_rel_diff_max": 1.1E-09,
+    "attributed_to": "background solve path, not the q0 reuse adapter",
+    "mu_s_rel_diff_at_19p6": 2.9E-10
+  },
+  "timing": {
+    "solo_7p7_total_s": 1208,
+    "parallel_batch_wall_min": [
+      27.9,
+      31.1,
+      30.7
+    ],
+    "parallel_batch_sizes": [
+      3,
+      3,
+      3
+    ],
+    "route_cost_file": "route_cost_split.json"
+  }
+}
