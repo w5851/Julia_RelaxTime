@@ -173,8 +173,8 @@ sh scripts/dev/run_with_sysimage.sh scripts/models/run_unified_scan.jl scan tmu 
   - 仅在历史字体文件换址时提供“原路径→恢复路径”的JSON映射；仍检查原字节数、SHA-256及字体族。默认直接检查原路径。
 - `scripts/analysis/relaxtime/transport_delivery_archive.py pack|verify|restore --archive <zip> --receipt <json>`
   - 按显式文件清单校验已有输运交付归档；恢复目标必须不存在。本次旧图清理使用Git历史，不另建备份。
-- v14/raw模块仍是v15的渲染依赖；历史独立出图需要在退役前checkout恢复旧参考包。
-  v1–v13及旧raw/显示包的生成器、测试和重复图件已退役，恢复版本见[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)。
+- v14/raw 模块与 v15 渲染链均已退役，不属于当前 Ward/Møller 图件生产依赖；历史独立出图须在独立 checkout 中恢复对应 Git 版本。
+  v1–v13 及旧 raw/显示包的生成器、测试和重复图件同样已退役；当前状态与历史恢复入口见[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)。
 - 详细规则见 [论文级绘图资产与生产 SOP](../sop/workflows/figure_production.md)
 
 ### PNJL
@@ -294,7 +294,7 @@ powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scrip
     - 最新η加密正式数值1867点：`data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_eta_augmented_20261029_v1/`。
     - 历史正式图层v15：`data/outputs/figures/relaxtime/transport/phase_guided/publication_clean_v15_pdf/`，对应1867点，76份PDF直接引用已接受的76对PNG，作为历史接受记录保留。2026-11-21起审阅数据已切换至Ward/Møller结果（`data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/`）；正式图层入口与现行口径以[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)及`publication_clean_current.json`为准。
   - 旧`first_canonical` raw/收敛表、v1–v13图层和v14重复图件已退役；在独立checkout恢复提交`6a3d08663c845587ae457fbe1c90173e0e5dcc25`可复核历史结果。
-    当前正式来源、少量v14渲染依赖及Mott机制依据继续保留，范围见专题入口。
+    当前 Ward/Møller 数值来源与论文矢量图件由专题入口和 `publication_clean_current.json` 选择；v14/v15 的旧渲染依赖已退役，相关验收与 Mott 机制材料仅按历史证据保留。
 - [scripts/relaxtime/run_phase_guided_transport_plots.jl](../../../scripts/relaxtime/run_phase_guided_transport_plots.jl)
   - canonical case 的 post-processing / plot-review wrapper
   - 图层正式落盘到 `data/outputs/figures/relaxtime/transport/phase_guided/<mode>/<case_name>/`
