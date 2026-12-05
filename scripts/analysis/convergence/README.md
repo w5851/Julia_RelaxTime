@@ -7,7 +7,7 @@
 
 ## 覆盖范围
 
-脚本 [tests/analysis/convergence/run_convergence.jl](tests/analysis/convergence/run_convergence.jl) 对以下参数做系统扫描：
+脚本 [run_convergence.jl](run_convergence.jl) 对以下参数做系统扫描：
 
 - `tau_p_nodes`：平均散射率积分的动量节点数
 - `tau_n_sigma_points`：计算 `σ(s)` 时的 `t` 积分点数
@@ -23,15 +23,15 @@
 ## 运行方式
 
 ```bash
-julia --project=. tests/analysis/convergence/run_convergence.jl
+julia --project=. scripts/analysis/convergence/run_convergence.jl
 ```
 
 ```bash
-julia --project=. tests/analysis/convergence/test_A_convergence.jl
+julia --project=. scripts/analysis/convergence/test_A_convergence.jl
 ```
 
 ```bash
-julia --project=. tests/analysis/convergence/test_B0_convergence.jl
+julia --project=. scripts/analysis/convergence/test_B0_convergence.jl
 ```
 
 可通过环境变量调节容忍度：
