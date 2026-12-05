@@ -17,9 +17,7 @@
 独立的 `publication-clean` 图层概念已于 2026-11-25 废止：它只在早期数值精度不足时成立，
 而 `ward_moller_sphere_20261121_v1` 已提供精度达标的 1867 点全网格。
 旧 `publication_clean_v15`（cm 口径）与 `publication_clean_v14` 已随该废止令退役，
-历史可由 commit `f4b9aa0b` 追溯。
-[current](publication_clean_current.json)。
-该接受记录保留为历史；当前稿件审阅采用上面的 Ward/Møller 候选。
+历史可由 commit `f4b9aa0b` 追溯。该接受记录保留为历史；当前稿件审阅采用上面的 Ward/Møller 候选。
 正文的科学解释与审阅状态由论文的 `writing_package/00_status.md` 管理。
 
 数值源为[η 加密正式网格](../../../../data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_eta_augmented_20261029_v1/README.md)：
@@ -59,13 +57,14 @@ pilot/pilot_precision/main_grid、σ 谱 v1、σ 渐近 v1–v3。共移除 251 
 v14 和最初 full-RS 试排的重复图件及审阅副本也已退役。
 
 **v14 是已验收的 1819 点前驱，不能称为未收敛结果。**
-以下内容仍直接服务当前结果，继续保留：
+以下 v15/v14 资产仅作为历史证据保留，不属于当前 Ward/Møller 计算或论文图件入口：
 
-- v15 的数值包、晋升与验收依据、PNG/PDF、冻结源码和实际字体定位记录。
-- v15 使用的 v14/raw 绘图模块，以及新采样 1819 点前驱和独立收敛资格。
-- v14 的版式 manifest：v15 的 PNG 生成器仍读取它，v15 自身也保存其冻结副本。
-  该 manifest 记录的旧图需从 Git 恢复后才能复核；它不是当前图层入口。
-- v15 先前指针明确绑定的少量历史元数据，以及支撑现有结论的 Mott 结果和回归基线。
+- v15 的数值包、晋升与验收依据、PNG/PDF、冻结源码和实际字体定位记录，均用于追溯旧 cm 口径图层。
+- v15 使用的 v14/raw 绘图模块，以及 1819 点前驱和独立收敛资格，属于旧图层的生成与验收链。
+- v14 的版式 manifest 曾由 v15 PNG 生成器读取，v15 自身也保存了冻结副本；复核旧图时需从 Git 恢复对应版本。
+- v15 先前指针绑定的历史元数据，以及旧图层相关的 Mott 结果和回归基线。
+
+当前 Ward/Møller 数值和图件的来源分别由上文链接的 `numerical_manifest.json` 与 current selector 指定；不要将旧 v15/v14 绘图依赖视为当前生产依赖。
 
 旧 v1–v13 数值不用于当前物理预言。需要调查旧算法误差时，从 Git 恢复对应版本，
 在独立 checkout 中复现；当前基线中的小规模受控比较已记录旧 κ/λ 漂移的收敛原因。
