@@ -121,5 +121,58 @@
       "fig5_bound_term_vs_q.png",
       "README.md"
     ]
+  },
+  "mott_line": {
+    "dir": "mott_line",
+    "method": "fine q scan (2.6-4.6) + bisection of the root/non-root transition; same production Settings and root certification",
+    "runtime_s": 639.6,
+    "crossing_inv_fm": {
+      "200.0_pi_plus": [
+        3.4373,
+        3.4375
+      ],
+      "200.0_K_plus": [
+        3.74473,
+        3.74492
+      ],
+      "19.6_pi_plus": [
+        3.50059,
+        3.50078
+      ],
+      "19.6_K_plus": [
+        3.79141,
+        3.7916
+      ]
+    },
+    "delta_th_at_last_root": {
+      "200.0_pi_plus": 0.000173,
+      "200.0_K_plus": 0.00183,
+      "19.6_pi_plus": 0.00108,
+      "19.6_K_plus": 0.00311
+    },
+    "gap_width_unchanged_inv_fm": [
+      1.46,
+      1.52
+    ],
+    "threshold_phase_over_pi": {
+      "before": 1.0,
+      "after": 3.7E-07
+    },
+    "approach_exponent": {
+      "200.0_pi_plus": 2.12,
+      "200.0_K_plus": 2.09,
+      "19.6_pi_plus": 2.07,
+      "19.6_K_plus": 2.12
+    },
+    "exponent_log_rms_max": 0.032,
+    "still_conditional": "two energies x two channels; empirical exponent over a limited range; pole residue/spectral weight not checked",
+    "files": [
+      "pole_threshold_scan.csv",
+      "mott_crossing.csv",
+      "mott_fit.csv",
+      "mott_summary.json",
+      "fig_mott_approach.png",
+      "README.md"
+    ]
   }
 }
