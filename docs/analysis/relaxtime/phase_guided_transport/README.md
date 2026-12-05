@@ -22,6 +22,10 @@
 历史可由 commit `f4b9aa0b` 追溯。该接受记录保留为历史；当前稿件审阅采用上面的 Ward/Møller 候选。
 正文的科学解释与审阅状态由论文的 `writing_package/00_status.md` 管理。
 
+2026-12-03 生成的 stage3/stage4 PNG 与矢量包属于新处方的计算样本审阅：其 manifest 标记为
+`semantic_status = new_prescription_computed_samples`、`publication_scope = internal_review`，
+且未被 current selector 选中。因此它们不替代上述已接受的 2026-11-25 论文矢量交付；只有完成相应作者审阅与正式选择后，才能更新当前入口。
+
 数值源为[η 加密正式网格](../../../../data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_eta_augmented_20261029_v1/README.md)：
 1867 点，1810 个前驱原值、9 个原坐标重算值和 48 个新增 ξ 点。
 图中使用实际计算值，不平滑、不插值。精度结论覆盖已经执行的分层、联合代表点、
