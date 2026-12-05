@@ -1,7 +1,7 @@
 {
   "schema": "charged_gbu_dense_freezeout_q0reuse_v1",
   "created_local": "2026-12-05T22:27:18+08:00",
-  "branch": "optimize/dense-freezeout-q0-reference-reuse",
+  "branch": "main",
   "commit": "2b9729d350eb1a7abb4ee8c239561cd1a0b62303",
   "julia_version": "1.12.5",
   "script": "scripts/analysis/relaxtime/audit_causal_gbu_dense_freezeout.jl",
@@ -72,5 +72,11 @@
       3
     ],
     "route_cost_file": "route_cost_split.json"
-  }
+  },
+  "merged_from": "optimize/dense-freezeout-q0-reference-reuse @ 2b9729d",
+  "merged_commits": [
+    "fc2a4f55",
+    "f57a1dea",
+    "70d41402"
+  ]
 }

@@ -1,7 +1,8 @@
 # q0 复用优化分支：dense freezeout 十能点复算交付
 
-本目录是 `optimize/dense-freezeout-q0-reference-reuse`（提交 `2b9729d`）在本地 Julia 1.12.5
-上重跑 `scripts/analysis/relaxtime/audit_causal_gbu_dense_freezeout.jl` 得到的诊断结果。
+本目录由 `optimize/dense-freezeout-q0-reference-reuse`（原提交 `2b9729d`，已并入 `main`：
+`fc2a4f55` / `f57a1dea` / `70d41402`）在本地 Julia 1.12.5 上重跑
+`scripts/analysis/relaxtime/audit_causal_gbu_dense_freezeout.jl` 得到的诊断结果。
 它**不是** production 基线：`production_authorized` 全列为 `false`，与既有 v3 目录的治理口径一致。
 
 - 背景：`FixedMuBConservedCharges`，quark-only BQS，`rhoQ/rhoB=0.4`，`rhoS=0`
@@ -75,7 +76,7 @@ direct 路线由体相位积分主导，只反映 1e-14 量级的浮点噪声。
 ## 6. 复现
 
 ```powershell
-git switch optimize/dense-freezeout-q0-reference-reuse
+git switch main   # 该优化已并入 main
 julia --project=. tests/unit/relaxtime/test_causal_gbu_dense_execution.jl
 $env:GBU_DENSE_ENERGIES="7.7"
 $env:GBU_DENSE_OUTPUT="data/outputs/results/relaxtime/analysis/charged_rpa_phase_backend/<new_dir>"
@@ -93,3 +94,4 @@ julia --project=. scripts/analysis/relaxtime/audit_causal_gbu_dense_freezeout.jl
 | `route_cost_split.json` | 隔离环境下的路线成本与等价性检查 |
 | `manifest.json` | 机器可读元数据 |
 | `shells/<energy>_<route>.csv` | 每能点每路线的逐壳层 gate 审计行（20 个文件） |
+
