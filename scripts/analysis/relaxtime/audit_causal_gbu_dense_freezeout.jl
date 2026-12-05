@@ -10,9 +10,10 @@ module CausalGBUDenseFreezeout
 include("audit_causal_gbu_validation.jl")
 using .CausalGBUValidation
 const V = CausalGBUValidation
-const R = V.CausalGBUResearch
 include("causal_gbu_dense_execution.jl")
 const E = CausalGBUDenseExecution
+# Use the execution adapter\x27s research module so Settings has the exact type it expects.
+const R = E.R
 using CSV, JSON3, SHA
 using Main.Models
 
