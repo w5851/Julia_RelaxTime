@@ -7,7 +7,7 @@
 #  -（可扩展）角度/φ 节点、σ 预计算网格大小等。
 #
 # 运行：
-#   julia --project=. tests/analysis/convergence/run_convergence.jl
+#   julia --project=. scripts/analysis/convergence/run_convergence.jl
 #
 # 可选环境变量：
 #   CONV_TOL=0.05                 # 通用相对收敛容忍度（默认 0.08）
