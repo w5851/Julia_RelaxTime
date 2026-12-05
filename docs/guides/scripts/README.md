@@ -173,8 +173,7 @@ sh scripts/dev/run_with_sysimage.sh scripts/models/run_unified_scan.jl scan tmu 
   - 仅在历史字体文件换址时提供“原路径→恢复路径”的JSON映射；仍检查原字节数、SHA-256及字体族。默认直接检查原路径。
 - `scripts/analysis/relaxtime/transport_delivery_archive.py pack|verify|restore --archive <zip> --receipt <json>`
   - 按显式文件清单校验已有输运交付归档；恢复目标必须不存在。本次旧图清理使用Git历史，不另建备份。
-- v14/raw模块仍是v15的渲染依赖；历史独立出图需要在退役前checkout恢复旧参考包。
-  v1–v13及旧raw/显示包的生成器、测试和重复图件已退役，恢复版本见[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)。
+> **历史说明（非当前生产入口）**：以下旧版生成器与渲染依赖仅用于理解或恢复已退役的 publication-clean/v15 图层；不得用于当前 Ward/Møller 论文图件的生成或晋升。当前图件选择入口、数值来源及交付状态以[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)和 `publication_clean_current.json` 为准。需要复核旧 v1–v15 图层时，应在独立 checkout 中恢复对应历史提交及参考包；不要将旧生成器重新加入稳定 CLI 白名单。
 - 详细规则见 [论文级绘图资产与生产 SOP](../sop/workflows/figure_production.md)
 
 ### PNJL
