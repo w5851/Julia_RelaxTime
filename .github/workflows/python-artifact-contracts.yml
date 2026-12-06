@@ -1,0 +1,84 @@
+name: Python artifact contracts
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - ".github/workflows/python-artifact-contracts.yml"
+      - "requirements.txt"
+      - "config/plotting/**"
+      - "docs/analysis/relaxtime/phase_guided_transport/publication_clean_current.json"
+      - "data/outputs/**"
+      - "scripts/plotting/**"
+      - "scripts/analysis/relaxtime/**"
+      - "scripts/analysis/pnjl*/**"
+      - "scripts/pnjl/plot_phase_diagram.py"
+      - "tests/unit/python/**"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/python-artifact-contracts.yml"
+      - "requirements.txt"
+      - "config/plotting/**"
+      - "docs/analysis/relaxtime/phase_guided_transport/publication_clean_current.json"
+      - "data/outputs/**"
+      - "scripts/plotting/**"
+      - "scripts/analysis/relaxtime/**"
+      - "scripts/analysis/pnjl*/**"
+      - "scripts/pnjl/plot_phase_diagram.py"
+      - "tests/unit/python/**"
+
+permissions:
+  contents: read
+
+jobs:
+  retained-artifacts:
+    name: Retained artifact bytes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt pytest
+      - name: Verify retained bytes and archive recovery
+        env:
+          MPLBACKEND: Agg
+        run: python -m pytest -q -rs tests/unit/python/test_pnjl_raw_curve_archive.py tests/unit/python/test_active_vector_packages.py
+
+  vector-delivery:
+    name: PNG to PDF delivery (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: core.longpaths
+          GIT_CONFIG_VALUE_0: "true"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'poppler.zip'
+          $tools = Join-Path $env:RUNNER_TEMP 'poppler'
+          $url = 'https://github.com/oschwartz10612/poppler-windows/releases/download/v26.09.0-0/Release-26.09.0-0.zip'
+          Invoke-WebRequest -Uri $url -OutFile $archive -MaximumRetryCount 3
+          if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash -ne
+              '7a6f256a0ddf7536182246a5733331bf4677cbcc34f4663774947ad34556c8d0') {
+            throw 'Unexpected Poppler archive SHA-256'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $tools
+          $pdfinfo = Get-ChildItem -LiteralPath $tools -Recurse -Filter 'pdfinfo.exe' -File
+          if (@($pdfinfo).Count -ne 1) { throw 'Expected one pdfinfo.exe in the Poppler archive' }
+          $pdfinfo.DirectoryName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          python -m pip install -r requirements.txt pytest
+      - name: Verify the complete render and acceptance workflow
+        env:
+          MPLBACKEND: Agg
+          JRT_REQUIRE_VECTOR_RENDER_DEPS: "1"
+        run: python -m pytest -q -rs tests/unit/python/test_stage1_vector_delivery_e2e.py

@@ -35,7 +35,16 @@ def difference(left, right, field):
     return 100 * (number(right, field) / number(left, field) - 1)
 
 
-def audit(results):
+MOTT_WINDOWS = {
+    "frozen": (("a0653", "a0654"), ("a0776", "a0777")),
+    "centered": (("r001", "r002"), ("r003", "r004")),
+}
+
+
+def audit(results: Path, out: Path, *, window: str = "frozen"):
+    results, out = results.resolve(), out.resolve()
+    if out.is_relative_to(results) or (out / "numerical_manifest.json").exists():
+        raise ValueError("choose a separate analysis output directory outside the frozen numerical package")
     grids = {mode: read(results / f"{mode}_grid.csv") for mode in ("mode_a", "mode_b")}
     assert len(grids["mode_a"]) == 942 and len(grids["mode_b"]) == 925
     all_rows = [row for rows in grids.values() for row in rows]
@@ -46,6 +55,11 @@ def audit(results):
     # and every figure built from the grids stay untouched.
     ids.update({row["point_id"]: row for row in read(results/"mechanism_transport.csv")
                 if row["point_id"] not in ids})
+    window_pairs = MOTT_WINDOWS[window]
+    missing = [point for pair in window_pairs for point in pair if point not in ids]
+    if missing:
+        raise ValueError(f"{window} Mott window points missing from {results}: {', '.join(missing)}")
+    out.mkdir(parents=True, exist_ok=True)
     assert all(row["a_prescription"] == "ward_matched" and
                row["relative_velocity"] == "medium_moller" and
                row["b0_direction"] == "sphere_average" for row in all_rows)
@@ -108,8 +122,8 @@ def audit(results):
                 references.append(dict(muB_MeV=number(left,"muB_MeV"),T_MeV=number(left,"T_MeV"),
                     observable=field,max_relative_deviation_percent=100*abs(drift),
                     signed_deviation_percent=100*drift,xi_at_max=number(worst,"xi")))
-    write(results/"endpoint_summary.csv",endpoints)
-    write(results/"rs_reference_comparison.csv",references)
+    write(out/"endpoint_summary.csv",endpoints)
+    write(out/"rs_reference_comparison.csv",references)
 
     ordering = []
     for mode in grids:
@@ -127,7 +141,7 @@ def audit(results):
                     decreasing_count=sum(number(densities[0.][x],field)>
                         number(densities[450.][x],field)>number(densities[900.][x],field) for x in common),
                     high_to_zero_min=min(ratios),high_to_zero_max=max(ratios)))
-    write(results/"density_ordering.csv",ordering)
+    write(out/"density_ordering.csv",ordering)
 
     hierarchy = []
     for (mode,panel,series), subset in groups.items():
@@ -142,11 +156,11 @@ def audit(results):
             su_sd_over_total_light_min=min(target_rate_ratios),
             su_sd_over_total_light_max=max(target_rate_ratios),
             su_sd_above_total_light_count=sum(ratio>1 for ratio in target_rate_ratios)))
-    write(results/"flavor_hierarchy.csv",hierarchy)
+    write(out/"flavor_hierarchy.csv",hierarchy)
 
     windows = []
     species = []
-    for left_id,right_id in (("r001","r002"),("r003","r004")):
+    for left_id,right_id in window_pairs:
         l,r=ids[left_id],ids[right_id]
         dtau = sum((number(r,"tau_"+s)-number(l,"tau_"+s))*number(l,"J_"+s) for s in SPECIES)
         dJ = sum(number(r,"tau_"+s)*(number(r,"J_"+s)-number(l,"J_"+s)) for s in SPECIES)
@@ -179,8 +193,8 @@ def audit(results):
                 right_current_fraction_percent=100*t1*j1/number(r,"sigma_over_T"),
                 delta_tau_percent=100*(t1-t0)*j0/number(l,"sigma_over_T"),
                 delta_J_percent=100*t1*(j1-j0)/number(l,"sigma_over_T")))
-    write(results/"mott_window_summary.csv",windows)
-    write(results/"mott_species_decomposition.csv",species)
+    write(out/"mott_window_summary.csv",windows)
+    write(out/"mott_species_decomposition.csv",species)
 
     roots=read(results/"mott_temperatures.csv")
     slopes={}
@@ -197,14 +211,15 @@ def audit(results):
     soft=max(all_rows,key=lambda r:abs(number(r,"soft_pion_residual")))
     threshold_poles=read(results/'mechanism_poles.csv')
     threshold_areas=read(results/'mechanism_thermal_areas.csv')
-    near_threshold=next(r for r in threshold_poles if r['point_id']=='r004' and r['meson']=='pi')
+    left_id,right_id=window_pairs[-1]
+    near_threshold=next(r for r in threshold_poles if r['point_id']==right_id and r['meson']=='pi')
     low_energy={r['point_id']:r for r in threshold_areas if number(r,'lower_excess_MeV')==0}
-    threshold_note=dict(point_id='r004',xi=.185,
+    threshold_note=dict(point_id=right_id,xi=number(ids[right_id],"xi"),
         pion_binding_energy_MeV=number(near_threshold,'threshold_MeV')-number(near_threshold,'mass_MeV'),
         excess_energy_interval_MeV=[0,25],
-        left_collision_contribution_inv_fm=number(low_energy['r003'],'inverse_ubar_contribution'),
-        right_collision_contribution_inv_fm=number(low_energy['r004'],'inverse_ubar_contribution'),
-        contribution_change_percent=difference(low_energy['r003'],low_energy['r004'],'inverse_ubar_contribution'))
+        left_collision_contribution_inv_fm=number(low_energy[left_id],'inverse_ubar_contribution'),
+        right_collision_contribution_inv_fm=number(low_energy[right_id],'inverse_ubar_contribution'),
+        contribution_change_percent=difference(low_energy[left_id],low_energy[right_id],'inverse_ubar_contribution'))
     report=dict(status="complete_grid_analyzed",points=len(all_rows),sigma_decomposition_max_relative_error=sigma_closure,
         channel_rate_reassembly_max_relative_error=inverse_error,
         terminal_replay_max_relative_error=max(number(r,"terminal_replay_error") for r in all_rows),
@@ -216,11 +231,15 @@ def audit(results):
         spectral_mott_fit_slopes_MeV=slopes,extrema=extrema,windows=windows,
         near_threshold_pion_thermal_area=threshold_note,
         inputs={f"{mode}_grid.csv":hashlib.sha256((results/f"{mode}_grid.csv").read_bytes()).hexdigest() for mode in grids})
-    (results/"physics_audit.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
+    (out/"physics_audit.json").write_text(json.dumps(report,indent=2),encoding="utf-8")
     print(json.dumps(report,indent=2))
 
 
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--results",type=Path,required=True)
-    audit(parser.parse_args().results)
+    parser.add_argument("--out",type=Path,required=True,help="Separate directory for derived tables and audit JSON")
+    parser.add_argument("--window",choices=MOTT_WINDOWS,default="frozen",
+                        help="Use the canonical grid windows or the separate centered review data")
+    args = parser.parse_args()
+    audit(args.results, args.out, window=args.window)

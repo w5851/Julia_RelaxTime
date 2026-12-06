@@ -95,7 +95,7 @@ Settings 与 dense freezeout 生产网格完全一致（`mesh=512, ne=128, nw=48
 换句话说：两个通道的极点都以几乎相同的相对间距贴近各自阈值，q_cross 的通道差异是这一残余间距在
 （随 q 递减的）斜率上积分的结果。这也是为什么只用阈值曲线无法回答该问题。
 
-![阈值几何与束缚能差](../mott_line/fig_threshold_geometry.png)
+![阈值几何与束缚能差](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line/fig_threshold_geometry.png)
 
 ## 现在可以写进论文的表述
 
@@ -139,8 +139,8 @@ Settings 与 dense freezeout 生产网格完全一致（`mesh=512, ne=128, nw=48
 | `threshold_geometry.csv` | π/K 的 ω_th、ω_pole、阈值差、极点差与分解残差 |
 | `backgrounds.csv` | 两个 freeze-out 背景解（复用，避免重跑求解） |
 | `mott_summary.json` | 设置与交叉结果的机器可读摘要 |
-| `fig_mott_approach.png` | 极点/阈值轨迹 + Δ_th 的 log–log 趋近 |
-| `fig_threshold_geometry.png` | 2×2：上排极点与阈值色散（标 q_cross），下排 Δ_th 的 log–log 趋近与摊平 |
+| [`fig_mott_approach.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line/fig_mott_approach.png) | 极点/阈值轨迹 + Δ_th 的 log–log 趋近 |
+| [`fig_threshold_geometry.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line/fig_threshold_geometry.png) | 2×2：上排极点与阈值色散（标 q_cross），下排 Δ_th 的 log–log 趋近与摊平 |
 
 重跑：`julia --project=. scripts/analysis/relaxtime/mott_line_scan.jl`（约 11 min），
 `julia --project=. scripts/analysis/relaxtime/mott_asymptotic_scan.jl`（约 7 min），

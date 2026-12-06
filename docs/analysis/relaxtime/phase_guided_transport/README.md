@@ -24,9 +24,18 @@
 
 2026-12-03 生成的 stage3/stage4 PNG 与矢量包属于新处方的计算样本审阅：其 manifest 标记为
 `semantic_status = new_prescription_computed_samples`、`publication_scope = internal_review`，
-且未被 current selector 选中。因此它们不替代上述已接受的 2026-11-25 论文矢量交付；只有完成相应作者审阅与正式选择后，才能更新当前入口。
+且未被 current selector 选中。当前入口仍选择上述已接受的 2026-11-25 论文矢量交付。
 
-数值源为[η 加密正式网格](../../../../data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_eta_augmented_20261029_v1/README.md)：
+2026-12-03 的 Fig. 5 居中 Mott 窗口一度覆盖了 11-21 正式数值层的六个 CSV 和 physics_audit.json。
+这七份文件已按原 numerical_manifest 恢复；原图件验收哈希与数值晋升记录均有效。
+要复核 12-03 的 Fig. 5 和 Fig. 2，请在临时 checkout 检出 a7fbe4bdbcd9e52fc447191b4c1076dc51bafa75
+（Fig. 5 输入来自 9b6ca626ee6a91ce5870d123c778464a548e27c7），按各自的 plot_manifest.json 校验。
+两个审阅包及原始清单继续保留，旧路径指向当时 checkout 的字节。
+后续机制审阅应写入新目录。重跑后处理脚本
+analyze_ward_moller_manuscript.py 时，用 --results 指向数据源、用 --out 指向独立的输出目录；
+默认 --window frozen 复核正式网格上的窗口。只有输入含 12-03 的加密点时才使用 --window centered。
+
+历史 CM 图层的数值源为[η 加密正式网格](../../../../data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_eta_augmented_20261029_v1/README.md)：
 1867 点，1810 个前驱原值、9 个原坐标重算值和 48 个新增 ξ 点。
 图中使用实际计算值，不平滑、不插值。精度结论覆盖已经执行的分层、联合代表点、
 完整网格有效性和局部积分检查，不等于所有点的统一误差上界。

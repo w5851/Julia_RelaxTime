@@ -10,24 +10,23 @@ through the same entrypoint the SOP uses.
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
+from scripts.plotting.plot_manifest import sha256_file
 from scripts.plotting.validate_plot_artifact import PROJECT_ROOT, validate_manifest
 
 POINTER = PROJECT_ROOT / "docs/analysis/relaxtime/phase_guided_transport/publication_clean_current.json"
 
 
-def _active_package_manifests() -> list[Path]:
-    """Return every active vector package recorded in the current-layer pointer."""
-    pointer = json.loads(POINTER.read_text(encoding="utf-8"))
+def _selected_packages(pointer: dict) -> list[dict]:
     figures = pointer["current_manuscript_figures"]
+    return [figures, *figures.get("additional_packages", []),
+            *pointer.get("independent_active_vector_packages", [])]
 
-    manifests = [PROJECT_ROOT / figures["figure_root"] / "plot_manifest.json"]
-    for package in figures.get("additional_packages", []):
-        manifests.append(PROJECT_ROOT / package["figure_root"] / "plot_manifest.json")
-    for package in pointer.get("independent_active_vector_packages", []):
-        manifests.append(PROJECT_ROOT / package["figure_root"] / "plot_manifest.json")
-    return manifests
+
+def _manifest_path(package: dict) -> Path:
+    return PROJECT_ROOT / package["figure_root"] / "plot_manifest.json"
 
 
 def test_pointer_declares_a_two_tier_formal_layer() -> None:
@@ -41,12 +40,33 @@ def test_pointer_declares_a_two_tier_formal_layer() -> None:
     assert pointer["retired_publication_clean_layers"]["v15_cm_layer"]["recoverable_from_git_commit"]
 
 
-def test_active_vector_manifests_exist() -> None:
-    manifests = _active_package_manifests()
-
-    assert len(manifests) == 6
-    for manifest in manifests:
+def test_active_vector_packages_resolve() -> None:
+    pointer = json.loads(POINTER.read_text(encoding="utf-8"))
+    selected = _selected_packages(pointer)
+    assert len(selected) == 6
+    for package in selected:
+        manifest = _manifest_path(package)
         assert manifest.is_file(), f"missing active vector manifest: {manifest}"
+        if digest := package.get("plot_manifest_sha256"):
+            assert sha256_file(manifest) == digest, manifest
+
+    analysis = PROJECT_ROOT / pointer["current_manuscript_figures"]["analysis_package"]
+    assert (analysis / "figure_production_snapshot.md").is_file(), analysis
+
+
+def test_formal_numerical_payload_matches_pinned_inventory() -> None:
+    pointer = json.loads(POINTER.read_text(encoding="utf-8"))
+    numerical = pointer["current_numerical_layer"]
+    root = PROJECT_ROOT / numerical["root"]
+    manifest = PROJECT_ROOT / numerical["numerical_manifest"]
+    promotion = PROJECT_ROOT / numerical["promotion_record"]
+    assert sha256_file(manifest) == numerical["numerical_manifest_sha256"]
+    assert sha256_file(promotion) == numerical["promotion_record_sha256"]
+    inventory = json.loads(manifest.read_text(encoding="utf-8"))["files"]
+    assert inventory
+    drifted = [name for name, digest in inventory.items()
+               if not (root / name).is_file() or sha256_file(root / name) != digest]
+    assert not drifted, f"frozen numerical payload changed: {drifted}"
 
 
 def _untracked_output_paths(manifest: Path) -> set[str]:
@@ -57,21 +77,21 @@ def _untracked_output_paths(manifest: Path) -> set[str]:
     on a fresh clone; those specific findings are expected there and are only an
     error when the file exists in the working tree but has drifted.
     """
-    import json
-    import subprocess
 
     record = json.loads(manifest.read_text(encoding="utf-8"))
     if record.get("schema_version") == "plot_manifest_bundle_v1":
         records = [item["record"] for item in record["figures"]]
     else:
         records = [record]
-    tracked = subprocess.run(["git", "ls-files", "--", "data/outputs"], capture_output=True, text=True).stdout.splitlines()
-    tracked_set = {line.strip().replace("\\", "/") for line in tracked}
+    tracked = subprocess.run(["git", "ls-files", "--", "data/outputs"], cwd=PROJECT_ROOT,
+                             check=True, capture_output=True, text=True)
+    tracked_set = set(tracked.stdout.splitlines())
     missing: set[str] = set()
     for item in records:
         for output in item.get("outputs", []):
             path = str(output.get("path", "")).replace("\\", "/")
-            if path and path not in tracked_set:
+            if (output.get("format") == "pdf" and path and path not in tracked_set
+                    and not (PROJECT_ROOT / path).is_file()):
                 missing.add(path)
     return missing
 
@@ -82,8 +102,6 @@ def _absent_host_paths(manifest: Path) -> set[str]:
     A Linux runner cannot verify those bytes, so the corresponding findings are
     expected there and remain errors only on the host that produced the package.
     """
-    import json
-
     record = json.loads(manifest.read_text(encoding="utf-8"))
     if record.get("schema_version") == "plot_manifest_bundle_v1":
         records = [item["record"] for item in record["figures"]]
@@ -104,7 +122,9 @@ def _absent_host_paths(manifest: Path) -> set[str]:
 def test_every_active_vector_package_validates() -> None:
     """Run the artifact validator over the whole active set with no unexpected errors."""
     failures = []
-    for manifest in _active_package_manifests():
+    pointer = json.loads(POINTER.read_text(encoding="utf-8"))
+    for package in _selected_packages(pointer):
+        manifest = _manifest_path(package)
         skipped = _untracked_output_paths(manifest) | _absent_host_paths(manifest)
         errors = [error for error in validate_manifest(manifest)
                   if not any(path in error for path in skipped)]

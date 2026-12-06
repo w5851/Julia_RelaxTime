@@ -10,7 +10,7 @@ Instantiate and precompile the main environment:
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 ```
 
-Run the standard package test entrypoint or the layered wrappers:
+Run the repository TestItems runner or the layered test wrappers:
 
 ```sh
 julia --project=. test/runtests.jl
@@ -18,8 +18,9 @@ julia --project=. test/unit.jl
 julia --project=. test/integration.jl
 julia --project=. test/regression.jl
 julia --project=. test/validation.jl
-julia --project=. -e 'using Pkg; Pkg.test()'
 ```
+
+The root is an include-based environment without a package name. Use these direct commands for testing.
 
 Start the API and web server:
 
@@ -95,12 +96,12 @@ julia --project=. -e 'ENV["VALIDATION_PROFILE"]="core"; include("tests/validatio
 julia --project=. -e 'ENV["VALIDATION_FILES"]="relaxtime/test_mott_reference_mapping.jl"; include("tests/validation/runtests.jl")'
 ```
 
-Optional test precompile warmup and VS Code/TestItems entrypoint:
+Optional test precompile warmup and the CLI runner for VS Code TestItems:
 
 ```sh
 julia --project=. -e 'ENV["TEST_PRECOMPILE_WARMUP"]="1"; ENV["INTEGRATION_PROFILE"]="smoke"; include("tests/integration/runtests.jl")'
 julia --project=. -e 'ENV["TEST_PRECOMPILE_WARMUP"]="1"; ENV["TEST_PRECOMPILE_PROFILE"]="core"; ENV["INTEGRATION_PROFILE"]="core"; include("tests/integration/runtests.jl")'
-julia --project=. test/vscode_testitems.jl
+julia --project=. test/runtests.jl
 ```
 
 Local non-smoke profiles intentionally emit a smoke-first warning.
