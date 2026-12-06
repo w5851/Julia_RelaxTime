@@ -156,32 +156,20 @@ function _mixed_branch_scores(
     meson::Symbol,
     mass::Float64,
     gamma::Float64,
-    quark_params,
-    thermo_params,
+    qp::NamedTuple,
+    tp::NamedTuple,
     k_norm::Float64,
 )
-    (m_light, m_heavy, channel_sym) = _mixed_pair(meson)
-    _ = (m_light, m_heavy)
-
-    qp = normalize_quark_params(quark_params)
-    tp = normalize_thermo_params(thermo_params)
-    qpA = ensure_quark_params_has_A((
-        m=(u=Float64(qp.m.u), d=Float64(qp.m.d), s=Float64(qp.m.s)),
-        μ=(u=Float64(qp.μ.u), d=Float64(qp.μ.d), s=Float64(qp.μ.s)),
-    ), (
-        T=Float64(tp.T),
-        Φ=Float64(tp.Φ),
-        Φbar=Float64(tp.Φbar),
-        ξ=Float64(tp.ξ),
-    ))
+    _, _, channel_sym = _mixed_pair(meson)
+    qpA = ensure_quark_params_has_A(qp, tp)
 
     G_u = calculate_G_from_A(qpA.A.u, qpA.m.u)
     G_s = calculate_G_from_A(qpA.A.s, qpA.m.s)
     Kc = calculate_effective_couplings(G_fm2, K_fm5, G_u, G_s)
 
-    μq = Float64(qp.μ.u)
-    m_u = Float64(qp.m.u)
-    m_s = Float64(qp.m.s)
+    μq = qp.μ.u
+    m_u = qp.m.u
+    m_s = qp.m.s
 
     Πuu_re, Πuu_im = polarization_with_width(
         channel_sym,
@@ -192,10 +180,10 @@ function _mixed_branch_scores(
         m_u,
         μq,
         μq,
-        Float64(tp.T),
-        Float64(tp.Φ),
-        Float64(tp.Φbar),
-        Float64(tp.ξ),
+        tp.T,
+        tp.Φ,
+        tp.Φbar,
+        tp.ξ,
         qpA.A.u,
         qpA.A.u,
         0,
@@ -209,10 +197,10 @@ function _mixed_branch_scores(
         m_s,
         μq,
         μq,
-        Float64(tp.T),
-        Float64(tp.Φ),
-        Float64(tp.Φbar),
-        Float64(tp.ξ),
+        tp.T,
+        tp.Φ,
+        tp.Φbar,
+        tp.ξ,
         qpA.A.s,
         qpA.A.s,
         2,
@@ -232,8 +220,8 @@ end
 
 function _annotate_mixed_branch_scores(
     meson_results::Dict{Symbol,NamedTuple},
-    quark_params,
-    thermo_params,
+    qp::NamedTuple,
+    tp::NamedTuple,
     k_norm::Float64,
 )
     for meson in keys(meson_results)
@@ -252,8 +240,8 @@ function _annotate_mixed_branch_scores(
             meson,
             Float64(entry.mass),
             Float64(entry.gamma),
-            quark_params,
-            thermo_params,
+            qp,
+            tp,
             k_norm,
         )
         sign_label = _label_sign_for_mixed(meson)
@@ -416,10 +404,8 @@ function _collect_joint_mixed_candidates(
     meson::Symbol,
     current_entry,
     prev_seed::Union{Nothing,Vector{Float64}},
-    qp,
-    tp,
-    quark_params,
-    thermo_params,
+    qp::NamedTuple,
+    tp::NamedTuple,
     k_norm::Float64,
     mass_kwargs::NamedTuple,
     policy::NamedTuple,
@@ -438,7 +424,6 @@ function _collect_joint_mixed_candidates(
     end
 
     if meson === :eta_prime
-        tp = normalize_thermo_params(thermo_params)
         xi = Float64(tp.ξ)
         T_MeV = Float64(tp.T) * ħc_MeV_fm
         resid0 = Float64(current_entry.residual)
@@ -493,7 +478,7 @@ function _collect_joint_mixed_candidates(
             resid = Float64(rr.residual_norm)
             mass = Float64(rr.mass)
             gamma = Float64(rr.gamma)
-            splus, sminus = _mixed_branch_scores(meson, mass, gamma, quark_params, thermo_params, k_norm)
+            splus, sminus = _mixed_branch_scores(meson, mass, gamma, qp, tp, k_norm)
             push!(candidates, (
                 mass=mass,
                 gamma=gamma,
@@ -514,16 +499,13 @@ end
 
 function _joint_refine_mixed_pairs!(
     meson_results::Dict{Symbol,NamedTuple},
-    quark_params,
-    thermo_params,
+    qp::NamedTuple,
+    tp::NamedTuple,
     k_norm::Float64,
     tracking_seed_in::Dict{Symbol,Vector{Float64}},
     mass_kwargs::NamedTuple,
     policy::NamedTuple,
 )
-    qp = normalize_quark_params(quark_params)
-    tp = normalize_thermo_params(thermo_params)
-
     for pair in ((:eta, :eta_prime), (:sigma, :sigma_prime))
         m_minus, m_plus = pair
         (haskey(meson_results, m_minus) && haskey(meson_results, m_plus)) || continue
@@ -543,8 +525,6 @@ function _joint_refine_mixed_pairs!(
             prev_minus,
             qp,
             tp,
-            quark_params,
-            thermo_params,
             k_norm,
             mass_kwargs,
             policy,
@@ -555,8 +535,6 @@ function _joint_refine_mixed_pairs!(
             prev_plus,
             qp,
             tp,
-            quark_params,
-            thermo_params,
             k_norm,
             mass_kwargs,
             policy,
@@ -570,9 +548,8 @@ function _joint_refine_mixed_pairs!(
         w_cont = 0.05
         w_phys = 0.5
 
-        tp_local = normalize_thermo_params(thermo_params)
-        xi_local = Float64(tp_local.ξ)
-        T_local_MeV = Float64(tp_local.T) * ħc_MeV_fm
+        xi_local = tp.ξ
+        T_local_MeV = tp.T * ħc_MeV_fm
         roi_pair_mode = (m_minus === :eta && m_plus === :eta_prime && xi_local <= -0.25 && 240.0 <= T_local_MeV <= 260.0 && isfinite(Float64(e_plus.residual)) && Float64(e_plus.residual) >= 0.03)
         w_roi = 20.0
 
@@ -698,8 +675,8 @@ end
 function _apply_eta_prime_b2_post_guard!(
     meson_results::Dict{Symbol,NamedTuple},
     tracking_seed_in::Dict{Symbol,Vector{Float64}},
-    quark_params,
-    thermo_params,
+    qp::NamedTuple,
+    tp::NamedTuple,
     k_norm::Float64,
     mass_kwargs::NamedTuple,
     policy::NamedTuple,
@@ -719,8 +696,6 @@ function _apply_eta_prime_b2_post_guard!(
         return
     end
 
-    qp = normalize_quark_params(quark_params)
-    tp = normalize_thermo_params(thermo_params)
     seed_m = max(Float64(prev_plus[1]), 1e-6)
     seed_g = max(Float64(prev_plus[2]), 0.0)
 
@@ -749,7 +724,7 @@ function _apply_eta_prime_b2_post_guard!(
             continue
         end
 
-        splus, sminus = _mixed_branch_scores(:eta_prime, mass, gamma, quark_params, thermo_params, k_norm)
+        splus, sminus = _mixed_branch_scores(:eta_prime, mass, gamma, qp, tp, k_norm)
         score = _selected_branch_score_for_meson(:eta_prime, splus, sminus)
         cand = (
             mass=mass,
@@ -797,8 +772,8 @@ end
 
 function _solve_meson_mass_with_policy(
     meson::Symbol,
-    quark_params,
-    thermo_params;
+    qp::NamedTuple,
+    tp::NamedTuple;
     k_norm::Float64,
     mass_kwargs::NamedTuple,
     policy::NamedTuple,
@@ -806,9 +781,6 @@ function _solve_meson_mass_with_policy(
     initial_seed::Union{Nothing,Vector{Float64}}=nothing,
     force_global_fallback::Bool=false,
 )
-    qp = normalize_quark_params(quark_params)
-    tp = normalize_thermo_params(thermo_params)
-
     function candidate_from_result(method::Symbol, seed_source::Symbol, seed::Vector{Float64}, result)
         if result === nothing
             return (
@@ -829,24 +801,6 @@ function _solve_meson_mass_with_policy(
         resid = Float64(result.residual_norm)
         conv = Bool(result.converged)
         ok = conv && isfinite(resid) && resid <= Float64(policy.residual_norm_max)
-        sel_score = if _is_mixed_meson(meson)
-            try
-                splus, sminus = _mixed_branch_scores(
-                    meson,
-                    Float64(result.mass),
-                    Float64(result.gamma),
-                    qp,
-                    tp,
-                    Float64(k_norm),
-                )
-                _selected_branch_score_for_meson(meson, splus, sminus)
-            catch err
-                is_numerical_failure(err) || rethrow()
-                isfinite(resid) ? resid : Inf
-            end
-        else
-            isfinite(resid) ? resid : Inf
-        end
         return (
             method=method,
             seed_source=seed_source,
@@ -858,7 +812,9 @@ function _solve_meson_mass_with_policy(
             hard_constraint_ok=ok,
             failed_constraints=(ok ? Symbol[] : Symbol[:meson_root_unqualified]),
             pressure=-Inf,
-            selection_score=sel_score,
+            # Rank candidates for one meson using the solver residual. Pair
+            # refinement compares the branch scores of both mesons together.
+            selection_score=(isfinite(resid) ? resid : Inf),
             quality_tag=(ok ? :good : (isfinite(resid) ? :degraded : :bad)),
         )
     end
@@ -992,6 +948,7 @@ function _solve_meson_mass_with_policy(
                 (
                     selected_index=best_i,
                     selected_candidate=candidates[best_i],
+                    # Keep the existing diagnostic label for the mixed selector.
                     selection_reason=(isempty(eligible) ? :no_candidate_passed_constraints : :mixed_branch_score_min),
                 )
             end
@@ -1401,31 +1358,8 @@ function _solve_meson_mass_with_policy(
         end
     end
 
-    solve_once_callback = function (method::Symbol, seed::Vector{Float64})
-        picked = run_once(method; m0=seed[1], g0=max(seed[2], 0.0))
-        if picked !== nothing
-            local_score = if _is_mixed_meson(meson)
-                try
-                    splus, sminus = _mixed_branch_scores(
-                        meson,
-                        Float64(picked.mass),
-                        Float64(picked.gamma),
-                        qp,
-                        tp,
-                        Float64(k_norm),
-                    )
-                    _selected_branch_score_for_meson(meson, splus, sminus)
-                catch err
-                    is_numerical_failure(err) || rethrow()
-                    NaN
-                end
-            else
-                NaN
-            end
-            return merge(picked, (score=local_score,))
-        end
-        return picked
-    end
+    solve_once_callback(method::Symbol, seed::Vector{Float64}) =
+        run_once(method; m0=seed[1], g0=max(seed[2], 0.0))
 
     guess = default_meson_mass_guess(meson, qp)
     seed0 = initial_seed === nothing ? Float64[guess, 0.0] : Float64[initial_seed[1], initial_seed[2]]
@@ -1616,8 +1550,7 @@ end
     return meson === :eta || meson === :eta_prime || meson === :sigma || meson === :sigma_prime
 end
 
-function _apply_physical_pole_sign_convention!(meson_results::Dict{Symbol,NamedTuple}, quark_params)
-    qp = normalize_quark_params(quark_params)
+function _apply_physical_pole_sign_convention!(meson_results::Dict{Symbol,NamedTuple}, qp::NamedTuple)
     for (meson, entry) in collect(meson_results)
         hasproperty(entry, :mass) && hasproperty(entry, :gamma) || continue
         mass, gamma, flipped = _normalize_physical_pole_sign(Float64(entry.mass), Float64(entry.gamma))
@@ -1769,6 +1702,8 @@ function solve_gap_and_meson_point(
     params = build_equilibrium_params(base, T_fm, mu_fm; xi=xi, mu_vec_override=base.mu_vec)
     quark_params = params.quark_params
     thermo_params = params.thermo_params
+    qp = normalize_quark_params(quark_params)
+    tp = normalize_thermo_params(thermo_params)
 
     effective_policy = merge(_DEFAULT_MESON_ROOT_POLICY, meson_root_policy)
 
@@ -1801,8 +1736,8 @@ function solve_gap_and_meson_point(
         initial_seed = haskey(seed_in, meson) ? seed_in[meson] : nothing
         res, root_quality, seed_vec, root_diagnostics = _solve_meson_mass_with_policy(
             meson,
-            quark_params,
-            thermo_params;
+            qp,
+            tp;
             k_norm=Float64(k_norm),
             mass_kwargs=mass_kwargs,
             policy=effective_policy,
@@ -1818,7 +1753,6 @@ function solve_gap_and_meson_point(
         residual = res === nothing ? Inf : Float64(res.residual_norm)
 
         if _is_mixed_meson(meson)
-            qp = normalize_quark_params(quark_params)
             thr = mott_threshold_masses(meson, qp)
             gaps = isfinite(mass) ? mott_gaps(meson, mass, qp) : (uu=NaN, ss=NaN, min=NaN)
             meson_results[meson] = (mass=mass, gamma=gamma, converged=converged, residual=residual,
@@ -1827,7 +1761,6 @@ function solve_gap_and_meson_point(
                                     root_sign_flipped=root_sign_flipped,
                                     threshold=thr, gaps=gaps)
         else
-            qp = normalize_quark_params(quark_params)
             thr = mott_threshold_mass(meson, qp)
             gapv = isfinite(mass) ? mott_gap(meson, mass, qp) : NaN
             meson_results[meson] = (mass=mass, gamma=gamma, converged=converged, residual=residual,
@@ -1844,12 +1777,12 @@ function solve_gap_and_meson_point(
         end
     end
 
-    _annotate_mixed_branch_scores(meson_results, quark_params, thermo_params, Float64(k_norm))
+    _annotate_mixed_branch_scores(meson_results, qp, tp, Float64(k_norm))
 
     _joint_refine_mixed_pairs!(
         meson_results,
-        quark_params,
-        thermo_params,
+        qp,
+        tp,
         Float64(k_norm),
         tracking_seed_in,
         mass_kwargs,
@@ -1860,17 +1793,17 @@ function solve_gap_and_meson_point(
         _apply_eta_prime_b2_post_guard!(
             meson_results,
             tracking_seed_in,
-            quark_params,
-            thermo_params,
+            qp,
+            tp,
             Float64(k_norm),
             mass_kwargs,
             effective_policy,
         )
     end
 
-    _apply_physical_pole_sign_convention!(meson_results, quark_params)
+    _apply_physical_pole_sign_convention!(meson_results, qp)
 
-    _annotate_mixed_branch_scores(meson_results, quark_params, thermo_params, Float64(k_norm))
+    _annotate_mixed_branch_scores(meson_results, qp, tp, Float64(k_norm))
     for meson in mesons
         _is_mixed_meson(meson) || continue
         haskey(meson_results, meson) || continue

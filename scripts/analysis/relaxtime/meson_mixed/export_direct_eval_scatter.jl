@@ -4,10 +4,11 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", "..", ".."))
 
 isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(PROJECT_ROOT, "src", "models", "workflow_apps", "MesonMassWorkflow.jl"))
 
 using Main.Constants_PNJL: ħc_MeV_fm
-using Main.MesonMassWorkflow: solve_gap_and_meson_point, _mixed_branch_scores
+using Main.Models: solve_gap_and_meson_point
+using Main.Models.MesonMassWorkflow: _mixed_branch_scores
+using Main.ParameterAdapters: as_relaxtime_inputs
 
 struct Opts
     out_csv::String
@@ -27,7 +28,7 @@ struct Opts
 end
 
 function _usage()
-    println("Usage: julia --project=. scripts/analysis/relaxtime/export_direct_eval_scatter.jl [options]")
+    println("Usage: julia --project=. scripts/analysis/relaxtime/meson_mixed/export_direct_eval_scatter.jl [options]")
     println("Options: --out --T --muB --xi --meson --m-min --m-max --m-step --g-min --g-max --g-step --p-num --t-num --max-iter")
 end
 
@@ -111,6 +112,7 @@ function main()
         mass_kwargs=(iterations=opts.max_iter,),
     )
 
+    inputs = as_relaxtime_inputs(base.quark_params, base.thermo_params)
     m_vals = collect(opts.m_min:opts.m_step:opts.m_max)
     g_vals = collect(opts.g_min:opts.g_step:opts.g_max)
 
@@ -119,7 +121,7 @@ function main()
         println(io, "m_fm,g_fm,m_MeV,g_MeV,residual_norm,log10_residual_norm")
         for g in g_vals
             for m in m_vals
-                splus, sminus = _mixed_branch_scores(opts.meson, m, g, base.quark_params, base.thermo_params, 0.0)
+                splus, sminus = _mixed_branch_scores(opts.meson, m, g, inputs.quark_params, inputs.thermo_params, 0.0)
                 n = if opts.meson == :eta || opts.meson == :sigma
                     sminus
                 else

@@ -4,7 +4,7 @@
 PNJL 模型可复用 core（参数加载 + 单位换算 + 平均场核心公式）。
 
 说明：
-- 当前实现默认支持各向异性工作流（`xi` 在热项积分层 `PNJLIntegrals`/`PNJLDistributions` 处理）。
+- `PNJLIntegrals` 使用共享的 `PNJLQuarkDistributions` 处理热积分中的各向异性。
 - 本模块聚焦“参数与局域势能公式”，便于 `PNJLModel` 原生实现，避免依赖 legacy core include 链。
 """
 module PNJLCore
