@@ -46,6 +46,7 @@ AbstractQCDModel
 ## 相图流水线（`src/models/phase/`）
 
 - 主流程：`PhasePipeline.jl` / `ProductionPhasePipeline.jl` 串联各阶段。
+- 生产扫描与汇总分布在 [production_phase](../../src/models/phase/production_phase/) 下。`TemperatureScans.jl` 执行单温度扫描，`TemperatureSweep.jl` 编排温度网格，`ProductionArtifacts.jl` 汇总产物。
 - 阶段实现：`CEPDetector.jl`（含 spinodal 相关判定）、`CrossoverLine.jl`、`AdaptiveRhoRefinement.jl`、`RhoSupportRefinement.jl`、`PhaseGridConvergence.jl`。
 - 产物：`PhaseArtifacts.jl` 写出 `phase_report.md` 与 `phase_summary.json`，读写细节在 `PhaseIO.jl`。
 
@@ -55,9 +56,13 @@ AbstractQCDModel
 
 `OneLoopIntegrals` → `PolarizationAniso`（含 `PolarizationCache`）→ `AFieldBuilder` → `EffectiveCouplings` → `MesonPropagator` → `TotalPropagator` → `MesonMass` → `MottTransition` → `DifferentialCrossSection` → `ScatteringAmplitude` → `AverageScatteringRate` → `RelaxationTime` → `TransportCoefficients`（η、ζ、σ）。
 
+- [输运系数实现](../../src/relaxtime/transport_coefficients/) 将末端积分、黏滞与电导公式、守恒荷扩散分为三个文件。
+- [介子密度实现](../../src/relaxtime/meson_density/) 按稳定极点、有限宽度、相移和 Beth–Uhlenbeck 积分组织。带电 GBU 共享内核位于 [charged_gbu](../../src/relaxtime/charged_gbu/)。
+
 ## Workflow 入口
 
 - Transport、meson mass/density/thermo 的组合计算由 `src/models/workflow_apps/` 实现，通过 `Models` 的稳定函数调用。
+- [介子质量工作流](../../src/models/workflow_apps/MesonMassWorkflow.jl) 编排平衡背景和介子通道。混合分支跟踪、求根补救及选根规则位于 [meson_mass](../../src/models/workflow_apps/meson_mass/)。
 - `src/models/scans/` 实现 T-mu、T-rho、magnetic 等扫描；`Models.run_scan_pipeline` 为扫描结果写 manifest。
 - 相图的 research 与 production 路径由 `src/models/phase/PhasePipeline.jl` 和 `ProductionPhasePipeline.jl` 直接编排。
 - `scripts/relaxtime/run_relaxtime_orchestrator.jl` 直接编排 RelaxTime 计算；`src/` 不再回调该脚本。

@@ -1,7 +1,7 @@
 """Default smoke-production orchestration for charged infinite-thermal GBU.
 
-The verified infinite-thermal kernel remains single-source in the analysis
-modules. This is the charged GBU default route for smoke production. Legacy
+The shared infinite-thermal kernel lives in `src/relaxtime/charged_gbu`.
+This is the charged GBU default route for smoke production. Legacy
 generic MesonDensity compatibility APIs remain available explicitly and are not
 silently rewritten. All runtime dependencies are snapshotted for reproducibility.
 """
@@ -9,7 +9,7 @@ module ChargedGBUResearchWorkflow
 using CSV,JSON3,SHA,TOML,Distributed
 using Main.Models
 const ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
-include(joinpath(ROOT,"scripts","analysis","relaxtime","causal_gbu_infinite_qgate.jl"))
+include(joinpath(ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
 const Q=CausalGBUInfiniteQGate
 const A=Q.A
 const Y=Q.Y
@@ -192,7 +192,7 @@ end
 
 function snapshot(output,config)
     paths=String[]
-    for dir in (joinpath(ROOT,"src"),joinpath(ROOT,"config"),joinpath(ROOT,"scripts","analysis","relaxtime"))
+    for dir in (joinpath(ROOT,"src"),joinpath(ROOT,"config"))
         for (root,_,files) in walkdir(dir),f in files
             endswith(f,".jl") || endswith(f,".toml") || continue
             push!(paths,joinpath(root,f))

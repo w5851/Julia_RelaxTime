@@ -46,7 +46,7 @@ external_sources = [
   "10.3390/particles3010014",
 ]
 formula_tests = [
-  "tests/unit/config/test_formula_route_closure.jl",
+  "tests/scripts/config/test_formula_route_closure.jl",
   "tests/unit/relaxtime/test_meson_interaction_kernel.jl",
   "tests/unit/relaxtime/test_meson_rpa.jl",
   "tests/unit/relaxtime/test_meson_rpa_adapter.jl",

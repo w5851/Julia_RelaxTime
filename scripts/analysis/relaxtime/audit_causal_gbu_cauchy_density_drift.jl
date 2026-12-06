@@ -3,6 +3,7 @@ module CausalGBUCauchyDensityDrift
 include("causal_gbu_dense_execution.jl")
 const E=CausalGBUDenseExecution
 const R=E.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3,LinearAlgebra
 
 function main()
@@ -21,7 +22,7 @@ function main()
     s=R.Settings(mesh=512,ne=128,nw=4800,nq=24,lower=1e-5,upper=56.,thermal=24.)
     all(getproperty(s,Symbol(k))==v for (k,v) in pairs(im.settings)) || error("retained settings mismatch")
     input_hashes=Dict(f=>R.hashfile(joinpath(input,f)) for f in ("backgrounds.csv","manifest.json","direct_densities.csv","reference_densities.csv"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,shells,failures=NamedTuple[],NamedTuple[],NamedTuple[]
     function checkpoint()
         for (name,values) in (("density_drift",rows),("shells",shells),("failures",failures))
@@ -65,7 +66,7 @@ function main()
         end
     end
     all(R.hashfile(joinpath(input,f))==h for (f,h) in input_hashes) || error("input changed")
-    R.finish_output(output,hashes,Dict("status"=>"diagnostic_density_replay_completed","input_directory"=>input,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"diagnostic_density_replay_completed","input_directory"=>input,
         "input_hashes"=>input_hashes,"energies_GeV"=>energies,"settings"=>s,"solver_called"=>false,
         "expected_density_rows"=>8length(energies),"failed_evaluations"=>length(failures),
         "all_conditional_gates"=>length(rows)==8length(energies) && isempty(failures) && all(r.passed && r.drift_passed for r in rows),

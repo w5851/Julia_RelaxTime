@@ -1,10 +1,11 @@
 """Retained-background infinite-thermal candidate audit. Never updates production."""
 module CausalGBUInfiniteThermalAudit
-include("causal_gbu_infinite_yield.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_yield.jl"))
 const Y=CausalGBUInfiniteYield
 const P=Y.P
 const I=Y.I
 const R=Y.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function main()
@@ -14,7 +15,7 @@ function main()
     qs=parse.(Float64,split(get(ENV,"GBU_INFINITE_Q","0,0.1,1.4,3.2,6,8"),','))
     channels=Symbol.(split(get(ENV,"GBU_INFINITE_CHANNELS","pi_plus,pi_minus,K_plus,K_minus"),','))
     mesh=parse(Int,get(ENV,"GBU_INFINITE_MESH","512"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,probes,failures=NamedTuple[],NamedTuple[],NamedTuple[]
     for ch in channels,q in qs
         try
@@ -48,7 +49,7 @@ function main()
         println("[infinite] $(ch) q=$(q) shells=$(length(rows)) failures=$(length(failures))");flush(stdout)
     end
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
-    R.finish_output(output,hashes,Dict("background"=>bg,"shell_rows"=>length(rows),
+    finish_diagnostic_output(output,hashes,Dict("background"=>bg,"shell_rows"=>length(rows),
         "failures"=>length(failures),"probe_rows"=>length(probes),"mesh"=>[mesh,2mesh],
         "thermal_target"=>"infinite_internal_momentum","solver_called"=>false,
         "probe_tolerance_inv_fm2"=>1e-6,"all_probes_passed"=>all(r.passed for r in probes),

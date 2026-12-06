@@ -1,9 +1,10 @@
 """First-three-stage dependency audit: retain a finite-cutoff counting obstruction."""
 module CausalGBUEndpointClosureAudit
-include("causal_gbu_endpoint_closure.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_endpoint_closure.jl"))
 const E=CausalGBUEndpointClosure
 const A=E.A
 const R=E.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function regular_part(rho,edges,S,c,width,z;nodes=12,atol=1e-8)
@@ -79,7 +80,7 @@ function main()
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
     output=get(ENV,"GBU_ENDPOINT_OUTPUT",joinpath(base,"direction_b_endpoint_closure_20260907"))
     R.method_contract()
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,normal,failures=NamedTuple[],NamedTuple[],NamedTuple[]
     for ch in R.CHANNELS,thermal in (10.,20.,24.)
         try
@@ -98,7 +99,7 @@ function main()
     end
     all(R.hashfile(joinpath(bg.input_directory,f))==h for (f,h) in bg.input_hashes) || error("input drift")
     complete=isempty(failures) && length(rows)==12
-    R.finish_output(output,hashes,Dict("status"=>complete ? "finite_thermal_endpoint_counting_obstruction" : "evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>complete ? "finite_thermal_endpoint_counting_obstruction" : "evaluation_failed",
         "background"=>bg,"thermal_cutoffs_inv_fm"=>[10.,20.,24.],
         "witness_rows"=>length(rows),"normal_root_rows"=>length(normal),
         "witness_numerics_passed"=>complete && all(r.endpoint_witness_numerics_passed for r in rows),

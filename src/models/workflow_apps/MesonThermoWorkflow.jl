@@ -31,6 +31,25 @@ export solve_meson_thermo_from_meson_point
 export solve_gap_and_meson_thermo_point
 export build_meson_thermo_contract_row
 
+struct MesonThermoBackground
+    P_quark_meanfield::Float64
+    rho_norm::Float64
+    entropy_quark_meanfield::Float64
+    epsilon_quark_meanfield::Float64
+end
+
+struct MesonThermoTotals
+    P_total::Float64
+    rho_norm::Float64
+    entropy_total::Float64
+    epsilon_total::Float64
+end
+
+# Compatibility at public input and stored result boundaries.
+@inline _optional_result_field(result::NamedTuple, field::Symbol, default) = get(result, field, default)
+@inline _optional_result_field(result, field::Symbol, default) =
+    field in propertynames(result) ? getproperty(result, field) : default
+
 @inline function _normalize_pressure_reference_mode(mode::Symbol)::Symbol
     mode in (:raw_absolute, :vacuum_subtracted_mu0) ||
         throw(ArgumentError("pressure_reference_mode must be :raw_absolute or :vacuum_subtracted_mu0, got $(mode)"))
@@ -48,19 +67,15 @@ end
     return value
 end
 
-@inline function _channel_label(meson::Symbol)::String
-    return String(meson)
-end
-
 @inline function _require_result_field(result, field::Symbol)
-    hasproperty(result, field) || throw(ArgumentError("meson workflow result missing required field: $(field)"))
+    field in propertynames(result) || throw(ArgumentError("meson workflow result missing required field: $(field)"))
     return getproperty(result, field)
 end
 
 @inline function _require_finite_mass(meson_results, meson::Symbol)::Float64
     haskey(meson_results, meson) || throw(ArgumentError("meson_results missing required channel $(meson)"))
     entry = meson_results[meson]
-    hasproperty(entry, :mass) || throw(ArgumentError("meson_results[$(meson)] missing mass field"))
+    :mass in propertynames(entry) || throw(ArgumentError("meson_results[$(meson)] missing mass field"))
     mass = Float64(entry.mass)
     isfinite(mass) || throw(ArgumentError("meson_results[$(meson)].mass must be finite, got $(mass)"))
     mass >= 0.0 || throw(ArgumentError("meson_results[$(meson)].mass must be nonnegative, got $(mass)"))
@@ -70,7 +85,7 @@ end
 @inline function _require_finite_gamma(meson_results, meson::Symbol)::Float64
     haskey(meson_results, meson) || throw(ArgumentError("meson_results missing required channel $(meson)"))
     entry = meson_results[meson]
-    hasproperty(entry, :gamma) || throw(ArgumentError("meson_results[$(meson)] missing gamma field"))
+    :gamma in propertynames(entry) || throw(ArgumentError("meson_results[$(meson)] missing gamma field"))
     gamma = Float64(entry.gamma)
     isfinite(gamma) || throw(ArgumentError("meson_results[$(meson)].gamma must be finite, got $(gamma)"))
     gamma >= 0.0 || throw(ArgumentError("meson_results[$(meson)].gamma must be nonnegative, got $(gamma)"))
@@ -94,26 +109,21 @@ end
         t_num=t_num,
         xi=Float64(thermo_params.ξ),
     )
-    return (
-        P_quark_meanfield=Float64(pressure),
-        rho_norm=Float64(rho_norm),
-        entropy_quark_meanfield=Float64(entropy),
-        epsilon_quark_meanfield=Float64(energy),
-    )
+    return MesonThermoBackground(Float64(pressure), Float64(rho_norm), Float64(entropy), Float64(energy))
 end
 
 @inline function _apply_pressure_reference_to_background(
-    background,
+    background::MesonThermoBackground,
     pressure_reference_mode::Symbol,
     pressure_reference_value::Float64,
 )
     mode = _normalize_pressure_reference_mode(pressure_reference_mode)
     mode === :raw_absolute && return background
-    return (
-        P_quark_meanfield=Float64(background.P_quark_meanfield) - pressure_reference_value,
-        rho_norm=Float64(background.rho_norm),
-        entropy_quark_meanfield=Float64(background.entropy_quark_meanfield),
-        epsilon_quark_meanfield=Float64(background.epsilon_quark_meanfield) + pressure_reference_value,
+    return MesonThermoBackground(
+        background.P_quark_meanfield - pressure_reference_value,
+        background.rho_norm,
+        background.entropy_quark_meanfield,
+        background.epsilon_quark_meanfield + pressure_reference_value,
     )
 end
 
@@ -147,12 +157,7 @@ end
         xi=Float64(thermo_params.ξ),
         pressure_shift_fn=pressure_shift_fn,
     )
-    return (
-        P_total=Float64(pressure),
-        rho_norm=Float64(rho_norm),
-        entropy_total=Float64(entropy),
-        epsilon_total=Float64(energy),
-    )
+    return MesonThermoTotals(Float64(pressure), Float64(rho_norm), Float64(entropy), Float64(energy))
 end
 
 @inline function _common_contract_fields(
@@ -161,7 +166,7 @@ end
     density_summary,
     workflow::Symbol,
     phase_shift_variant,
-    background;
+    background::MesonThermoBackground;
     channel_set::AbstractString="pi,K",
     P_meson_qp::Float64=NaN,
     P_meson_ld::Float64=NaN,
@@ -256,8 +261,8 @@ end
 
 @inline function _attach_total_thermo(
     base_result,
-    background,
-    total_thermo;
+    background::MesonThermoBackground,
+    total_thermo::MesonThermoTotals;
     mode::Symbol,
 )
     entropy_total = Float64(total_thermo.entropy_total)
@@ -623,8 +628,8 @@ function _solve_gap_and_meson_thermo_point_stable(
     if !derive_thermo
         return merge(meson_point, (meson_thermo=merge(result, (thermo_derivation_mode=:none,)),))
     end
-    pressure_reference_mode = hasproperty(result, :pressure_reference_mode) ? Symbol(result.pressure_reference_mode) : :raw_absolute
-    pressure_reference_value = hasproperty(result, :pressure_reference_value) ? Float64(result.pressure_reference_value) : 0.0
+    pressure_reference_mode = result.pressure_reference_mode
+    pressure_reference_value = Float64(result.pressure_reference_value)
     background = _apply_pressure_reference_to_background(
         _background_thermo_from_meson_point(
             meson_point;
@@ -675,8 +680,8 @@ function _gap_and_strict_bw_thermo_point(
     if !derive_thermo
         return merge(meson_point, (strict_bw_meson_thermo=merge(result, (thermo_derivation_mode=:none,)),))
     end
-    pressure_reference_mode = hasproperty(result, :pressure_reference_mode) ? Symbol(result.pressure_reference_mode) : :raw_absolute
-    pressure_reference_value = hasproperty(result, :pressure_reference_value) ? Float64(result.pressure_reference_value) : 0.0
+    pressure_reference_mode = result.pressure_reference_mode
+    pressure_reference_value = Float64(result.pressure_reference_value)
     background = _apply_pressure_reference_to_background(
         _background_thermo_from_meson_point(
             meson_point;
@@ -733,8 +738,8 @@ function _gap_and_phase_shift_thermo_point(
     if !derive_thermo
         return merge(meson_point, (phase_shift_meson_thermo=merge(result, (thermo_derivation_mode=:none,)),))
     end
-    pressure_reference_mode = hasproperty(result, :pressure_reference_mode) ? Symbol(result.pressure_reference_mode) : :raw_absolute
-    pressure_reference_value = hasproperty(result, :pressure_reference_value) ? Float64(result.pressure_reference_value) : 0.0
+    pressure_reference_mode = result.pressure_reference_mode
+    pressure_reference_value = Float64(result.pressure_reference_value)
     background = _apply_pressure_reference_to_background(
         _background_thermo_from_meson_point(
             meson_point;
@@ -765,8 +770,8 @@ function _gap_and_phase_shift_thermo_point(
         omega_max=Float64(result.omega_max),
         omega_nodes=Int(result.omega_nodes),
         eta=Float64(result.eta),
-        real_axis_mode=hasproperty(result, :real_axis_mode) ? Symbol(result.real_axis_mode) : DEFAULT_PHASE_SHIFT_REAL_AXIS_MODE,
-        phase_convention=hasproperty(result, :phase_convention) ? Symbol(result.phase_convention) : DEFAULT_PHASE_SHIFT_PHASE_CONVENTION,
+        real_axis_mode=result.real_axis_mode,
+        phase_convention=result.phase_convention,
         ld_cutoff=isnan(Float64(result.ld_cutoff)) ? nothing : Float64(result.ld_cutoff),
         ld_cutoff_mode=result.ld_cutoff_mode === nothing ? :match_model_lambda : Symbol(result.ld_cutoff_mode),
         ld_threshold_mode=result.ld_threshold_mode === nothing ? :omega_lt_q : Symbol(result.ld_threshold_mode),
@@ -805,50 +810,97 @@ function _gap_and_phase_shift_thermo_point(
     return merge(meson_point, (phase_shift_meson_thermo=derived,))
 end
 
-function build_meson_thermo_contract_row(point_result)
-    result = hasproperty(point_result, :meson_thermo) ? point_result.meson_thermo :
-             hasproperty(point_result, :strict_bw_meson_thermo) ? point_result.strict_bw_meson_thermo :
-             hasproperty(point_result, :phase_shift_meson_thermo) ? point_result.phase_shift_meson_thermo :
-             point_result
-    equilibrium = _require_result_field(point_result, :equilibrium)
+# Concrete CSV fields; the public row remains a NamedTuple.
+Base.@kwdef struct MesonThermoContractRow
+    T_MeV::Float64
+    muB_MeV::Float64
+    workflow::String
+    channel_set::String
+    primary_channel::String
+    secondary_channel::String
+    P_meson::Float64
+    P_meson_qp::Float64
+    P_meson_ld::Float64
+    P_total::Float64
+    P_quark_meanfield::Float64
+    epsilon::Float64
+    entropy::Float64
+    trace_anomaly::Float64
+    P_meson_over_P_total::Float64
+    delta_P_vs_no_meson::Float64
+    P_pi_qp::Float64
+    P_pi_ld::Float64
+    P_K_qp::Float64
+    P_K_ld::Float64
+    P_primary::Float64
+    P_secondary::Float64
+    P_primary_qp::Float64
+    P_primary_ld::Float64
+    P_secondary_qp::Float64
+    P_secondary_ld::Float64
+    equilibrium_converged::Bool
+    phase_structure::String
+    phase_shift_variant::String
+    thermo_derivation_mode::String
+    ld_cutoff::Float64
+    ld_cutoff_mode::String
+    ld_threshold_mode::String
+    pressure_reference_mode::String
+    pressure_reference_value::Float64
+end
+
+@inline _csv_label(value) = value === nothing ? "" : String(Symbol(value))
+
+function _meson_thermo_contract_row(result, equilibrium)::MesonThermoContractRow
+    optional(field, default) = _optional_result_field(result, field, default)
+    ld_cutoff = optional(:ld_cutoff, nothing)
     T_fm = Float64(result.T_fm)
-    return (
+    return MesonThermoContractRow(
         T_MeV=T_fm * ħc_MeV_fm,
         muB_MeV=Float64(equilibrium.mu_vec[1]) * 3.0 * ħc_MeV_fm,
         workflow=String(Symbol(result.workflow)),
         channel_set=String(result.channel_set),
-        primary_channel=hasproperty(result, :primary_channel) ? _channel_label(Symbol(result.primary_channel)) : "",
-        secondary_channel=hasproperty(result, :secondary_channel) ? _channel_label(Symbol(result.secondary_channel)) : "",
+        primary_channel=_csv_label(optional(:primary_channel, nothing)),
+        secondary_channel=_csv_label(optional(:secondary_channel, nothing)),
         P_meson=Float64(result.P_meson),
-        P_meson_qp=hasproperty(result, :P_meson_qp) ? Float64(result.P_meson_qp) : NaN,
-        P_meson_ld=hasproperty(result, :P_meson_ld) ? Float64(result.P_meson_ld) : NaN,
+        P_meson_qp=Float64(optional(:P_meson_qp, NaN)),
+        P_meson_ld=Float64(optional(:P_meson_ld, NaN)),
         P_total=Float64(result.P_total),
         P_quark_meanfield=Float64(result.P_quark_meanfield),
-        epsilon=hasproperty(result, :epsilon) ? Float64(result.epsilon) : NaN,
-        entropy=hasproperty(result, :entropy) ? Float64(result.entropy) : NaN,
-        trace_anomaly=hasproperty(result, :trace_anomaly) ? Float64(result.trace_anomaly) : NaN,
+        epsilon=Float64(optional(:epsilon, NaN)),
+        entropy=Float64(optional(:entropy, NaN)),
+        trace_anomaly=Float64(optional(:trace_anomaly, NaN)),
         P_meson_over_P_total=Float64(result.P_meson_over_P_total),
         delta_P_vs_no_meson=Float64(result.delta_P_vs_no_meson),
-        P_pi_qp=hasproperty(result, :P_pi_qp) ? Float64(result.P_pi_qp) : NaN,
-        P_pi_ld=hasproperty(result, :P_pi_ld) ? Float64(result.P_pi_ld) : NaN,
-        P_K_qp=hasproperty(result, :P_K_qp) ? Float64(result.P_K_qp) : NaN,
-        P_K_ld=hasproperty(result, :P_K_ld) ? Float64(result.P_K_ld) : NaN,
-        P_primary=hasproperty(result, :P_primary) ? Float64(result.P_primary) : NaN,
-        P_secondary=hasproperty(result, :P_secondary) ? Float64(result.P_secondary) : NaN,
-        P_primary_qp=hasproperty(result, :P_primary_qp) ? Float64(result.P_primary_qp) : NaN,
-        P_primary_ld=hasproperty(result, :P_primary_ld) ? Float64(result.P_primary_ld) : NaN,
-        P_secondary_qp=hasproperty(result, :P_secondary_qp) ? Float64(result.P_secondary_qp) : NaN,
-        P_secondary_ld=hasproperty(result, :P_secondary_ld) ? Float64(result.P_secondary_ld) : NaN,
+        P_pi_qp=Float64(optional(:P_pi_qp, NaN)),
+        P_pi_ld=Float64(optional(:P_pi_ld, NaN)),
+        P_K_qp=Float64(optional(:P_K_qp, NaN)),
+        P_K_ld=Float64(optional(:P_K_ld, NaN)),
+        P_primary=Float64(optional(:P_primary, NaN)),
+        P_secondary=Float64(optional(:P_secondary, NaN)),
+        P_primary_qp=Float64(optional(:P_primary_qp, NaN)),
+        P_primary_ld=Float64(optional(:P_primary_ld, NaN)),
+        P_secondary_qp=Float64(optional(:P_secondary_qp, NaN)),
+        P_secondary_ld=Float64(optional(:P_secondary_ld, NaN)),
         equilibrium_converged=Bool(result.equilibrium_converged),
         phase_structure=String(Symbol(result.phase_structure)),
         phase_shift_variant=result.phase_shift_variant === nothing ? "" : String(Symbol(result.phase_shift_variant)),
-        thermo_derivation_mode=hasproperty(result, :thermo_derivation_mode) ? String(Symbol(result.thermo_derivation_mode)) : "",
-        ld_cutoff=hasproperty(result, :ld_cutoff) && result.ld_cutoff !== nothing ? Float64(result.ld_cutoff) : NaN,
-        ld_cutoff_mode=hasproperty(result, :ld_cutoff_mode) && result.ld_cutoff_mode !== nothing ? String(Symbol(result.ld_cutoff_mode)) : "",
-        ld_threshold_mode=hasproperty(result, :ld_threshold_mode) && result.ld_threshold_mode !== nothing ? String(Symbol(result.ld_threshold_mode)) : "",
-        pressure_reference_mode=hasproperty(result, :pressure_reference_mode) ? String(Symbol(result.pressure_reference_mode)) : "",
-        pressure_reference_value=hasproperty(result, :pressure_reference_value) ? Float64(result.pressure_reference_value) : 0.0,
+        thermo_derivation_mode=_csv_label(optional(:thermo_derivation_mode, nothing)),
+        ld_cutoff=ld_cutoff === nothing ? NaN : Float64(ld_cutoff),
+        ld_cutoff_mode=_csv_label(optional(:ld_cutoff_mode, nothing)),
+        ld_threshold_mode=_csv_label(optional(:ld_threshold_mode, nothing)),
+        pressure_reference_mode=_csv_label(optional(:pressure_reference_mode, nothing)),
+        pressure_reference_value=Float64(optional(:pressure_reference_value, 0.0)),
     )
+end
+
+function build_meson_thermo_contract_row(point_result)
+    result = _optional_result_field(point_result, :meson_thermo,
+             _optional_result_field(point_result, :strict_bw_meson_thermo,
+             _optional_result_field(point_result, :phase_shift_meson_thermo, point_result)))
+    row = _meson_thermo_contract_row(result, _require_result_field(point_result, :equilibrium))
+    return NamedTuple{fieldnames(MesonThermoContractRow)}(
+        ntuple(i -> getfield(row, i), fieldcount(MesonThermoContractRow)))
 end
 
 """Compute meson thermo from an existing meson point using the selected formulation."""

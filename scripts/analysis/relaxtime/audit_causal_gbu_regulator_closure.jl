@@ -4,9 +4,10 @@ The centered regulator is a sensitivity model, not a promoted provider. A weak
 Poisson-kernel test checks a distributional eta limit, not pointwise PV parity.
 """
 module CausalGBURegulatorClosure
-include("causal_gbu_regulator_checks.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_regulator_checks.jl"))
 const C=CausalGBURegulatorChecks
 const R=C.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV, JSON3
 
 function main(;configurations=vcat([(q,mesh) for q in (0.0,1.0) for mesh in (128,256,512)],[(3.0,256),(6.0,256)]),
@@ -18,7 +19,7 @@ function main(;configurations=vcat([(q,mesh) for q in (0.0,1.0) for mesh in (128
     input=joinpath(base,"negative_density_phase_fig2_like")
     output=get(ENV,"GBU_CLOSURE_OUTPUT",joinpath(base,"regulator_routing_closure_20260905"))
     bg=R.frozen_background(input)
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     comparisons,values,gaps,weak,failures=NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[]
     save(name,rows)=isempty(rows) ? nothing : CSV.write(joinpath(output,name*".csv"),rows)
     for channel in R.CHANNELS
@@ -110,7 +111,7 @@ function main(;configurations=vcat([(q,mesh) for q in (0.0,1.0) for mesh in (128
             end
         end
     end
-    R.finish_output(output,hashes,Dict("status"=>"diagnostic_closure_checks_completed","background"=>bg,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"diagnostic_closure_checks_completed","background"=>bg,
         "configurations"=>configurations,"solver_called"=>false,"density_computed"=>false,
         "momentum_nodes"=>np,"angle_nodes"=>nx,"coarse_momentum_nodes"=>div(np,2),"coarse_angle_nodes"=>div(nx,2),
         "regulators"=>["two_line","centered"],"representation_target"=>1e-4,"direct_node_target"=>1e-6,

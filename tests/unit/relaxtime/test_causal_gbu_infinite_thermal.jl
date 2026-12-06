@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_infinite_thermal.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_thermal.jl"))
 const testcausalgbuinfinitethermal_IT=CausalGBUInfiniteThermal
 
 @testset "Infinite-domain quadrature and exact domains" begin

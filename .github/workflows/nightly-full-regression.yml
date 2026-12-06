@@ -16,6 +16,8 @@ jobs:
         include:
           - shard: unit
             timeout: 90
+          - shard: scripts
+            timeout: 90
           - shard: regression
             timeout: 90
           - shard: integration-models-pnjl
@@ -46,11 +48,11 @@ jobs:
         run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 
       - name: Install test dependencies
-        if: ${{ matrix.shard == 'unit' || startsWith(matrix.shard, 'integration-') }}
+        if: ${{ matrix.shard == 'unit' || matrix.shard == 'scripts' || startsWith(matrix.shard, 'integration-') }}
         run: julia --project=test -e 'using Pkg; Pkg.instantiate()'
 
-      - name: Install plotting dependencies for unit tests
-        if: ${{ matrix.shard == 'unit' }}
+      - name: Install optional plotting dependencies
+        if: ${{ matrix.shard == 'unit' || matrix.shard == 'scripts' }}
         run: julia --project=scripts/plotting -e 'using Pkg; Pkg.instantiate()'
 
       - name: Run full profile shard
@@ -60,6 +62,9 @@ jobs:
           case "$SHARD" in
             unit)
               UNIT_PROFILE=full UNIT_VERBOSE_INCLUDE=1 julia --project=. tests/unit/runtests.jl
+              ;;
+            scripts)
+              SCRIPT_PROFILE=full julia --project=. --threads=1 tests/scripts/runtests.jl
               ;;
             regression)
               REGRESSION_PROFILE=full REGRESSION_MAGNETIC_SCOPE=nightly julia --project=. tests/regression/runtests.jl

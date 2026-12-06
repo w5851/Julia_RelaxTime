@@ -2,9 +2,6 @@ using Test
 if !isdefined(Main,:RelaxTime)
     include(joinpath(@__DIR__,"..","..","..","src","relaxtime","RelaxTime.jl"))
 end
-if !isdefined(Main,:ThermalAverageCandidates)
-    include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","ThermalAverageCandidates.jl"))
-end
 
 @testset "Thermal cache binds physical inputs, quadrature and accuracy" begin
     as=Main.RelaxTime.AverageScatteringRate
@@ -33,11 +30,7 @@ end
     @test as.average_scattering_rate(process,qp0,tp,kc;options...,cs_cache=cache,
         sigma_cache_policy=:thermal_weighted)==cache.rate
 
-    state=(quark_params=qp,thermo_params=tp,K_coeffs=kc)
     direct=s->rt.TotalCrossSection.total_cross_section(process,s,qp,tp,kc;n_points=4)
-    reference=Main.ThermalAverageCandidates.prepared_rate(direct,process,state;
-        p_nodes=4,angle_nodes=3,phi_nodes=5,sigma_cutoff=2.0,velocity=:legacy)
-    @test isapprox(cache.rate,reference;rtol=1e-3)
     middle=cache.table.nodes[length(cache.table.nodes)÷2]
     @test as.get_sigma(cache,middle)==cache.table(middle)
     @test as.get_sigma(cache,middle;direct=true)==direct(middle)

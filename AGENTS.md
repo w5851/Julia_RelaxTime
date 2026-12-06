@@ -38,9 +38,11 @@ Repository guidance for `Julia_RelaxTime`. Default user-facing language: Chinese
 | `src/models/`, `src/relaxtime/`, `src/simulation/` | Unified models, transport, HTTP service and simulation helpers |
 | `config/models/<model>/`, `config/physics/` | Model configuration and shared physical constants |
 | `tests/unit/`, `tests/integration/` | Focused behavior and cross-module workflows |
+| `tests/scripts/` | Script, research diagnostic, and artifact contract tests |
 | `tests/regression/`, `tests/validation/` | Internal numerical baselines and external references |
 | `benchmark/`, `scripts/perf/` | Performance comparisons/optional oracles and profiling |
 | `scripts/analysis/` | Research and diagnostic scripts |
+| `scripts/research_archive/` | Retained entrypoints for completed research studies |
 | `data/outputs/results/`, `data/outputs/figures/` | Numerical results/metadata and rendered figures |
 | `docs/api/`, `docs/guides/`, `docs/analysis/` | Public contracts, usage and scientific interpretation |
 | `docs/architecture/`, `docs/decisions/`, `docs/reference/` | Module topology, ADRs and reference material |

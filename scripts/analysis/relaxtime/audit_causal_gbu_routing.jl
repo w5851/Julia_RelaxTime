@@ -1,10 +1,11 @@
 """Relative-momentum regulator probe for bound-state dispersion, not an alternative density provider."""
 module CausalGBURouting
-include("causal_gbu_research_utils.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV
 using Main.PNJLQuarkDistributions: quark_distribution, antiquark_distribution
 const R=CausalGBUResearch
+include("causal_gbu_diagnostic_output.jl")
 const NC=Main.Constants_PNJL.N_color
 
 function centered_grid(q,m1,mu1,m2,mu2,T,phi,phibar,vc,tc;np=128,nx=64)
@@ -37,7 +38,7 @@ function main()
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
     output=get(ENV,"GBU_RESEARCH_OUTPUT",joinpath(base,"method_v1_routing"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows=NamedTuple[]
     for channel in R.CHANNELS, q in (0.0,0.01,0.02,0.05,0.1,0.25,0.5,1.0,2.0,3.0), np in (96,192)
         a,b=R.charged_rpa_spec(channel).pair
@@ -60,7 +61,7 @@ function main()
         CSV.write(joinpath(output,"routing_gap_comparison.csv"),rows)
         println("[gbu-routing] $(channel) q=$(q) p=$(np) roots=$(original.count)/$(roots.count)")
     end
-    R.finish_output(output,hashes,Dict("status"=>"routing_probe_not_density_method","background"=>bg,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"routing_probe_not_density_method","background"=>bg,
         "regulators"=>["both |p| and |p-q| < Lambda","relative |p-q/2| < Lambda"],
         "thermal_max_inv_fm"=>20.0,"solver_called"=>false,"density_computed"=>false))
 end

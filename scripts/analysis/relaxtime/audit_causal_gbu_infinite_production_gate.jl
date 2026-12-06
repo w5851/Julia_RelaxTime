@@ -1,11 +1,12 @@
 """Mott-split, weighted numerical acceptance before research-production wiring."""
 module CausalGBUInfiniteProductionGate
-include("causal_gbu_infinite_qgate.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
 const Q=CausalGBUInfiniteQGate
 const Y=Q.Y
 const P=Q.P
 const I=Q.I
 const R=Q.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function main()
@@ -18,7 +19,7 @@ function main()
     mesh=parse(Int,get(ENV,"GBU_INFINITY_DENSITY_MESH","512"))
     orders=parse.(Int,split(get(ENV,"GBU_INFINITY_Q_ORDERS","8,16"),','))
     check_topology=get(ENV,"GBU_INFINITY_TOPOLOGY","true")=="true"
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,totals,mott,failures=NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[]
     for ch in channels
         m=Q.mott_momenta(bg,ch)
@@ -68,7 +69,7 @@ function main()
         end
     end
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
-    R.finish_output(output,hashes,Dict("status"=>isempty(failures) ? "weighted_gate_evaluated" : "gate_evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>isempty(failures) ? "weighted_gate_evaluated" : "gate_evaluation_failed",
         "background"=>bg,"rows"=>length(rows),"failures"=>length(failures),"q_orders"=>orders,"mesh"=>mesh,
         "thermal_target"=>"infinity","finite_Lth_numerical_comparison"=>10.,"solver_called"=>false,
         "outer_topology_evaluated"=>check_topology,"q_beyond_32_analytic_bound_certified"=>false,

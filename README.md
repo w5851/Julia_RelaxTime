@@ -2,9 +2,21 @@
 
 Julia PNJL/NJL 计算平台：相图与扫描、Mott 相变/介子质量、各向异性输运/弛豫时间与守恒荷扩散系数、介子热力学、`Models` 统一入口与可复现工作流。
 
+## 论文公式与复现
+
+在仓库根目录用 Julia 1.12.5 初始化环境 `julia --project=. -e 'using Pkg; Pkg.instantiate()'`。下表使用输运稿的 LaTeX 公式标签，每条命令计算一个示例点。
+
+| 论文公式 | 核心源码 | 复现命令 |
+| --- | --- | --- |
+| PNJL 组分质量与能隙方程 `eq:constituent-masses`、`eq:gap-equations` | [质量关系](src/models/pnjl_physics/PNJLCore.jl)、[能隙残差](src/models/solver/runtime/GapSolver.jl) | `julia --project=. scripts/models/run_unified_scan.jl scan tmu --model_kind=PNJL --T_values=150 --mu_values=0 --xi_values=0.0 --output_path=data/outputs/results/paper_gap_smoke.csv --overwrite=true` |
+| 极化与 RPA 介子传播子 `eq:meson-polarization`、`eq:meson-propagator` | [极化](src/relaxtime/PolarizationAniso.jl)、[传播子](src/relaxtime/MesonPropagator.jl)、[介子极点](src/relaxtime/MesonMass.jl) | `julia --project=. scripts/relaxtime/run_gap_meson_mass_scan.jl --tmin 150 --tmax 150 --mubmin 0 --mubmax 0 --output data/outputs/results/paper_meson_smoke.csv --overwrite` |
+| 截面积分边界、热平均散射率与弛豫时间 `eq:mandelstam-limits`、`eq:averaged-rate`、`eq:relative-velocity`、`eq:relaxation-time`，以及剪切、导电与体黏系数 `eq:shear`、`eq:conductivity`、`eq:bulk` | [截面](src/relaxtime/TotalCrossSection.jl)、[热平均与相对速度](src/relaxtime/AverageScatteringRate.jl)、[弛豫时间](src/relaxtime/RelaxationTime.jl)、[输运系数](src/relaxtime/transport_coefficients/ViscosityAndConductivity.jl) | `julia --project=. scripts/relaxtime/run_frozen_transport_scan.jl --input data/inputs/relaxtime/transport/frozen_v15_20261121/mode_a_grid.csv --outdir data/outputs/results/paper_transport_smoke --sampling-profile ward_moller_sphere_v1 --point-list a0001` |
+
+论文整批结果的计算版本、冻结输入、终端重放与绘图命令见 [Ward/Møller 数值清单](data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/numerical_manifest.json)。
+
 [![Latest Release](https://img.shields.io/github/v/release/w5851/Julia_RelaxTime?label=release)](https://github.com/w5851/Julia_RelaxTime/releases/latest)
 
-> **当前实现总览（建议先读）**：按完整计算流程查看已实现路线、公式信源、代码入口、测试层级与验证边界，请先阅读 [已实现计算能力与方法追踪清单](docs/reference/implemented_capabilities.md)。
+查看其他计算路线、公式信源和验证范围，可查阅[已实现计算能力与方法追踪清单](docs/reference/implemented_capabilities.md)。
 
 [中文](#中文) | [面向-llm--agent](#面向-llm--agent)
 

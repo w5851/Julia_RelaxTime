@@ -3,7 +3,7 @@
 Diagnostic only: this does not alter production defaults or historical outputs.
 """
 module CausalGBUFreezeoutReference
-include("causal_gbu_research_utils.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV, JSON3
 const R = CausalGBUResearch

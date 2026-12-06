@@ -8,7 +8,7 @@ on:
       - "config/governance/docs_authority_map.toml"
       - "scripts/dev/check_docs_consistency.jl"
       - "scripts/dev/check_sop_governance.jl"
-      - "tests/unit/config/test_sop_governance.jl"
+      - "tests/scripts/config/test_sop_governance.jl"
       - ".github/workflows/docs-consistency.yml"
   push:
     branches: ["main"]
@@ -18,7 +18,7 @@ on:
       - "config/governance/docs_authority_map.toml"
       - "scripts/dev/check_docs_consistency.jl"
       - "scripts/dev/check_sop_governance.jl"
-      - "tests/unit/config/test_sop_governance.jl"
+      - "tests/scripts/config/test_sop_governance.jl"
       - ".github/workflows/docs-consistency.yml"
   workflow_dispatch:
 
@@ -49,7 +49,7 @@ jobs:
         run: |
           if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo "run=true" >> "$GITHUB_OUTPUT"
-          elif git diff --name-only "$BASE_SHA" HEAD | grep -Eq '^(scripts/dev/check_sop_governance.jl|tests/unit/config/test_sop_governance.jl|.github/workflows/docs-consistency.yml)$'; then
+          elif git diff --name-only "$BASE_SHA" HEAD | grep -Eq '^(scripts/dev/check_sop_governance.jl|tests/scripts/config/test_sop_governance.jl|.github/workflows/docs-consistency.yml)$'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"
@@ -57,4 +57,4 @@ jobs:
 
       - name: Run SOP governance unit test
         if: steps.checker-tests.outputs.run == 'true'
-        run: julia --project=. tests/unit/config/test_sop_governance.jl
+        run: julia --project=. tests/scripts/config/test_sop_governance.jl

@@ -29,7 +29,7 @@
 - 相对 `using`/`import` 只显示名称，没有解析完整模块身份；宏展开、调用链及被加载脚本内部的依赖仍需人工核查。
 - `DEPS_STRICT=1` 拒绝已定位的违规边、缺失文件和解析错误；动态 include 明列并提示覆盖不完整。通过检查不代表完整运行时依赖无环。
 
-规则变更同步修改本页与审计器，并运行 `tests/unit/config/test_gen_deps.jl`、`tests/unit/config/test_analyze_deps.jl`。更新阅读图用 `scripts/dev/gen_deps.jl`；检查当前源码只需 `scripts/dev/analyze_deps.jl`。
+规则变更同步修改本页与审计器，并运行 `tests/scripts/config/test_gen_deps.jl`、`tests/scripts/config/test_analyze_deps.jl`。更新阅读图用 `scripts/dev/gen_deps.jl`；检查当前源码只需 `scripts/dev/analyze_deps.jl`。
 
 ## 第三方数值 oracle 的环境边界
 

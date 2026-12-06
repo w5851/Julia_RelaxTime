@@ -6,11 +6,12 @@ All failed cases remain in the output. This does not select a regulator.
 """
 module CausalGBUFullClosure
 include("causal_gbu_coordinate_oracles.jl")
-include("causal_gbu_gap_completeness.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_gap_completeness.jl"))
 const O=CausalGBUCoordinateOracles
 const G=CausalGBUGapCompleteness
 const C=O.C
 const R=O.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 using Main.RelaxTime.OneLoopIntegrals: A, B0_retarded, B0_spectral_cut
 
@@ -198,7 +199,7 @@ function main()
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
     output=get(ENV,"GBU_FULL_OUTPUT",joinpath(base,"full_signed_regulator_closure_20260906"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     summaries,complexrows,rootrows,meshrows,cutrows,q0rows,failures=(NamedTuple[] for _ in 1:7)
     save(name,rows)=isempty(rows) ? nothing : CSV.write(joinpath(output,name*".csv"),rows)
     vacuum_q0=Dict{Symbol,ComplexF64}()
@@ -243,7 +244,7 @@ function main()
             flush(stdout)
         end
     end
-    R.finish_output(output,hashes,Dict("status"=>"preproduction_closure_audit_completed","background"=>bg,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"preproduction_closure_audit_completed","background"=>bg,
         "settings"=>s,"worker_threads"=>workers,"expected_cases"=>8length(s.qs),"completed_cases"=>length(summaries),
         "failed_evaluations"=>length(failures),"passed_cases"=>count(r->r.passed,summaries),
         "q0_passed"=>all(r.passed for r in q0rows),"all_checks_passed"=>isempty(failures) &&

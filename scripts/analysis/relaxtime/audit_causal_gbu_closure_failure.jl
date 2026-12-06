@@ -1,8 +1,9 @@
 """Retain independent high-precision evidence for a failed support-gap audit."""
 module CausalGBUClosureFailure
-include("causal_gbu_regulator_checks.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_regulator_checks.jl"))
 const C=CausalGBURegulatorChecks
 const R=C.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV, JSON3
 
 # Retained pre-fix real-axis expression, only for reproducing its cancellation.
@@ -44,7 +45,7 @@ function main()
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
     output=get(ENV,"GBU_FAILURE_OUTPUT",joinpath(base,"regulator_closure_failure_probe_20260905"))
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     b=C.centered_profile(bg,:K_plus,3.;mesh=256,ne=128)
     cuts=C.support_intervals(3.,bg.m.u,bg.m.s,bg.vacuum,24.,:centered)
     gap=first(C.analytic_gaps(cuts,b.shift))
@@ -78,7 +79,7 @@ function main()
     CSV.write(joinpath(output,"scan_status.csv"),scan_status)
     CSV.write(joinpath(output,"gap_values.csv"),probes)
     CSV.write(joinpath(output,"small_cells.csv"),cells)
-    R.finish_output(output,hashes,Dict("status"=>"diagnostic_failure_probe","background"=>bg,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"diagnostic_failure_probe","background"=>bg,
         "density_computed"=>false,"oracle"=>"BigFloat256 same piecewise spectrum analytic gap"))
     println(scan_status);println(probes);println(first(cells))
 end

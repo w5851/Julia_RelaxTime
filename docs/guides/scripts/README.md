@@ -228,7 +228,7 @@ powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scrip
   `bounded_zero_density_v1`，以免改写历史命令语义。
 
 - endpoint-local geometry contract v2 的离线 feasibility 使用
-  `scripts/analysis/pnjl_endpoint_local_feasibility_v2.py`。它读取 targeted
+  `scripts/research_archive/pnjl_endpoint_local_feasibility_v2.py`。它读取 targeted
   aggregate 与已批准的 required-three deep artifact，只用完整 Stage-B 曲线决定
   左侧 active bracket 的 midpoint；deep 曲线只在点位选定后用于 solver-free gate。
   右侧只要求两个实际 Stage-B 外支点 bracket Maxwell crossing，不再要求采样点越过

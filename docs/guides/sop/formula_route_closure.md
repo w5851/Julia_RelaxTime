@@ -211,7 +211,7 @@ checker 对 `production_authorized` 路线要求 `unresolved_items=[]`，对其�
 - [极化函数](../../reference/formula/relaxtime/polarization/Polarization_极化函数byB0.md)
 - [BU 相移公式](../../reference/formula/relaxtime/meson_density/MesonDensity_BU相移公式.md)
 - [MesonDensity API](../../api/relaxtime/meson_density/MesonDensity.md)
-- [公式路线纯契约测试](../../../tests/unit/config/test_formula_route_closure.jl)
+- [公式路线纯契约测试](../../../tests/scripts/config/test_formula_route_closure.jl)
 - [公式路线检查器](../../../scripts/dev/check_formula_route_closure.jl)
 
 当前稳定数值入口仍由专题 SOP 指定；本 SOP 不修改 `Models` 公共 API。

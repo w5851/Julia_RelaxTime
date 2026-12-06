@@ -1,11 +1,12 @@
 """Automatic representative acceptance; no new equilibrium solves or baseline writes."""
 module CausalGBUInfiniteAcceptanceAudit
-include("causal_gbu_infinite_acceptance.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_acceptance.jl"))
 const A=CausalGBUInfiniteAcceptance
 const Y=A.Y
 const P=A.P
 const I=A.I
 const R=A.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function local_case(bg,ch,q,mesh)
@@ -53,7 +54,7 @@ function main()
     qs=parse.(Float64,split(get(ENV,"GBU_INFINITY_Q","1.4,3.2"),','))
     channels=Symbol.(split(get(ENV,"GBU_INFINITY_CHANNELS","pi_plus,K_plus"),','))
     mesh=parse(Int,get(ENV,"GBU_INFINITY_MESH","512"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,etas,failures=NamedTuple[],NamedTuple[],NamedTuple[]
     for ch in channels,q in qs
         try
@@ -70,7 +71,7 @@ function main()
     end
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
     passed=isempty(failures) && all(r.numerics_passed && r.contour_passed for r in rows)
-    R.finish_output(output,hashes,Dict("status"=>passed ? "representative_numerical_acceptance" : "acceptance_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>passed ? "representative_numerical_acceptance" : "acceptance_failed",
         "background"=>bg,"rows"=>length(rows),"failures"=>length(failures),"eta_rows"=>length(etas),
         "passed"=>passed,"mesh"=>[mesh,2mesh],"solver_called"=>false,"thermal_target"=>"infinity",
         "global_UV_certified"=>false,"complete_freezeout_curve_authorized"=>false))

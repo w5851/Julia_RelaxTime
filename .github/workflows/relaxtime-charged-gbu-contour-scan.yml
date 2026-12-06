@@ -117,8 +117,8 @@ jobs:
         run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
       - name: Verify synthetic route and integration contracts
         env:
-          UNIT_FILES: relaxtime/test_charged_gbu_contour_scan_contract.jl,relaxtime/test_charged_gbu_q0_reference.jl,relaxtime/test_charged_gbu_q0_window_audit.jl
-        run: julia --project=. tests/unit/runtests.jl
+          SCRIPT_FILES: relaxtime/test_charged_gbu_contour_scan_contract.jl,relaxtime/test_charged_gbu_q0_reference.jl,relaxtime/test_charged_gbu_q0_window_audit.jl
+        run: julia --project=. tests/scripts/runtests.jl
       - name: Run diagnostic shard
         env:
           T_GRID: ${{ inputs.t_grid || '40:220:10' }}
@@ -277,8 +277,8 @@ jobs:
       - name: Verify synthetic endpoint contracts
         env:
           JULIA_NUM_THREADS: "1"
-          UNIT_FILES: relaxtime/test_charged_gbu_q0_endpoint_audit.jl,relaxtime/test_charged_gbu_q0_reference.jl
-        run: julia --project=. tests/unit/runtests.jl
+          SCRIPT_FILES: relaxtime/test_charged_gbu_q0_endpoint_audit.jl,relaxtime/test_charged_gbu_q0_reference.jl
+        run: julia --project=. tests/scripts/runtests.jl
       - name: Probe saved kernels without background solves or gate relaxation
         env:
           JULIA_NUM_THREADS: "1"
@@ -330,8 +330,8 @@ jobs:
         run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
       - name: Verify finite-window and saved-background contracts
         env:
-          UNIT_FILES: relaxtime/test_charged_gbu_contour_scan_contract.jl,relaxtime/test_charged_gbu_q0_reference.jl,relaxtime/test_charged_gbu_q0_window_audit.jl
-        run: julia --project=. tests/unit/runtests.jl
+          SCRIPT_FILES: relaxtime/test_charged_gbu_contour_scan_contract.jl,relaxtime/test_charged_gbu_q0_reference.jl,relaxtime/test_charged_gbu_q0_window_audit.jl
+        run: julia --project=. tests/scripts/runtests.jl
       - name: Compare cutoff and resolution without background solves
         env:
           JULIA_NUM_THREADS: "1"

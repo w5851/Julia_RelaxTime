@@ -77,6 +77,15 @@ julia --project=. -e 'ENV["UNIT_FILES"]="relaxtime/test_transport_coefficients.j
 julia --project=. -e 'include("tests/unit/relaxtime/test_transport_coefficients.jl")'
 ```
 
+Script, research, and artifact contracts use a dedicated runner.
+
+```sh
+julia --project=. --threads=1 tests/scripts/runtests.jl
+julia --project=. --threads=1 -e 'ENV["SCRIPT_PROFILE"]="core"; include("tests/scripts/runtests.jl")'
+julia --project=. -e 'ENV["SCRIPT_FILES"]="models/test_palc_production_contract.jl"; include("tests/scripts/runtests.jl")'
+python -m pytest tests/scripts/python
+```
+
 Integration profiles:
 
 ```sh

@@ -1,4 +1,4 @@
-# Dependency graph generated: 2026-12-06T20:11:38.263
+# Dependency graph generated: 2026-12-06T21:29:49.250
 
 Run: julia --project=. scripts/dev/gen_deps.jl
 
@@ -62,6 +62,15 @@ flowchart LR
     src_models_phase_PhaseTypes_jl[models/phase/PhaseTypes.jl]
     src_models_phase_ProductionPhasePipeline_jl[models/phase/ProductionPhasePipeline.jl]
     src_models_phase_RhoSupportRefinement_jl[models/phase/RhoSupportRefinement.jl]
+    src_models_phase_production_phase_DensityScans_jl[models/phase/production_phase/DensityScans.jl]
+    src_models_phase_production_phase_HybridDensitySupport_jl[models/phase/production_phase/HybridDensitySupport.jl]
+    src_models_phase_production_phase_HybridEndpointLocalRoute_jl[models/phase/production_phase/HybridEndpointLocalRoute.jl]
+    src_models_phase_production_phase_HybridEndpointVerification_jl[models/phase/production_phase/HybridEndpointVerification.jl]
+    src_models_phase_production_phase_HybridTemperatureClassification_jl[models/phase/production_phase/HybridTemperatureClassification.jl]
+    src_models_phase_production_phase_ProductionArtifacts_jl[models/phase/production_phase/ProductionArtifacts.jl]
+    src_models_phase_production_phase_TemperatureClassification_jl[models/phase/production_phase/TemperatureClassification.jl]
+    src_models_phase_production_phase_TemperatureScans_jl[models/phase/production_phase/TemperatureScans.jl]
+    src_models_phase_production_phase_TemperatureSweep_jl[models/phase/production_phase/TemperatureSweep.jl]
     src_models_pnjl_physics_MagneticGapSolver_jl[models/pnjl_physics/MagneticGapSolver.jl]
     src_models_pnjl_physics_PNJLCore_jl[models/pnjl_physics/PNJLCore.jl]
     src_models_pnjl_physics_PNJLIntegrals_jl[models/pnjl_physics/PNJLIntegrals.jl]
@@ -145,6 +154,10 @@ flowchart LR
     src_models_workflow_apps_MesonThermoWorkflow_jl[models/workflow_apps/MesonThermoWorkflow.jl]
     src_models_workflow_apps_TransportSamplingProfiles_jl[models/workflow_apps/TransportSamplingProfiles.jl]
     src_models_workflow_apps_TransportWorkflow_jl[models/workflow_apps/TransportWorkflow.jl]
+    src_models_workflow_apps_meson_mass_MixedBranchTracking_jl[models/workflow_apps/meson_mass/MixedBranchTracking.jl]
+    src_models_workflow_apps_meson_mass_MixedPairRefinement_jl[models/workflow_apps/meson_mass/MixedPairRefinement.jl]
+    src_models_workflow_apps_meson_mass_RootFallbackSearch_jl[models/workflow_apps/meson_mass/RootFallbackSearch.jl]
+    src_models_workflow_apps_meson_mass_RootSelection_jl[models/workflow_apps/meson_mass/RootSelection.jl]
   end
   subgraph relaxtime
     src_relaxtime_AFieldBuilder_jl[relaxtime/AFieldBuilder.jl]
@@ -181,6 +194,30 @@ flowchart LR
     src_relaxtime_TotalPropagator_jl[relaxtime/TotalPropagator.jl]
     src_relaxtime_TransportCoefficients_jl[relaxtime/TransportCoefficients.jl]
     src_relaxtime_TransportCoefficientsValidation_jl[relaxtime/TransportCoefficientsValidation.jl]
+    src_relaxtime_charged_gbu_causal_gbu_continuation_gate_jl[relaxtime/charged_gbu/causal_gbu_continuation_gate.jl]
+    src_relaxtime_charged_gbu_causal_gbu_endpoint_closure_jl[relaxtime/charged_gbu/causal_gbu_endpoint_closure.jl]
+    src_relaxtime_charged_gbu_causal_gbu_gap_completeness_jl[relaxtime/charged_gbu/causal_gbu_gap_completeness.jl]
+    src_relaxtime_charged_gbu_causal_gbu_infinite_acceptance_jl[relaxtime/charged_gbu/causal_gbu_infinite_acceptance.jl]
+    src_relaxtime_charged_gbu_causal_gbu_infinite_limits_jl[relaxtime/charged_gbu/causal_gbu_infinite_limits.jl]
+    src_relaxtime_charged_gbu_causal_gbu_infinite_profile_jl[relaxtime/charged_gbu/causal_gbu_infinite_profile.jl]
+    src_relaxtime_charged_gbu_causal_gbu_infinite_qgate_jl[relaxtime/charged_gbu/causal_gbu_infinite_qgate.jl]
+    src_relaxtime_charged_gbu_causal_gbu_infinite_thermal_jl[relaxtime/charged_gbu/causal_gbu_infinite_thermal.jl]
+    src_relaxtime_charged_gbu_causal_gbu_infinite_yield_jl[relaxtime/charged_gbu/causal_gbu_infinite_yield.jl]
+    src_relaxtime_charged_gbu_causal_gbu_observable_closure_jl[relaxtime/charged_gbu/causal_gbu_observable_closure.jl]
+    src_relaxtime_charged_gbu_causal_gbu_pereira_reference_jl[relaxtime/charged_gbu/causal_gbu_pereira_reference.jl]
+    src_relaxtime_charged_gbu_causal_gbu_pnjl_stability_jl[relaxtime/charged_gbu/causal_gbu_pnjl_stability.jl]
+    src_relaxtime_charged_gbu_causal_gbu_regulator_checks_jl[relaxtime/charged_gbu/causal_gbu_regulator_checks.jl]
+    src_relaxtime_charged_gbu_causal_gbu_research_utils_jl[relaxtime/charged_gbu/causal_gbu_research_utils.jl]
+    src_relaxtime_charged_gbu_causal_gbu_thermal_admissibility_jl[relaxtime/charged_gbu/causal_gbu_thermal_admissibility.jl]
+    src_relaxtime_meson_density_BethUhlenbeckDensity_jl[relaxtime/meson_density/BethUhlenbeckDensity.jl]
+    src_relaxtime_meson_density_MomentumDependentPole_jl[relaxtime/meson_density/MomentumDependentPole.jl]
+    src_relaxtime_meson_density_PhaseShiftDerivativeReference_jl[relaxtime/meson_density/PhaseShiftDerivativeReference.jl]
+    src_relaxtime_meson_density_PhaseShiftDomain_jl[relaxtime/meson_density/PhaseShiftDomain.jl]
+    src_relaxtime_meson_density_PhaseShiftPropagator_jl[relaxtime/meson_density/PhaseShiftPropagator.jl]
+    src_relaxtime_meson_density_StableAndFixedWidth_jl[relaxtime/meson_density/StableAndFixedWidth.jl]
+    src_relaxtime_transport_coefficients_ChargeDiffusion_jl[relaxtime/transport_coefficients/ChargeDiffusion.jl]
+    src_relaxtime_transport_coefficients_Integration_jl[relaxtime/transport_coefficients/Integration.jl]
+    src_relaxtime_transport_coefficients_ViscosityAndConductivity_jl[relaxtime/transport_coefficients/ViscosityAndConductivity.jl]
   end
   subgraph root
     AFieldBuilder[AFieldBuilder]
@@ -270,7 +307,6 @@ flowchart LR
     src_QuarkDistribution_Aniso_jl[QuarkDistribution_Aniso.jl]
   end
   subgraph scripts
-    scripts_analysis_relaxtime_causal_gbu_infinite_qgate_jl[scripts/analysis/relaxtime/causal_gbu_infinite_qgate.jl]
     scripts_relaxtime_workflow_charged_gbu_plot_jl[scripts/relaxtime/workflow/charged_gbu_plot.jl]
   end
   subgraph simulation
@@ -432,6 +468,15 @@ flowchart LR
   src_models_njl_NJLModel_jl --> GaussLegendre
   src_models_njl_NJLModel_jl --> src_integration_GaussLegendre_jl
   src_models_njl_NJLModel_jl --> src_models_njl_NJLCore_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_DensityScans_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_HybridDensitySupport_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_HybridEndpointLocalRoute_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_HybridEndpointVerification_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_HybridTemperatureClassification_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_ProductionArtifacts_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_TemperatureClassification_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_TemperatureScans_jl
+  src_models_phase_ProductionPhasePipeline_jl --> src_models_phase_production_phase_TemperatureSweep_jl
   src_models_phase_RhoSupportRefinement_jl --> Models
   src_models_pnjl_physics_PNJLCore_jl --> src_Constants_PNJL_jl
   src_models_pnjl_physics_PNJLCore_jl --> src_models_pnjl_physics_PNJLIntegrals_jl
@@ -564,13 +609,17 @@ flowchart LR
   src_models_variants_rotation_core_RotationThermo_jl --> src_config_ConfigLoader_jl
   src_models_variants_rotation_workflows_RotationWorkflow_jl --> Models
   src_models_variants_rotation_workflows_RotationWorkflow_jl --> RotationThermo
-  src_models_workflow_apps_ChargedGBUResearchWorkflow_jl --> scripts_analysis_relaxtime_causal_gbu_infinite_qgate_jl
   src_models_workflow_apps_ChargedGBUResearchWorkflow_jl --> scripts_relaxtime_workflow_charged_gbu_plot_jl
+  src_models_workflow_apps_ChargedGBUResearchWorkflow_jl --> src_relaxtime_charged_gbu_causal_gbu_infinite_qgate_jl
   src_models_workflow_apps_MesonDensityWorkflow_jl --> MesonMassWorkflow
   src_models_workflow_apps_MesonDensityWorkflow_jl --> src_relaxtime_RelaxTime_jl
   src_models_workflow_apps_MesonMassWorkflow_jl --> Models
   src_models_workflow_apps_MesonMassWorkflow_jl --> src_ParameterTypes_jl
   src_models_workflow_apps_MesonMassWorkflow_jl --> src_models_pnjl_physics_core_EquilibriumFacade_jl
+  src_models_workflow_apps_MesonMassWorkflow_jl --> src_models_workflow_apps_meson_mass_MixedBranchTracking_jl
+  src_models_workflow_apps_MesonMassWorkflow_jl --> src_models_workflow_apps_meson_mass_MixedPairRefinement_jl
+  src_models_workflow_apps_MesonMassWorkflow_jl --> src_models_workflow_apps_meson_mass_RootFallbackSearch_jl
+  src_models_workflow_apps_MesonMassWorkflow_jl --> src_models_workflow_apps_meson_mass_RootSelection_jl
   src_models_workflow_apps_MesonMassWorkflow_jl --> src_relaxtime_RelaxTime_jl
   src_models_workflow_apps_MesonThermoWorkflow_jl --> MesonMassWorkflow
   src_models_workflow_apps_MesonThermoWorkflow_jl --> Models
@@ -617,6 +666,12 @@ flowchart LR
   src_relaxtime_MesonDensity_jl --> MesonMass
   src_relaxtime_MesonDensity_jl --> MesonPropagator
   src_relaxtime_MesonDensity_jl --> PolarizationAniso
+  src_relaxtime_MesonDensity_jl --> src_relaxtime_meson_density_BethUhlenbeckDensity_jl
+  src_relaxtime_MesonDensity_jl --> src_relaxtime_meson_density_MomentumDependentPole_jl
+  src_relaxtime_MesonDensity_jl --> src_relaxtime_meson_density_PhaseShiftDerivativeReference_jl
+  src_relaxtime_MesonDensity_jl --> src_relaxtime_meson_density_PhaseShiftDomain_jl
+  src_relaxtime_MesonDensity_jl --> src_relaxtime_meson_density_PhaseShiftPropagator_jl
+  src_relaxtime_MesonDensity_jl --> src_relaxtime_meson_density_StableAndFixedWidth_jl
   src_relaxtime_MesonDensity_jl --> src_utils_NumericalErrors_jl
   src_relaxtime_MesonMass_jl --> AFieldBuilder
   src_relaxtime_MesonMass_jl --> EffectiveCouplings
@@ -729,6 +784,25 @@ flowchart LR
   src_relaxtime_TransportCoefficients_jl --> GaussLegendre
   src_relaxtime_TransportCoefficients_jl --> PhaseSpaceSampling
   src_relaxtime_TransportCoefficients_jl --> TransportCoefficientsValidation
+  src_relaxtime_TransportCoefficients_jl --> src_relaxtime_transport_coefficients_ChargeDiffusion_jl
+  src_relaxtime_TransportCoefficients_jl --> src_relaxtime_transport_coefficients_Integration_jl
+  src_relaxtime_TransportCoefficients_jl --> src_relaxtime_transport_coefficients_ViscosityAndConductivity_jl
+  src_relaxtime_charged_gbu_causal_gbu_continuation_gate_jl --> src_relaxtime_charged_gbu_causal_gbu_endpoint_closure_jl
+  src_relaxtime_charged_gbu_causal_gbu_endpoint_closure_jl --> src_relaxtime_charged_gbu_causal_gbu_observable_closure_jl
+  src_relaxtime_charged_gbu_causal_gbu_gap_completeness_jl --> src_relaxtime_charged_gbu_causal_gbu_regulator_checks_jl
+  src_relaxtime_charged_gbu_causal_gbu_infinite_acceptance_jl --> src_relaxtime_charged_gbu_causal_gbu_infinite_yield_jl
+  src_relaxtime_charged_gbu_causal_gbu_infinite_profile_jl --> src_relaxtime_charged_gbu_causal_gbu_infinite_thermal_jl
+  src_relaxtime_charged_gbu_causal_gbu_infinite_qgate_jl --> src_relaxtime_charged_gbu_causal_gbu_infinite_acceptance_jl
+  src_relaxtime_charged_gbu_causal_gbu_infinite_thermal_jl --> src_relaxtime_charged_gbu_causal_gbu_continuation_gate_jl
+  src_relaxtime_charged_gbu_causal_gbu_infinite_yield_jl --> src_relaxtime_charged_gbu_causal_gbu_infinite_limits_jl
+  src_relaxtime_charged_gbu_causal_gbu_infinite_yield_jl --> src_relaxtime_charged_gbu_causal_gbu_infinite_profile_jl
+  src_relaxtime_charged_gbu_causal_gbu_observable_closure_jl --> src_relaxtime_charged_gbu_causal_gbu_thermal_admissibility_jl
+  src_relaxtime_charged_gbu_causal_gbu_pereira_reference_jl --> src_integration_GaussLegendre_jl
+  src_relaxtime_charged_gbu_causal_gbu_pnjl_stability_jl --> src_relaxtime_charged_gbu_causal_gbu_gap_completeness_jl
+  src_relaxtime_charged_gbu_causal_gbu_pnjl_stability_jl --> src_relaxtime_charged_gbu_causal_gbu_pereira_reference_jl
+  src_relaxtime_charged_gbu_causal_gbu_regulator_checks_jl --> src_relaxtime_charged_gbu_causal_gbu_research_utils_jl
+  src_relaxtime_charged_gbu_causal_gbu_research_utils_jl --> src_relaxtime_RelaxTime_jl
+  src_relaxtime_charged_gbu_causal_gbu_thermal_admissibility_jl --> src_relaxtime_charged_gbu_causal_gbu_pnjl_stability_jl
   src_simulation_FullServerApp_jl --> MomentumMapping
   src_simulation_FullServerApp_jl --> src_Constants_PNJL_jl
   src_simulation_FullServerApp_jl --> src_models_Models_jl

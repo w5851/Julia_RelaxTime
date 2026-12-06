@@ -836,7 +836,7 @@ production 升格，并另建“凝聚零模 + 连续谱”路线；在此之前
 | legacy pole 回归 | `src/relaxtime/MesonMass.jl`、`PolarizationAniso.polarization_with_width` | `tests/regression/relaxtime/test_meson_mass_regression.jl`、literature/legacy Fortran validation 固定质量；尚缺 hash-bound `Gamma` 固定点 |
 | 四类介子数密度 | `stable_meson_number_density`、`strict_bw_meson_number_density`、`strict_bw_qpole_meson_number_density`、`phase_shift_meson_number_density` | `tests/unit/relaxtime/test_meson_density.jl` 及对应 workflow tests；四类均可调用；phase-shift 已提供显式 strict `domega/pi` 与 legacy `domega/(2pi)`，但 production 默认未切换 |
 | strict charged phase/BU diagnostic | `src/relaxtime/ChargedPhaseBackend.jl` | `tests/unit/relaxtime/test_charged_phase_backend.jl`；合成路径锁定 `-arg(Delta^R)`、高能 tail、`domega/pi` 与 convergence contract；不改变 production 默认 |
-| route registry | `config/governance/formula_route_closure.toml`、`scripts/dev/check_formula_route_closure.jl` | `tests/unit/config/test_formula_route_closure.jl`；只检查闭合包完整性 |
+| route registry | `config/governance/formula_route_closure.toml`、`scripts/dev/check_formula_route_closure.jl` | `tests/scripts/config/test_formula_route_closure.jl`；只检查闭合包完整性 |
 
 当前实现中 `FullKMTInteraction` 可以把 `K12/K45` 注入既有 charged BU 入口，但这
 并不等于已经完成本文件第 5、6、7 节的严格 retarded、极点、相位和支撑门禁。
@@ -933,7 +933,7 @@ PR287/既有诊断显示，在当前 BQS 背景上 `K45-K67` 很小，full/legac
 - 公式包基线：`bc9b2990bcfe3b8c32d2ec0f00066b52b4cf800b`
 - route registry：`config/governance/formula_route_closure.toml`
 - 治理检查器：`scripts/dev/check_formula_route_closure.jl`
-- 纯契约测试：`tests/unit/config/test_formula_route_closure.jl`
+- 纯契约测试：`tests/scripts/config/test_formula_route_closure.jl`
 - 当前状态：`candidate` / diagnostic-only
 - 未提交数值产物：任何低节点 CSV、冻结线 CSV 或临时 benchmark 均不属于本公式包
 

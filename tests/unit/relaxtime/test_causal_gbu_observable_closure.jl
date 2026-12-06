@@ -1,5 +1,5 @@
 using Test,ForwardDiff
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_observable_closure.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_observable_closure.jl"))
 const testcausalgbuobservableclosure_OC=CausalGBUObservableClosure
 
 @testset "GBU scalar selfenergy algebra permits signed ImPi" begin

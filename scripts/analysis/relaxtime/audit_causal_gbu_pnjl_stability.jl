@@ -4,9 +4,10 @@ Numerical completion is separate from physical acceptance. Every failure is
 retained. No new equilibrium/density scan, old default or baseline is changed.
 """
 module CausalGBUPNJLStabilityAudit
-include("causal_gbu_pnjl_stability.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_pnjl_stability.jl"))
 const H=CausalGBUPNJLStability
 const R=H.R
+include("causal_gbu_diagnostic_output.jl")
 const G=H.G
 using CSV,JSON3
 
@@ -170,7 +171,7 @@ function main()
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
     output=get(ENV,"GBU_HEALTH_OUTPUT",joinpath(base,"pnjl_routing_stability_20260906"))
     R.method_contract()
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     summaries,poles,contours,meshes,qzeros,routing,failures=(NamedTuple[] for _ in 1:7)
     save(name,rows)=isempty(rows) ? nothing : CSV.write(joinpath(output,name*".csv"),rows)
     save("background_gap",background_gap_rows(bg,s.np))
@@ -214,7 +215,7 @@ function main()
     end
     complete=isempty(failures) && length(summaries)==length(s.channels)*length(s.variants)*length(s.qs) &&
         length(routing)==length(s.channels)*length(s.qs)
-    R.finish_output(output,hashes,Dict("status"=>complete ? "diagnostic_completed_not_production_accepted" : "evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>complete ? "diagnostic_completed_not_production_accepted" : "evaluation_failed",
         "all_evaluations_completed"=>complete,"settings"=>s,"background"=>bg,
         "q0_passed"=>all(r.passed for r in qzeros),
         "routing_numerics_passed"=>all(r.numerics_passed for r in routing),

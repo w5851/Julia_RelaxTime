@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_infinite_yield.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_yield.jl"))
 const testcausalgbuinfiniteyield_IY=CausalGBUInfiniteYield
 
 @testset "Roots counted without a phase or unwrap" begin

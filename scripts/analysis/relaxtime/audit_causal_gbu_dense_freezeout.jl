@@ -14,6 +14,7 @@ include("causal_gbu_dense_execution.jl")
 const E = CausalGBUDenseExecution
 # Use the adapter research module so Settings has the exact type it expects.
 const R = E.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV, JSON3, SHA
 using Main.Models
 
@@ -59,7 +60,7 @@ function main()
     output = get(ENV, "GBU_DENSE_OUTPUT", joinpath(base, "fig4_like_freezeout_ratio_dense_20260905_v2"))
     energies = energy_grid(get(ENV, "GBU_DENSE_ENERGIES", join(ENERGIES, ',')))
     R.method_contract()
-    hashes = R.start_output(output)
+    hashes = start_diagnostic_output(output)
     model = Models.create_model(:PNJL)
     profile = Models.load_freezeout_profile(profile="default")
     points = Models.build_freezeout_scan_points(energies; profile=profile, traversal=:sqrts_descending)
@@ -136,7 +137,7 @@ function main()
     manifest["all_conditional_gates"] = length(direct)==length(reference)==4length(energies) &&
         isempty(failures) && all(r.passed for r in vcat(direct, reference))
     checkpoint()
-    R.finish_output(output, hashes, manifest)
+    finish_diagnostic_output(output, hashes, manifest)
     println("[gbu-dense] output: $(output)")
 end
 

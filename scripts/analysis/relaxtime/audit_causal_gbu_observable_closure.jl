@@ -1,9 +1,10 @@
 """B2/B3 finite probes only: no new background, pole count, or meson density."""
 module CausalGBUObservableClosureAudit
-include("causal_gbu_observable_closure.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_observable_closure.jl"))
 const O=CausalGBUObservableClosure
 const A=O.A
 const R=O.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function grid(bg,ch,q,cutoff)
@@ -90,7 +91,7 @@ function main()
         for p in ("1305.3907","1912.13162")])
     paper_hashes=Dict(p=>R.hashfile(p) for p in literature)
     R.method_contract()
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,logs,failures=NamedTuple[],NamedTuple[],NamedTuple[]
     for ch in (:pi_plus,:K_plus),q in (0.,1.4,3.2)
         try
@@ -110,7 +111,7 @@ function main()
     all(R.hashfile(p)==h for (p,h) in paper_hashes) || error("paper drift")
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
     complete=isempty(failures) && length(rows)==24 && length(logs)==18
-    R.finish_output(output,hashes,Dict("status"=>complete ? "B2_B3_local_algebra_review" : "evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>complete ? "B2_B3_local_algebra_review" : "evaluation_failed",
         "background"=>bg,"paper_hashes"=>paper_hashes,"real_rows"=>length(rows),"log_rows"=>length(logs),
         "all_evaluations_completed"=>complete,"algebra_passed"=>complete && all(r.algebra_passed for r in rows),
         "numerics_passed"=>complete && all(r.numerics_passed for r in rows),

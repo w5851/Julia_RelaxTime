@@ -5,12 +5,13 @@ gap contour windows/resolution. The physical kernel and yield formula are fixed.
 Previously successful rows retain their original provenance; no CSV is edited.
 """
 module CausalGBUInfiniteGateRecovery
-include("causal_gbu_infinite_qgate.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
 const Q=CausalGBUInfiniteQGate
 const Y=Q.Y
 const P=Q.P
 const I=Q.I
 const R=Q.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function evaluate(bg,ch,q,weight,label,n,mesh)
@@ -46,7 +47,7 @@ function main()
     available=Dict(key(r)=>r for r in old)
     channels=unique(String(r.channel) for r in mott)
     orders=Int.(manifest.q_orders);mesh=Int(manifest.mesh)
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,totals,failures=NamedTuple[],NamedTuple[],NamedTuple[]; reused=0;recomputed=0
     for channel in channels
         ch=Symbol(channel)
@@ -109,7 +110,7 @@ function main()
     end
     CSV.write(joinpath(output,"decision.csv"),decisions)
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
-    R.finish_output(output,hashes,Dict("status"=>isempty(failures) && all(r.passed for r in decisions) ? "fixed_background_numerically_feasible" : "production_gate_not_passed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>isempty(failures) && all(r.passed for r in decisions) ? "fixed_background_numerically_feasible" : "production_gate_not_passed",
         "background"=>bg,"previous_directory"=>abspath(previous),"previous_manifest_sha256"=>R.hashfile(joinpath(previous,"manifest.json")),
         "rows"=>length(rows),"reused_rows"=>reused,"recomputed_rows"=>recomputed,"failures"=>length(failures),
         "all_passed"=>all(r.passed for r in decisions),"allowed_source_changes"=>allowed,

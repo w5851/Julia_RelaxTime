@@ -76,7 +76,7 @@ jobs:
         run: julia --project=. -e 'using Pkg; Pkg.instantiate(); include("src/models/Models.jl")'
       - name: Check path and branch behavior
         timeout-minutes: 3
-        run: julia --project=. -e 'include("tests/unit/models/test_path_continuation.jl"); include("tests/unit/models/test_palc_production_contract.jl")'
+        run: julia --project=. -e 'include("tests/unit/models/test_path_continuation.jl"); include("tests/scripts/models/test_palc_production_contract.jl")'
       - name: Compare production scans within a shared budget
         if: inputs.profile != 'constraints' && inputs.profile != 'endpoints' && inputs.profile != 'anchors' && inputs.profile != 'promotion' && inputs.profile != 'reuse'
         env:

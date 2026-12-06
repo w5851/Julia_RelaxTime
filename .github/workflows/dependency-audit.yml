@@ -6,7 +6,7 @@ on:
     paths:
       - "src/**"
       - "scripts/dev/**"
-      - "tests/unit/config/**"
+      - "tests/scripts/config/**"
       - "docs/architecture/**"
       - "docs/decisions/**"
       - "docs/dev/agent_command_reference.md"
@@ -22,7 +22,7 @@ on:
     paths:
       - "src/**"
       - "scripts/dev/**"
-      - "tests/unit/config/**"
+      - "tests/scripts/config/**"
       - "docs/architecture/**"
       - "docs/decisions/**"
       - "docs/dev/agent_command_reference.md"
@@ -66,7 +66,7 @@ jobs:
           done
 
       - name: Test source dependency analysis
-        run: julia --project=. -e 'include("tests/unit/config/test_gen_deps.jl"); include("tests/unit/config/test_analyze_deps.jl")'
+        run: julia --project=. -e 'include("tests/scripts/config/test_gen_deps.jl"); include("tests/scripts/config/test_analyze_deps.jl")'
 
       - name: Generate dependency graph
         run: julia --project=. scripts/dev/gen_deps.jl
@@ -83,7 +83,7 @@ jobs:
         run: julia --project=. scripts/dev/check_agent_instructions.jl
 
       - name: Test dependency and instruction policy
-        run: julia --project=. -e 'include("tests/unit/config/test_dependency_policy.jl"); include("tests/unit/config/test_agent_instruction_governance.jl")'
+        run: julia --project=. -e 'include("tests/scripts/config/test_dependency_policy.jl"); include("tests/scripts/config/test_agent_instruction_governance.jl")'
 
       - name: Check precompile profile coverage
         run: julia --project=. scripts/dev/check_precompile_profile_coverage.jl

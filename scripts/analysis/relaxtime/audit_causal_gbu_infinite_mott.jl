@@ -1,10 +1,11 @@
 """Transfer retained normal-Mott brackets to the actual infinite thermal target."""
 module CausalGBUInfiniteMottAudit
-include("causal_gbu_infinite_yield.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_yield.jl"))
 const Y=CausalGBUInfiniteYield
 const P=Y.P
 const I=Y.I
 const R=Y.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function main()
@@ -16,7 +17,7 @@ function main()
     bracketfile=joinpath(refined,"normal_mott_refined.csv")
     input_hashes=Dict(p=>R.hashfile(p) for p in (previous,bracketfile,joinpath(input,"backgrounds.csv"),joinpath(refined,"backgrounds.csv")))
     before=collect(CSV.File(previous));brackets=collect(CSV.File(bracketfile))
-    hashes=R.start_output(output);rows=NamedTuple[];backgrounds=Any[]
+    hashes=start_diagnostic_output(output);rows=NamedTuple[];backgrounds=Any[]
     for r in brackets
         ch=Symbol(r.channel);q=r.q_inv_fm
         old=only(filter(x->x.channel==r.channel && x.q_inv_fm==q,before))
@@ -47,7 +48,7 @@ function main()
         println("[infinite-mott] $(ch) q=$(q) passed=$(passed)");flush(stdout)
     end
     all(R.hashfile(p)==h for (p,h) in input_hashes) || error("Mott inputs drifted")
-    R.finish_output(output,hashes,Dict("status"=>all(r.passed for r in rows) ? "normal_mott_infinite_passed" : "normal_mott_infinite_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>all(r.passed for r in rows) ? "normal_mott_infinite_passed" : "normal_mott_infinite_failed",
         "rows"=>length(rows),"input_hashes_absolute"=>input_hashes,"backgrounds"=>backgrounds,
         "all_passed"=>all(r.passed for r in rows),"solver_called"=>false,
         "thermal_target"=>"infinity","full_freezeout_authorized"=>false))

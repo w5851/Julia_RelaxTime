@@ -5,8 +5,8 @@ on:
     paths:
       - "src/**"
       - "tests/integration/**"
-      - "tests/unit/python/test_transport_production*.py"
-      - "tests/unit/python/test_transport_runner_pilot.py"
+      - "tests/scripts/python/test_transport_production*.py"
+      - "tests/scripts/python/test_transport_runner_pilot.py"
       - "scripts/relaxtime/**"
       - "scripts/analysis/relaxtime/prepare_transport_production_inputs.py"
       - "scripts/analysis/relaxtime/review_transport_runner_pilot.py"
@@ -22,8 +22,8 @@ on:
     paths:
       - "src/**"
       - "tests/integration/**"
-      - "tests/unit/python/test_transport_production*.py"
-      - "tests/unit/python/test_transport_runner_pilot.py"
+      - "tests/scripts/python/test_transport_production*.py"
+      - "tests/scripts/python/test_transport_runner_pilot.py"
       - "scripts/relaxtime/**"
       - "scripts/analysis/relaxtime/prepare_transport_production_inputs.py"
       - "scripts/analysis/relaxtime/review_transport_runner_pilot.py"
@@ -54,10 +54,10 @@ jobs:
           python-version: "3.11"
 
       - name: Check transport production inputs and artifacts
-        run: python -m unittest discover -s tests/unit/python -p 'test_transport_production*.py'
+        run: python -m unittest discover -s tests/scripts/python -p 'test_transport_production*.py'
 
       - name: Check transport pilot timing and budget review
-        run: python -m unittest discover -s tests/unit/python -p 'test_transport_runner_pilot.py'
+        run: python -m unittest discover -s tests/scripts/python -p 'test_transport_runner_pilot.py'
 
       - name: Install dependencies
         run: |

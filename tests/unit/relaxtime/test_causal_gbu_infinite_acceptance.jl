@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_infinite_acceptance.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_acceptance.jl"))
 const testcausalgbuinfiniteacceptance_IA=CausalGBUInfiniteAcceptance
 
 @testset "Real-axis Nyquist includes the near-axis strip" begin

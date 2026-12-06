@@ -3,6 +3,7 @@ module CausalGBUSourceFunctionalAudit
 include("causal_gbu_source_functional.jl")
 const F=CausalGBUSourceFunctional
 const R=F.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function main(;nodes=128)
@@ -10,7 +11,7 @@ function main(;nodes=128)
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
     output=get(ENV,"GBU_SOURCE_OUTPUT",joinpath(base,"direction_b_source_v2_20260906"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows=NamedTuple[]; statics=NamedTuple[]
     zs=ComplexF64[0.8im,2+0.8im,6+1.1im]
     tolerance=1e-6
@@ -64,7 +65,7 @@ function main(;nodes=128)
         println("[source-functional] $(length(rows))/48 $(c) $(ch) q=$(q) $(occ) Lth=$(tc) passed=$(rows[end].passed)")
     end
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
-    R.finish_output(output,hashes,Dict("status"=>"B1_fixed_projector_functional_diagnostic",
+    finish_diagnostic_output(output,hashes,Dict("status"=>"B1_fixed_projector_functional_diagnostic",
         "background"=>bg,"dynamic_rows"=>length(rows),"static_rows"=>length(statics),
         "dynamic_passed"=>all(r.passed for r in rows),"static_passed"=>all(r.passed for r in statics),
         "absolute_tolerance_inv_fm2"=>tolerance,"external_frequency_probes"=>string.(zs),

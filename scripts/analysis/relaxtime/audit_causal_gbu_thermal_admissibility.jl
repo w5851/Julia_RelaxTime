@@ -4,9 +4,10 @@ No equilibrium solves, new density integration or automatic regulator choice.
 Finite sampled kernel agreement cannot transfer a UHP zero count by Rouche.
 """
 module CausalGBUThermalAdmissibilityAudit
-include("causal_gbu_thermal_admissibility.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_thermal_admissibility.jl"))
 const A=CausalGBUThermalAdmissibility
 const R=A.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function settings()
@@ -112,7 +113,7 @@ function main()
         raw"D:\Desktop\PNJL论文\2026-4-11\2024Pereira PhysRevC.109.025206 New approach to the 3-momentum regularization of the in-medium one- and two-fermion line integrals with application to cross sections in the NJL model.pdf"]
     papers=Dict(p=>R.hashfile(p) for p in literature)
     R.method_contract()
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     witness=witnesses(bg,s)
     CSV.write(joinpath(output,"spectral_witnesses.csv"),witness)
     println("[thermal] witnesses=$(length(witness)); negative=$(count(r->r.negative_tail_witness,witness))")
@@ -134,7 +135,7 @@ function main()
     complete=isempty(failures) && length(rows)==length(s.probe_channels)*length(s.probe_q)*2*3*length(s.etas)
     all(R.hashfile(p)==h for (p,h) in papers) || error("paper changed during audit")
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("background changed")
-    R.finish_output(output,hashes,Dict("status"=>complete ? "diagnostic_completed_physical_review_required" : "evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>complete ? "diagnostic_completed_physical_review_required" : "evaluation_failed",
         "settings"=>s,"background"=>bg,"paper_hashes"=>papers,"all_evaluations_completed"=>complete,
         "witness_numerics_passed"=>all(r.numerics_passed for r in witness),
         "negative_tail_witnesses"=>count(r->r.negative_tail_witness,witness),

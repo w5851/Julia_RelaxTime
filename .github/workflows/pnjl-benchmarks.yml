@@ -19,8 +19,8 @@ on:
       - "scripts/dev/optional_environment_paths.jl"
       - "Project.toml"
       - "Manifest.toml"
-      - "tests/unit/python/test_benchmark_trends.py"
-      - "tests/unit/config/test_script_entrypoints.jl"
+      - "tests/scripts/python/test_benchmark_trends.py"
+      - "tests/scripts/config/test_script_entrypoints.jl"
       - ".github/workflows/pnjl-benchmarks.yml"
   pull_request:
     paths:
@@ -36,8 +36,8 @@ on:
       - "scripts/dev/optional_environment_paths.jl"
       - "Project.toml"
       - "Manifest.toml"
-      - "tests/unit/python/test_benchmark_trends.py"
-      - "tests/unit/config/test_script_entrypoints.jl"
+      - "tests/scripts/python/test_benchmark_trends.py"
+      - "tests/scripts/config/test_script_entrypoints.jl"
       - ".github/workflows/pnjl-benchmarks.yml"
 
 permissions:
@@ -72,7 +72,7 @@ jobs:
           python-version: "3.11"
 
       - name: Test benchmark trend reporting
-        run: python -m unittest discover -s tests/unit/python -p test_benchmark_trends.py
+        run: python -m unittest discover -s tests/scripts/python -p test_benchmark_trends.py
 
       - name: Run PNJL single-point benchmark
         run: julia --project=. benchmark/pnjl/single_point_solver_perf.jl
@@ -116,7 +116,7 @@ jobs:
 
       - name: Check PNJL and relaxtime Julia script entrypoints
         run: |
-          julia --project=. tests/unit/config/test_script_entrypoints.jl
+          julia --project=. tests/scripts/config/test_script_entrypoints.jl
           julia --project=. scripts/dev/check_script_entrypoints.jl
 
   python-script-smoke:

@@ -1,9 +1,10 @@
 """Same-input temp7/q0 and q0-extrapolation/finite-q comparisons. Diagnostic only."""
 module CausalGBUComparison
-include("causal_gbu_research_utils.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV, JSON3
 const R = CausalGBUResearch
+include("causal_gbu_diagnostic_output.jl")
 
 function settings(;kwargs...)
     d = R.method_contract()["numerics"]
@@ -24,7 +25,7 @@ function main()
     oracle = Module(:Temp7MatchedOracle)
     Core.eval(oracle, :(const RelaxTime = Main.RelaxTime))
     Base.include(oracle,old)
-    hashes = R.start_output(output)
+    hashes = start_diagnostic_output(output)
     rows = NamedTuple[]
     s = settings()
     ps,pws = R.gauleg(0.0,bg.vacuum,s.np)
@@ -70,7 +71,7 @@ function main()
         println("[gbu-comparison] $(channel) reference=$(ref) n=$(result.density) pass=$(result.passed)")
     end
     R.hashfile(old)==old_hash || error("temp7 source changed")
-    R.finish_output(output,hashes,Dict("status"=>"research_comparison","background"=>bg,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"research_comparison","background"=>bg,
         "settings"=>s,"temp7_source"=>old,"temp7_sha256"=>old_hash,
         "temp7_dependency"=>"current retained OneLoopIntegrals.B0, not a historical binary",
         "q0_matching"=>"all flavors, masses, T, chemical potentials, Phi/PhiBar, K and vacuum/thermal cutoff equal",

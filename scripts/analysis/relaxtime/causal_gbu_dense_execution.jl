@@ -1,6 +1,6 @@
 """Analysis-only scan execution helpers; preserve the retained integration mesh."""
 module CausalGBUDenseExecution
-include("causal_gbu_research_utils.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
 const R=CausalGBUResearch
 
 """Reference shell without building a finite-q loop that is subsequently discarded.

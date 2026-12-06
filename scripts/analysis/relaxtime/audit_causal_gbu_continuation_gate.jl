@@ -1,9 +1,10 @@
 """Conditional normal Mott checks; full-spectrum/production gates remain separate."""
 module CausalGBUContinuationGateAudit
-include("causal_gbu_continuation_gate.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_continuation_gate.jl"))
 const C=CausalGBUContinuationGate
 const A=C.A
 const R=C.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function kernel(bg,ch,q,thermal)
@@ -76,7 +77,7 @@ function main()
     ts=sort!(unique([r.T_MeV for r in saved if r.p_nodes==24 && r.muB_MeV==240.]))
     output=get(ENV,"GBU_CONTINUATION_OUTPUT",joinpath(base,"direction_b_continuation_20260907"))
     R.method_contract()
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     probes,mott,finiteq,failures=NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[]
     cache=Dict{Tuple{Symbol,Float64,Float64},Any}()
     function probe(ch,q,T)
@@ -168,7 +169,7 @@ function main()
     end
     R.hashfile(bgpath)==bh || error("retained background drift")
     complete=isempty(failures) && length(mott)==8 && length(finiteq)==24
-    R.finish_output(output,hashes,Dict("status"=>complete ? "conditional_normal_mott_and_finite_q_edges" : "evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>complete ? "conditional_normal_mott_and_finite_q_edges" : "evaluation_failed",
         "input_directory"=>input,"input_hashes"=>Dict("backgrounds.csv"=>bh),
         "normal_mott_rows"=>length(mott),"finite_q_rows"=>length(finiteq),
         "all_normal_mott_numerics_passed"=>length(mott)==8 && all(r.normal_mott_numerics_passed for r in mott),

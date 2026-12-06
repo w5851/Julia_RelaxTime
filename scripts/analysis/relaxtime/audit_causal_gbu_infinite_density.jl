@@ -1,10 +1,11 @@
 """Automatic q integration and numerical Lth error budget; diagnostic outputs only."""
 module CausalGBUInfiniteDensityAudit
-include("causal_gbu_infinite_yield.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_yield.jl"))
 const Y=CausalGBUInfiniteYield
 const P=Y.P
 const I=Y.I
 const R=Y.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 
 function main()
@@ -16,7 +17,7 @@ function main()
     channels=Symbol.(split(get(ENV,"GBU_INFINITY_CHANNELS","pi_plus,pi_minus,K_plus,K_minus"),','))
     mesh=parse(Int,get(ENV,"GBU_INFINITY_DENSITY_MESH","512"))
     orders=parse.(Int,split(get(ENV,"GBU_INFINITY_Q_ORDERS","8,16"),','))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows,totals,failures=NamedTuple[],NamedTuple[],NamedTuple[]
     for ch in channels
         for (a,b,n,label) in vcat([(0.,8.,n,"bulk") for n in orders],[(8.,12.,8,"tail1"),(12.,16.,8,"tail2")])
@@ -53,7 +54,7 @@ function main()
         end
     end
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
-    R.finish_output(output,hashes,Dict("status"=>isempty(failures) ? "weighted_integrals_computed" : "density_evaluation_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>isempty(failures) ? "weighted_integrals_computed" : "density_evaluation_failed",
         "background"=>bg,"rows"=>length(rows),"failures"=>length(failures),"q_orders"=>orders,
         "mesh"=>mesh,"thermal_target"=>"infinity","finite_Lth_numerical_comparison"=>10.,
         "solver_called"=>false,"q_beyond_16_analytic_bound_certified"=>false,

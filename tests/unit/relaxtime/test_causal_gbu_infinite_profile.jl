@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_infinite_profile.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_profile.jl"))
 const testcausalgbuinfiniteprofile_IP=CausalGBUInfiniteProfile
 
 @testset "Exact monotone endpoints under floating affine cancellation" begin

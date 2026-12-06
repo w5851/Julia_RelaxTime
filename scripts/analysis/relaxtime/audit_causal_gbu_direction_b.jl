@@ -3,6 +3,7 @@ module CausalGBUDirectionBAudit
 include("causal_gbu_direction_b.jl")
 const B=CausalGBUDirectionB
 const R=B.R
+include("causal_gbu_diagnostic_output.jl")
 isdefined(Main,:Models) || Base.include(Main,joinpath(R.ROOT,"src","models","Models.jl"))
 using Main.Models
 using StaticArrays,ForwardDiff,CSV,JSON3
@@ -11,7 +12,7 @@ function main()
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
     bg=R.frozen_background(joinpath(base,"negative_density_phase_fig2_like"))
     output=get(ENV,"GBU_DIRECTION_B_OUTPUT",joinpath(base,"direction_b_static_20260906"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     rows=NamedTuple[]
     mvec=Float64[bg.m...]
     muvec=Float64[bg.mu...]
@@ -55,7 +56,7 @@ function main()
     papers=Dict(joinpath(paperdir,f)=>R.hashfile(joinpath(paperdir,f)) for f in
         ("2105.14323.pdf","2102.02844.pdf","hep-ph_9509363.pdf"))
     all(R.hashfile(joinpath(bg.input_directory,p))==h for (p,h) in bg.input_hashes) || error("input drift")
-    R.finish_output(output,hashes,Dict("status"=>"direction_b_prerequisite_diagnostic","background"=>bg,
+    finish_diagnostic_output(output,hashes,Dict("status"=>"direction_b_prerequisite_diagnostic","background"=>bg,
         "static_identity_rows"=>length(rows),"all_static_identities_passed"=>all(r.passed for r in rows),
         "paper_hashes"=>papers,"full_stationarity_certified"=>false,"direction_b_response_selected"=>false,
         "upstream_thermal_extension_ruled_out"=>false,"synthetic_example_is_project_pole"=>false,

@@ -81,7 +81,7 @@ function run_candidate_study(ablationdir,outdir;tables_only=false)
         local_x_max=0.6,physical_seeds="pi/mixed delta^2/c^2 plus original nodes and logarithmic probes",
         extra_checks="xi=-0.25,-0.2,0 at muB=0 alphaT=1"),
         extra_sources=[joinpath(@__DIR__,"ThresholdCacheCandidates.jl"),
-                       joinpath(ROOT,"tests","unit","relaxtime","test_threshold_cache_candidates.jl")])
+                       joinpath(ROOT,"tests", "scripts", "relaxtime", "test_threshold_cache_candidates.jl")])
     results=NamedTuple[]; rate_rows=NamedTuple[]; scale_rows=NamedTuple[]
     cases=vcat([(xi,p) for xi in (0.37,0.36,0.38)
                 for p in (:uubar_to_uubar,:uubar_to_ddbar)],

@@ -23,7 +23,7 @@
 | 编号 | 问题与修复 | 主要文件 / 验证 |
 | --- | --- | --- |
 | F1 | crossover meson-density CLI 的 `@__FILE__ && ...` 写法无法解析；改为正常 `if` 入口 | [run_crossover_meson_density_scan.jl](../../scripts/relaxtime/run_crossover_meson_density_scan.jl)；实际 `--help` 退出 0 |
-| F2 | Julia 脚本入口检查只核对路径，能放过语法错误；加入只解析、不执行的语法检查，并覆盖坏 macro guard、未完成语法和 include 引用 | [check_script_entrypoints.jl](../../scripts/dev/check_script_entrypoints.jl)、[fixture 测试](../../tests/unit/config/test_script_entrypoints.jl)；370 个现行脚本通过，CI 接入 fixture |
+| F2 | Julia 脚本入口检查只核对路径，能放过语法错误；加入只解析、不执行的语法检查，并覆盖坏 macro guard、未完成语法和 include 引用 | [check_script_entrypoints.jl](../../scripts/dev/check_script_entrypoints.jl)、[fixture 测试](../../tests/scripts/config/test_script_entrypoints.jl)；370 个当时的脚本通过，CI 接入 fixture |
 | F3 | unit full 只遍历一层并特殊处理 solver，漏掉 derivatives/workflow 下 7 个测试；改为逐层递归，移除 solver 重复入口 | [unit runner](../../tests/unit/runtests.jl)；7 个恢复的测试文件及入口检查 fixture 共 189/189；临时嵌套 fixture 证明顺序、排除规则和无重复 |
 | F4 | 原 `PipelineSpec.stages` 重复 id 检查缺陷；通用 workflow engine 于 2026-12-06 退役后，该 runner 行为不再是现行计算路径，原发现已过期 |
 | F5 | 禁用 localStorage 时 getter 在 try 外抛错；坏 history/template 记录可能使后续代码崩溃；默认模板对象可被调用方污染 | [task_store.js](../../web/js/task_store.js)；getter 纳入异常处理、过滤坏记录、默认模板深拷贝、历史读写均限 50 条，前端测试通过 |
@@ -32,7 +32,7 @@
 | F8 | 普通 Node 测试自动访问服务；联调默认最多提交 60 × 2,304 个扫描点且不清理；错误路径断言仍期待异步失败 | [api.scan.integration.test.mjs](../../web/js/api.scan.integration.test.mjs)；联调和队列压力分别显式启用，指定测试服务，在 finally 取消本测试创建的任务，兼容结果已快速完成的情况；移除失效的终态轮询 helper |
 | F9 | 冻结 phase-map 来源 JSON 在 Windows checkout 时被转换成 CRLF，导致既有 SHA256 校验失败 | [.gitattributes](../../.gitattributes) 对精确文件加 `-text`；工作文件恢复为 Git 原始 blob，验收哈希与图件未改；来源校验复验通过 |
 | F10 | 6 个分析脚本直接依赖 pandas，但安装清单没有它；Python 语法 gate 只覆盖零散旧清单 | [requirements.txt](../../requirements.txt) 补 pandas；[Python syntax gate](../../scripts/dev/check_python_script_syntax.py) 覆盖整个 scripts，213 个脚本通过；CI 触发路径包含所有脚本 Python 文件 |
-| F11 | 一个 unit 测试硬编码个人 `D:\Temp` 历史目录，当前环境直接 skip | [raw-curve archive tests](../../tests/unit/python/test_pnjl_raw_curve_archive.py) 改为两个临时 fixture，验证有/无 production 目录但缺少来源 manifest 时均不可恢复；无须本机历史目录 |
+| F11 | 一个 unit 测试硬编码个人 `D:\Temp` 历史目录，当前环境直接 skip | [raw-curve archive tests](../../tests/scripts/python/test_pnjl_raw_curve_archive.py) 改为两个临时 fixture，验证有/无 production 目录但缺少来源 manifest 时均不可恢复；无须本机历史目录 |
 | F12 | solver/workflow 源码路径、已删除的 TCS 测试路径、相图命令和“latest”性能数字过时 | 同步相关 API/指南；历史 timing 明确标为历史运行。新相图命令实际生成 3 张临时 PNG，并说明 accepted 层仍可包含未认证行 |
 
 F9 涉及的文件是 `data/outputs/results/pnjl/phase_diagram/figure4_phase_diagram_prod_v1/phase_reference_source_manifest.json`。
@@ -124,7 +124,7 @@ F9 涉及的文件是 `data/outputs/results/pnjl/phase_diagram/figure4_phase_dia
 julia --project=. scripts/dev/check_script_entrypoints.jl
 python -X utf8 scripts/dev/check_python_script_syntax.py
 node --test web/js/*.test.mjs
-python -X utf8 -m pytest -q tests/unit/python/test_pnjl_raw_curve_archive.py tests/unit/python/test_phase_diagram_prd.py
+python -X utf8 -m pytest -q tests/scripts/python/test_pnjl_raw_curve_archive.py tests/scripts/python/test_phase_diagram_prd.py
 $env:UNIT_FILES = "simulation/test_pnjl_scan_jobs.jl,simulation/test_pnjl_scan_job_execution.jl,simulation/test_fullserver_script_task_jobs.jl,relaxtime/test_polarization_cache.jl,relaxtime/test_cross_section_loop_probe.jl"
 julia --threads=4 --project=. tests/unit/runtests.jl
 Remove-Item Env:UNIT_FILES

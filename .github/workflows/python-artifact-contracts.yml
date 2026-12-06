@@ -13,7 +13,7 @@ on:
       - "scripts/analysis/relaxtime/**"
       - "scripts/analysis/pnjl*/**"
       - "scripts/pnjl/plot_phase_diagram.py"
-      - "tests/unit/python/**"
+      - "tests/scripts/python/**"
   push:
     branches: [main]
     paths:
@@ -26,7 +26,7 @@ on:
       - "scripts/analysis/relaxtime/**"
       - "scripts/analysis/pnjl*/**"
       - "scripts/pnjl/plot_phase_diagram.py"
-      - "tests/unit/python/**"
+      - "tests/scripts/python/**"
 
 permissions:
   contents: read
@@ -49,7 +49,7 @@ jobs:
       - name: Verify retained bytes and archive recovery
         env:
           MPLBACKEND: Agg
-        run: python -m pytest -q -rs tests/unit/python/test_pnjl_raw_curve_archive.py tests/unit/python/test_active_vector_packages.py
+        run: python -m pytest -q -rs tests/scripts/python/test_pnjl_raw_curve_archive.py tests/scripts/python/test_active_vector_packages.py
 
   vector-delivery:
     name: PNG to PDF delivery (Windows)
@@ -84,4 +84,4 @@ jobs:
         env:
           MPLBACKEND: Agg
           JRT_REQUIRE_VECTOR_RENDER_DEPS: "1"
-        run: python -m pytest -q -rs tests/unit/python/test_stage1_vector_delivery_e2e.py
+        run: python -m pytest -q -rs tests/scripts/python/test_stage1_vector_delivery_e2e.py

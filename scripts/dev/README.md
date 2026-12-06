@@ -206,7 +206,7 @@ julia --project=. -e 'ENV["REGRESSION_FILES"]="relaxtime/test_transport_fixedpoi
 文件操作与失败处理的轻量检查：
 
 ```powershell
-julia --project=. tests/unit/config/test_transport_baseline_export.jl
+julia --project=. tests/scripts/config/test_transport_baseline_export.jl
 ```
 
 夹具检查不加载物理模型；修改计算参数或真实调用路径时还应运行实际候选导出与对应回归，保持既有数值基线不变。

@@ -5,9 +5,10 @@ production default change. Use GBU_PEREIRA_OUTPUT for a NEW output directory.
 GBU_PEREIRA_PDF optionally binds the user-supplied paper by SHA256.
 """
 module CausalGBUPereiraAudit
-include("causal_gbu_research_utils.jl")
-include("causal_gbu_pereira_reference.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_pereira_reference.jl"))
 const R=CausalGBUResearch
+include("causal_gbu_diagnostic_output.jl")
 const P=CausalGBUPereiraReference
 using CSV, JSON3
 
@@ -38,7 +39,7 @@ function main(;qs=(0.,0.8,1.4,2.7,3.2,6.2),nodes=384)
     output=get(ENV,"GBU_PEREIRA_OUTPUT",joinpath(base,"pereira_formula_checks_20260906"))
     paper=get(ENV,"GBU_PEREIRA_PDF","")
     !isempty(paper) && !isfile(paper) && error("paper not found")
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     paper_hash=isempty(paper) ? "" : R.hashfile(paper)
     variants=[("fermi_hard",1.,1.,bg.vacuum),("pnjl_hard",bg.Phi,bg.PhiBar,bg.vacuum)]
     append!(variants,[("pnjl_tail$(Int(L))",bg.Phi,bg.PhiBar,L) for L in (8.,12.,16.,24.)])
@@ -159,7 +160,7 @@ function main(;qs=(0.,0.8,1.4,2.7,3.2,6.2),nodes=384)
             all(diff([abs(imag(values[i])-imag(values[1])) for i in 2:length(values)]).<0)
     pass=isempty(failures) && length(summary)==length(qs)*length(variants)*length(R.CHANNELS) &&
          all(r.passed for r in summary) && weak_ok
-    R.finish_output(output,hashes,Dict("status"=>pass ? "formula_parity_passed" : "formula_parity_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>pass ? "formula_parity_passed" : "formula_parity_failed",
         "all_checks_passed"=>pass,"background"=>bg,"solver_called"=>false,"density_computed"=>false,
         "nodes"=>nodes,"coarse_nodes"=>div(nodes,2),"qs"=>collect(qs),"variants"=>variants,
         "comparison_tolerance"=>tolerance,"cut_tolerance"=>cut_tolerance,"weak_passed"=>weak_ok,

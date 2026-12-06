@@ -21,8 +21,6 @@ const ALLOWED = Dict(
 # Existing bridges are visible debt, not permission for new src -> scripts edges.
 const SCRIPT_BRIDGES = Dict(
     ("src/models/workflow_apps/ChargedGBUResearchWorkflow.jl",
-     "scripts/analysis/relaxtime/causal_gbu_infinite_qgate.jl") => "charged GBU 计算内核迁移待独立验证",
-    ("src/models/workflow_apps/ChargedGBUResearchWorkflow.jl",
      "scripts/relaxtime/workflow/charged_gbu_plot.jl") => "现有 charged GBU 绘图桥接",
 )
 

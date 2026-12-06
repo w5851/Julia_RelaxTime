@@ -9,6 +9,7 @@ include("causal_gbu_dense_execution.jl")
 const D=CausalGBUDenseFreezeout
 const E=CausalGBUDenseExecution
 const R=E.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3,LinearAlgebra
 using Main.Models
 
@@ -35,7 +36,7 @@ function main()
     for (k,v) in pairs(dm.settings)
         getproperty(settings,Symbol(k))==v || error("retained settings mismatch: $(k)")
     end
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     direct,reference,ds,rs,bgs,failures,timings=NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[],NamedTuple[]
     for (target,path,route) in ((direct,inputs[4],"direct_finite_q"),(reference,inputs[6],"q0_lambda_reference"))
         for r in CSV.File(path)
@@ -130,7 +131,7 @@ function main()
     manifest["status"]="diagnostic_completed"
     manifest["all_conditional_gates"]=length(direct)==length(reference)==4length(energies) && isempty(failures) && all(r.passed for r in vcat(direct,reference))
     checkpoint()
-    R.finish_output(output,hashes,manifest)
+    finish_diagnostic_output(output,hashes,manifest)
 end
 abspath(PROGRAM_FILE)==abspath(@__FILE__) && main()
 end

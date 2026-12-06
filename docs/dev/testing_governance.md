@@ -1,10 +1,10 @@
 # 测试组织与入口规范（Julia_RelaxTime）
 
-更新时间：2026-11-13
+更新时间：2026-12-06
 
 本文件用于统一项目内测试的放置规则、命名规则与入口策略，目标是：
 - 默认测试入口"稳定、确定、快速"（CI/本地都不折腾）。
-- 五层分类清晰：Unit / Integration / Regression / Validation / Benchmark。
+- 明确区分核心库测试、脚本测试与性能基准。
 - 非测试制品（分析脚本、性能探针）与测试严格分离。
 
 当前 CI Julia 固定版本：`1.12.5`。调整该版本时，必须同步更新 workflow 与 `Manifest.toml`，避免出现跨版本解析导致的安装或预编译漂移。
@@ -14,12 +14,12 @@
 dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终分支上使用 `workflow_dispatch` 补跑，
 核对每次运行的 `headSha`，并在 PR 保存结果链接。未触发的检查不能视为通过；已有检查必须正常通过。
 
-`nightly-full-suite` 将 Julia unit、regression、validation 和四组 integration 分为七个独立 job，
+`nightly-full-suite` 为 Julia unit、scripts、regression、validation 和四组 integration 分别创建独立 job，
 保留原 full profile、magnetic nightly 范围和 integration 文件选择。`fail-fast=false` 使其他分片
 在一个分片失败后继续给出结果；失败不使用 `continue-on-error` 改写，最终门禁要求所有分片成功。
 分片间不共享 Julia 进程状态，各 integration 分片内部仍按原顺序在同一进程运行。
 独立的 `Python artifact contracts` job 使用 Poppler 验证原始曲线归档与相图 PNG/PDF 交付，
-其结果也进入 nightly 最终门禁。全量 `tests/unit/python` 可本地运行。
+其结果也进入 nightly 最终门禁。全量 `tests/scripts/python` 可本地运行。
 
 ---
 
@@ -32,8 +32,10 @@ dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终�
 | Integration | `tests/integration/` | 跨模块端到端正确性 | smoke / nightly |
 | Regression | `tests/regression/` | 内部 baseline 数值回归，对比仓库内 CSV 基线 | smoke / full |
 | Validation | `tests/validation/` | 外部参考值验证（Fortran / Mathematica / 文献） | nightly / milestone |
+| Scripts | [`tests/scripts/`](../../tests/scripts/README.md) | CLI、研究诊断、仓库工具与制品契约 | nightly / 专项工作流 |
 | Benchmark | `benchmark/` | 性能比较与隔离的可选 oracle 环境 | PNJL 每周/相关变更/手动；其他按需 |
 | 分析脚本 | `scripts/analysis/` | 一次性分析/诊断/扫描脚本（非测试入口） | — |
+| 研究归档 | [`scripts/research_archive/`](../../scripts/research_archive/README.md) | 已完成研究的脚本与恢复说明 | — |
 | 性能脚本 | `scripts/perf/` | Profile/timing 探针脚本（非测试入口） | — |
 | 交互脚本 | `scripts/` | 调试/可视化/开发辅助脚本 | — |
 
@@ -43,14 +45,18 @@ dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终�
 - ~~`tests/perf/`~~ → benchmark 文件迁至 `benchmark/`，profile 脚本迁至 `scripts/perf/`（2026-03-04）
 - ~~`tests/unit/integration/`~~ → 已重命名为 `tests/unit/numerics/`（2026-03-04）
 
-## 五层分类标准
+## 各层分类标准
 
 ### Unit（单元测试）
 选择原则：
 1. **确定性**：固定随机种子；结果不依赖运行时机/线程调度/浮点噪声放大。
 2. **快速**：smoke 以热缓存下约 1 min 为目标；初始化和机器差异单独记录，不把单文件 1–2 s 当准入门槛。
 3. **无外部依赖**：不依赖网络、不依赖大数据文件、不依赖用户本地环境（除 `--project=.` 之外）。
-4. **不混杂**：不把脚本、性能探针、交互诊断代码放进 `tests/unit`。
+4. **职责**：验证 `src/` 中的物理、数值算法和库接口。
+
+### Scripts（独立脚本测试）
+
+覆盖稳定 CLI、研究诊断、仓库工具和产物契约。Julia 入口默认为 `SCRIPT_PROFILE=full`，可用 `SCRIPT_PROFILE=core` 或 `SCRIPT_FILES` 选择。Python 入口为 `python -m pytest tests/scripts/python`。依赖和选例见[脚本测试说明](../../tests/scripts/README.md)。
 
 ### Integration（集成测试）
 - 跨模块端到端正确性验证：gap → densities → transport 链路。
@@ -162,7 +168,7 @@ dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终�
 - 退役脚本同时移除专用测试；仍在使用的解析器、恢复器或数据适配器保留行为覆盖。历史 YAML 的文字、文件数量及已执行的清理动作由 Git 记录，不作为持续回归目标。
 - 不按源码文件 1:1 配置测试；不固定当前任务、分支、SHA 或内部调用措辞。
 - 架构禁用规则使用静态检查；源码中出现函数名或字符串不构成该行为已执行的证明。
-- 文档或任务治理的 fixture 测试由对应 CI 维护，不重复纳入 unit core；full 仍可覆盖这些测试。
+- 文档或仓库治理的 fixture 测试放在 `tests/scripts/`，由对应 CI 与脚本测试入口维护。
 - 每次生成新数据/图件只验证该次输入与产物；公共框架测试随公共代码变化触发。
 - 纯文档修改检查受影响链接和契约即可；不要求 numerical regression。数值语义变化按受影响的 unit/integration/regression/validation 层验证。
 

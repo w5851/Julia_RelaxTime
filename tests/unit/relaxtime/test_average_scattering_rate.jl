@@ -2,9 +2,6 @@ using Test
 if !isdefined(Main,:RelaxTime)
     include(joinpath(@__DIR__,"..","..","..","src","relaxtime","RelaxTime.jl"))
 end
-if !isdefined(Main,:ThermalAverageCandidates)
-    include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","ThermalAverageCandidates.jl"))
-end
 
 @testset "Default thermal cache and parameter adapters" begin
     as=Main.RelaxTime.AverageScatteringRate
@@ -25,11 +22,6 @@ end
         tstruct=Main.ParameterTypes.ThermoParams(tp)
         @test value==cache.rate
         @test as.average_scattering_rate(:us_to_us,qstruct,tstruct,kc;options...,cs_cache=cache)==value
-        direct=s->rt.TotalCrossSection.total_cross_section(:us_to_us,s,qp,tp,kc;n_points=4)
-        reference=Main.ThermalAverageCandidates.prepared_rate(direct,:us_to_us,
-            (quark_params=qp,thermo_params=tp,K_coeffs=kc);
-            p_nodes=4,angle_nodes=3,phi_nodes=5,sigma_cutoff=2.0,velocity=:legacy)
-        @test isapprox(value,reference;rtol=1e-3)
         for policy in (:default,:validated_anchored)
             @test_throws ArgumentError as.average_scattering_rate(:us_to_us,qp,tp,kc;
                 options...,cs_cache=cache,sigma_cache_policy=policy)

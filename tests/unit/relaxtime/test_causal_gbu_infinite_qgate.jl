@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_infinite_qgate.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
 const testcausalgbuinfiniteqgate_IQ=CausalGBUInfiniteQGate
 
 @testset "Geometric gaps and continuous finite-q spectral nodes" begin

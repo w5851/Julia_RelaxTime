@@ -4,13 +4,14 @@ Each invocation selects one stage. No production defaults or baselines are chang
 """
 module CausalGBUValidation
 isdefined(Main,:Models) || Base.include(Main,normpath(joinpath(@__DIR__,"..","..","..","src","models","Models.jl")))
-include("causal_gbu_research_utils.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV, JSON3
 using Main.Models
 using Main.RelaxTime.MesonInteractionKernel: build_full_kmt_interaction
 using Main.RelaxTime.ChargedRPAKernel: charged_rpa_coupling
 const R = CausalGBUResearch
+include("causal_gbu_diagnostic_output.jl")
 const HBARC = Main.Constants_PNJL.ħc_MeV_fm
 
 function background(model,T_MeV,muB_MeV,pn;seed=nothing)
@@ -305,7 +306,7 @@ function main()
     sparse=stage=="freezeout" ? R.sparse_settings() : nothing
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
     output=get(ENV,"GBU_RESEARCH_OUTPUT",joinpath(base,"method_v1_$(stage)"))
-    hashes=R.start_output(output)
+    hashes=start_diagnostic_output(output)
     model=Models.create_model(:PNJL)
     cache=Dict{Tuple{Float64,Float64,Int},Any}()
     bgs=NamedTuple[]
@@ -354,7 +355,7 @@ function main()
         println(stderr,record["failure"])
     end
     record["background_solves"]=length(cache)
-    R.finish_output(output,hashes,record)
+    finish_diagnostic_output(output,hashes,record)
     record["status"]=="failed_retained" && error("stage failed; diagnostics preserved at $(output)")
 end
 abspath(PROGRAM_FILE)==abspath(@__FILE__) && main()

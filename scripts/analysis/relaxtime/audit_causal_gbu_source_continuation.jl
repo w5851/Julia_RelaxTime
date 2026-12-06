@@ -3,6 +3,7 @@ module CausalGBUSourceContinuationAudit
 include("causal_gbu_source_continuation.jl")
 const C=CausalGBUSourceContinuation
 const R=C.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV
 
 function main(;nodes=128,channels=R.CHANNELS,qs=(0.,1.))
@@ -12,7 +13,7 @@ function main(;nodes=128,channels=R.CHANNELS,qs=(0.,1.))
     input=joinpath(base,"method_v1_mott")
     bgpath=joinpath(input,"backgrounds.csv");bh=R.hashfile(bgpath)
     output=get(ENV,"GBU_SOURCE_CONTINUATION_OUTPUT",joinpath(base,"direction_b_source_continuation_20260907"))
-    R.method_contract();hashes=R.start_output(output)
+    R.method_contract();hashes=start_diagnostic_output(output)
     rows=NamedTuple[]
     for ch in channels,q in qs
         bg=R.saved_background(input,205.625,24)
@@ -39,7 +40,7 @@ function main(;nodes=128,channels=R.CHANNELS,qs=(0.,1.))
         println("[source-onset] $(ch) q=$(q) passed=$(passed) max=$(max(node,parity,curvature,step,curvnode))");flush(stdout)
     end
     R.hashfile(bgpath)==bh || error("input drift")
-    R.finish_output(output,hashes,Dict("status"=>all(r.numerics_passed for r in rows) ? "source_onset_probes_passed" : "source_onset_probe_failure",
+    finish_diagnostic_output(output,hashes,Dict("status"=>all(r.numerics_passed for r in rows) ? "source_onset_probes_passed" : "source_onset_probe_failure",
         "input_directory"=>input,"input_hashes"=>Dict("backgrounds.csv"=>bh),"rows"=>length(rows),
         "numerics_passed"=>all(r.numerics_passed for r in rows),"nodes"=>[div(nodes,2),nodes],
         "channels"=>String.(channels),"q_inv_fm"=>collect(qs),

@@ -128,7 +128,7 @@ case 目录至少包含：
 
 最小层级：
 
-- Unit：`tests/unit/relaxtime/test_run_gap_transport_scan_solver_entry.jl`；
+- Unit：`tests/scripts/relaxtime/test_run_gap_transport_scan_solver_entry.jl`；
 - Integration：`tests/integration/relaxtime/test_transport_workflow_smoke.jl`；
 - Regression：`tests/regression/relaxtime/test_transport_fixedpoint_regression.jl`；
 - Workflow consistency：`tests/regression/relaxtime/test_workflow_vs_direct_consistency.jl`；

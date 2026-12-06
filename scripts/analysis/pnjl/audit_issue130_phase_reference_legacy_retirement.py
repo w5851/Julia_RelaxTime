@@ -161,52 +161,52 @@ KNOWN_CONSUMERS: dict[str, dict[str, Any]] = {
         "role": "legacy_cep_baseline",
         "retirement_blocker": True,
     },
-    "scripts/analysis/pnjl_cep_narrow_pilot.jl": {
+    "scripts/research_archive/pnjl_cep_narrow_pilot.jl": {
         "kind": "analysis_tooling",
         "role": "historical_diagnostic_input",
         "retirement_blocker": False,
     },
-    "scripts/analysis/pnjl_cep_narrow_pilot_v2.jl": {
+    "scripts/research_archive/pnjl_cep_narrow_pilot_v2.jl": {
         "kind": "analysis_tooling",
         "role": "historical_diagnostic_input",
         "retirement_blocker": False,
     },
-    "tests/unit/python/test_issue130_phase_reference_retirement.py": {
+    "tests/scripts/python/test_issue130_phase_reference_retirement.py": {
         "kind": "snapshot_contract_test",
         "role": "snapshot_integrity_contract",
         "retirement_blocker": True,
     },
-    "tests/unit/python/test_issue130_phase_reference_legacy_retirement.py": {
+    "tests/scripts/python/test_issue130_phase_reference_legacy_retirement.py": {
         "kind": "snapshot_contract_test",
         "role": "snapshot_integrity_contract",
         "retirement_blocker": True,
     },
-    "tests/unit/python/test_issue130_phase_reference_accepted_primary_audit.py": {
+    "tests/scripts/python/test_issue130_phase_reference_accepted_primary_audit.py": {
         "kind": "snapshot_contract_test",
         "role": "audit_contract",
         "retirement_blocker": False,
     },
-    "tests/unit/python/test_issue130_phase_reference_legacy_retirement_v2.py": {
+    "tests/scripts/python/test_issue130_phase_reference_legacy_retirement_v2.py": {
         "kind": "snapshot_contract_test",
         "role": "audit_contract",
         "retirement_blocker": False,
     },
-    "tests/unit/python/test_issue130_rs_numerical_pilot.py": {
+    "tests/scripts/python/test_issue130_rs_numerical_pilot.py": {
         "kind": "historical_contract_test",
         "role": "historical_snapshot_input",
         "retirement_blocker": True,
     },
-    "tests/unit/python/test_issue130_rs_old_reference_physical_deletion.py": {
+    "tests/scripts/python/test_issue130_rs_old_reference_physical_deletion.py": {
         "kind": "snapshot_contract_test",
         "role": "snapshot_integrity_contract",
         "retirement_blocker": True,
     },
-    "tests/unit/python/test_pnjl_phase_reference_adapter.py": {
+    "tests/scripts/python/test_pnjl_phase_reference_adapter.py": {
         "kind": "adapter_contract_test",
         "role": "fallback_or_rollback",
         "retirement_blocker": True,
     },
-    "tests/unit/relaxtime/test_phase_reference_adapter.jl": {
+    "tests/scripts/relaxtime/test_phase_reference_adapter.jl": {
         "kind": "adapter_contract_test",
         "role": "fallback_or_rollback",
         "retirement_blocker": True,
@@ -520,7 +520,7 @@ def coverage_matrix(
 
 
 def classify_path(path: str) -> str:
-    if path.startswith("docs/dev/archived/") or path.startswith("docs/analysis/"):
+    if path.startswith(("docs/dev/archived/", "docs/analysis/", "scripts/research_archive/")):
         return "historical_evidence"
     if path.startswith("data/reference/pnjl/legacy_phase_reference_v1/"):
         return "snapshot_metadata"

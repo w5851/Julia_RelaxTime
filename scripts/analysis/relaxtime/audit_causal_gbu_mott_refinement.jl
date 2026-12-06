@@ -5,6 +5,7 @@ include("audit_causal_gbu_validation.jl")
 const C=CausalGBUContinuationGateAudit
 const V=CausalGBUValidation
 const R=C.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV
 
 function main()
@@ -14,7 +15,7 @@ function main()
     previous_path=joinpath(previous,"normal_mott.csv")
     ih=R.hashfile(bgpath);ph=R.hashfile(previous_path)
     output=get(ENV,"GBU_MOTT_REFINEMENT_OUTPUT",joinpath(base,"direction_b_mott_refinement_20260907"))
-    R.method_contract();hashes=R.start_output(output)
+    R.method_contract();hashes=start_diagnostic_output(output)
     old=collect(CSV.File(previous_path));rows=NamedTuple[]
     model=Main.Models.create_model(:PNJL)
     # Bounded refinement of the sole retained bracket wider than 0.25 MeV.
@@ -64,7 +65,7 @@ function main()
         println("[mott-refine] $(ch) q=$(q) normal=$(passed)");flush(stdout)
     end
     R.hashfile(bgpath)==ih && R.hashfile(previous_path)==ph || error("retained input drift")
-    R.finish_output(output,hashes,Dict("status"=>all(r.normal_mott_numerics_passed for r in rows) ? "normal_mott_refined" : "normal_mott_refinement_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>all(r.normal_mott_numerics_passed for r in rows) ? "normal_mott_refined" : "normal_mott_refinement_failed",
         "retained_input_directory"=>input,"retained_backgrounds_sha256"=>ih,
         "previous_directory"=>previous,"previous_normal_mott_sha256"=>ph,
         "rows"=>length(rows),"normal_mott_numerics_passed"=>all(r.normal_mott_numerics_passed for r in rows),

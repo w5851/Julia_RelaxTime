@@ -3,9 +3,7 @@ using CSV
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const ANALYSIS_SCRIPT = joinpath(
     PROJECT_ROOT,
-    "scripts",
-    "analysis",
-    "pnjl_criticality_feasibility.jl",
+    "scripts", "research_archive", "pnjl_criticality_feasibility.jl",
 )
 
 function parse_cli(args)

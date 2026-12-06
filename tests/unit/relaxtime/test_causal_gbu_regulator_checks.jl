@@ -1,6 +1,6 @@
 using Test
 const _RC_ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
-include(joinpath(_RC_ROOT,"scripts","analysis","relaxtime","causal_gbu_regulator_checks.jl"))
+include(joinpath(_RC_ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_regulator_checks.jl"))
 const testcausalgburegulatorchecks_RC=CausalGBURegulatorChecks
 
 @testset "Regulator geometry and exact cut restriction" begin

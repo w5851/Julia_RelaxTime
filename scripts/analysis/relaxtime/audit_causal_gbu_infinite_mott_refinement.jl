@@ -1,8 +1,9 @@
 """One shifted infinite-target bracket, using retained backgrounds only."""
 module CausalGBUInfiniteMottRefinement
-include("causal_gbu_infinite_thermal.jl")
+include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_thermal.jl"))
 const I=CausalGBUInfiniteThermal
 const R=I.R
+include("causal_gbu_diagnostic_output.jl")
 using CSV,JSON3
 function main()
     base=joinpath(R.ROOT,"data","outputs","results","relaxtime","analysis","charged_rpa_phase_backend")
@@ -12,7 +13,7 @@ function main()
     paths=[joinpath(previous,"normal_mott.csv"),joinpath(previous,"manifest.json"),joinpath(input,"backgrounds.csv")]
     input_hashes=Dict(p=>R.hashfile(p) for p in paths)
     rows=NamedTuple.(collect(CSV.File(first(paths))))
-    hashes=R.start_output(output);probes=NamedTuple[]
+    hashes=start_diagnostic_output(output);probes=NamedTuple[]
     for T in (195.6640625,195.78125)
         bg=R.saved_background(input,T,24)
         k=I.kernel(bg,:K_plus,1.;cut_nodes=192,split_inv_fm=36.)
@@ -30,7 +31,7 @@ function main()
         node_change_inv_fm2=max(old.node_change_inv_fm2,l.node_change,h.node_change),passed=passed))
     CSV.write(joinpath(output,"normal_mott.csv"),rows);CSV.write(joinpath(output,"new_bracket.csv"),probes)
     all(R.hashfile(p)==h for (p,h) in input_hashes) || error("retained Mott evidence drift")
-    R.finish_output(output,hashes,Dict("status"=>all(r.passed for r in rows) ? "normal_mott_infinite_accepted" : "mott_refinement_failed",
+    finish_diagnostic_output(output,hashes,Dict("status"=>all(r.passed for r in rows) ? "normal_mott_infinite_accepted" : "mott_refinement_failed",
         "rows"=>length(rows),"all_passed"=>all(r.passed for r in rows),"input_hashes_absolute"=>input_hashes,
         "reused_successful_rows"=>7,"reused_count_phase_rows"=>8,"new_threshold_probes"=>2,
         "solver_called"=>false,"thermal_target"=>"infinity"))

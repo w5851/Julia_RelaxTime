@@ -21,7 +21,7 @@
 - [dependency_rules.md](dependency_rules.md)：依赖方向的硬规则。
 - [dependency_review.md](dependency_review.md)：依赖评审记录。
 - [dependencies.md](dependencies.md)、[dependencies.manual.md](dependencies.manual.md)：依赖清单（生成与手工补充）。
-- `dependencies.mmd`、`dependencies.svg`：依赖图的源与渲染产物。
+- [dependencies.mmd](dependencies.mmd) 提供 Mermaid 源图。
 - [qcd_refactoring_dependencies.md](qcd_refactoring_dependencies.md)：重构期的依赖迁移记录。
 
 ## 边界

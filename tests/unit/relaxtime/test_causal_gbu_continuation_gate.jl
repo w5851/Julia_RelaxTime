@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","scripts","analysis","relaxtime","causal_gbu_continuation_gate.jl"))
+include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_continuation_gate.jl"))
 const testcausalgbucontinuationgate_CG=CausalGBUContinuationGate
 
 @testset "Mapped original-cut quadrature retains edges and jumps" begin
