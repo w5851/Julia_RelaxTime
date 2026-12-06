@@ -1,5 +1,5 @@
 # B0 函数收敛性测试
-# 运行：julia --project=. tests/analysis/convergence/test_B0_convergence.jl
+# 运行：julia --project=. scripts/analysis/convergence/test_B0_convergence.jl
 
 using Test
 

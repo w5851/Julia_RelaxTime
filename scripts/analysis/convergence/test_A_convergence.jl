@@ -1,5 +1,5 @@
 # A 函数收敛性测试（p 上限 10，p_nodes=32）
-# 运行：julia --project=. tests/analysis/convergence/test_A_convergence.jl
+# 运行：julia --project=. scripts/analysis/convergence/test_A_convergence.jl
 
 using Test
 
