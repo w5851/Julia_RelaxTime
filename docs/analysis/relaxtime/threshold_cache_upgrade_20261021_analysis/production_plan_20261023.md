@@ -1,5 +1,7 @@
 # 新采样生产参数与整批执行（2026-10-23）
 
+> **状态快照说明**：本页顶部状态表及其后续实施记录反映截至 **2026-11-06** 的阶段性状态，不是当前图件/论文交付的实时指针。此后 publication-clean/v15（CM-frame）图层已于 2026-11-25 退役；当前 Ward/Møller 论文图件、数值来源与晋升状态以[输运专题入口](../phase_guided_transport/README.md)及其 [current selector](../phase_guided_transport/publication_clean_current.json) 为准。历史验收记录保留原样，不应据此恢复旧图层。
+
 ## 当前状态与交付范围（2026-11-06）
 
 本阶段的输运重计算、正式数值验收及计划内有限窗口分析已完成，
