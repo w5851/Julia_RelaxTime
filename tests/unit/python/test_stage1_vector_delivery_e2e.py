@@ -1,35 +1,15 @@
 """Exercise all Stage 1 renderers through the hash-bound two-stage CLI."""
 
-def _times_new_roman_available() -> bool:
-    """The rendering profile needs the manuscript serif; Linux CI lacks it."""
-    from matplotlib import font_manager
-
-    try:
-        font_manager.findfont("Times New Roman", fallback_to_default=False)
-        return True
-    except Exception:
-        return False
-
-
-import pytest  # noqa: E402  (module-level skip marker)
-
-# pytest only honours a module-level variable named exactly `pytestmark`; the
-# earlier `_pytestmark` spelling meant this skip never fired and the module ran on
-# font-less runners, where the declared serif substitute raised a UserWarning that
-# the strict warning policy turned into an error.
-pytestmark = pytest.mark.skipif(
-    not _times_new_roman_available(),
-    reason="module-level skip: Times New Roman is unavailable, so the rendering profile cannot run",
-)
-
-
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import pytest
+from matplotlib import font_manager
 from PIL import Image
 
 from scripts.plotting.plot_bundle import BUNDLE_SCHEMA, expand_bundle
@@ -42,6 +22,25 @@ MESON = "data/outputs/results/relaxtime/meson_density"
 WARD = "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1"
 C2 = "scripts/pnjl/plot_phase_diagram.py"
 POPPLER = ("pdfinfo", "pdffonts", "pdfimages")
+
+
+def _missing_render_dependencies() -> list[str]:
+    missing = [name for name in POPPLER if not shutil.which(name)]
+    try:
+        font_manager.findfont("Times New Roman", fallback_to_default=False)
+    except ValueError:
+        missing.append("Times New Roman")
+    return missing
+
+
+@pytest.fixture(scope="module", autouse=True)
+def require_render_dependencies():
+    missing = _missing_render_dependencies()
+    if missing:
+        message = f"Missing vector delivery dependencies: {', '.join(missing)}"
+        if os.environ.get("JRT_REQUIRE_VECTOR_RENDER_DEPS") == "1":
+            pytest.fail(message)
+        pytest.skip(message)
 
 
 def _run(script, args, *, check=True):
@@ -78,7 +77,6 @@ def _synthetic_acceptance(directory, review_manifest, records):
     return flags
 
 
-@pytest.mark.skipif(not all(shutil.which(name) for name in POPPLER), reason="requires Poppler PDF tools")
 @pytest.mark.parametrize(
     "script,base_args,out_opt,results_opt,count",
     [

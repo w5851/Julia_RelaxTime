@@ -2,7 +2,7 @@
 
 Reads mott_line/pole_threshold_scan.csv + mott_crossing.csv (no new physics),
 fits delta_th ~ (q_cross - q)^p near the crossing, and writes
-mott_line/fig_mott_approach.png plus mott_line/mott_fit.json.
+fig_mott_approach.png under figures/ and mott_fit.json under results/.
 """
 from pathlib import Path
 
@@ -14,7 +14,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-BASE = Path(__file__).resolve().parents[3] / "data/outputs/results/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line"
+ROOT = Path(__file__).resolve().parents[3]
+BASE = ROOT / "data/outputs/results/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line"
+FIGURES = ROOT / "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line"
 scan = pd.read_csv(BASE / "pole_threshold_scan.csv")
 cross = pd.read_csv(BASE / "mott_crossing.csv")
 
@@ -61,7 +63,8 @@ axes[1].legend(frameon=False, fontsize=7)
 for ax in axes:
     ax.grid(alpha=0.3)
 fig.tight_layout()
-fig.savefig(BASE / "fig_mott_approach.png", dpi=150)
+FIGURES.mkdir(parents=True, exist_ok=True)
+fig.savefig(FIGURES / "fig_mott_approach.png", dpi=150)
 
 fit = pd.DataFrame(fit_rows).sort_values(["channel", "sqrt_s_NN_GeV"])
 # NOTE: mott_fit.csv is produced by threshold_geometry.py, which reports the

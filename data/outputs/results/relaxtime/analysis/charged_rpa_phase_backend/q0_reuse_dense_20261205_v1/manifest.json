@@ -114,12 +114,14 @@
       "root_persistence.csv",
       "ratio_log_decomposition.csv",
       "decomposition_summary.json",
-      "fig1_shell_ratio_vs_q.png",
-      "fig2_cumulative_share.png",
-      "fig3_component_share.png",
-      "fig4_ratio_deviation.png",
-      "fig5_bound_term_vs_q.png",
       "README.md"
+    ],
+    "figures": [
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig1_shell_ratio_vs_q.png",
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig2_cumulative_share.png",
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig3_component_share.png",
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig4_ratio_deviation.png",
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig5_bound_term_vs_q.png"
     ]
   },
   "mott_line": {
@@ -169,9 +171,11 @@
       "threshold_geometry.csv",
       "backgrounds.csv",
       "mott_summary.json",
-      "fig_mott_approach.png",
-      "fig_threshold_geometry.png",
       "README.md"
+    ],
+    "figures": [
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line/fig_mott_approach.png",
+      "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line/fig_threshold_geometry.png"
     ],
     "approach_exponent_windowed": {
       "cut_0.05_1.0": 2.07,

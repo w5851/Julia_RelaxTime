@@ -120,9 +120,9 @@
 | `root_persistence.csv` | 有根节点数、直接路线最高有根 q、无根节点的参考密度份额 |
 | `ratio_log_decomposition.csv` | K/π 的 ln 分解（分子、分母、比值变化） |
 | `decomposition_summary.json` | 关键数字的机器可读摘要 |
-| `fig1_shell_ratio_vs_q.png` | 逐壳层相对亏损 vs q（3 个能点，4 通道） |
-| `fig2_cumulative_share.png` | Δρ 的累积份额 vs q |
-| `fig3_component_share.png` | 分量份额条形图 |
-| `fig4_ratio_deviation.png` | K/π 比值偏差 vs √s（85% → 21% 平台） |
-| `fig5_bound_term_vs_q.png` | 两路线的束缚态项 vs q（可见 q≈3.2 处直接路线归零） |
+| [`fig1_shell_ratio_vs_q.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig1_shell_ratio_vs_q.png) | 逐壳层相对亏损 vs q（3 个能点，4 通道） |
+| [`fig2_cumulative_share.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig2_cumulative_share.png) | Δρ 的累积份额 vs q |
+| [`fig3_component_share.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig3_component_share.png) | 分量份额条形图 |
+| [`fig4_ratio_deviation.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig4_ratio_deviation.png) | K/π 比值偏差 vs √s（85% → 21% 平台） |
+| [`fig5_bound_term_vs_q.png`](../../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/fig5_bound_term_vs_q.png) | 两路线的束缚态项 vs q（可见 q≈3.2 处直接路线归零） |
 

@@ -27,6 +27,7 @@ TestItems = "1c621080-faea-4a02-84b6-bbd5e436b8fe"
 [compat]
 BifurcationKit = "=0.8.0"
 FastGaussQuadrature = "0.4, 0.5, 1.0"
+NLsolve = "4.5"
 PackageCompiler = "2"
 TaylorDiff = "0.3"
 julia = "1.10"

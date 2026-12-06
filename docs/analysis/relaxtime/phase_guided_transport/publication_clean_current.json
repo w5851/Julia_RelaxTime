@@ -25,7 +25,7 @@
   },
   "current_manuscript_figures": {
     "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector",
-    "analysis_package": "data/outputs/results/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector",
+    "analysis_package": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_manuscript_20261125_vector",
     "plot_manifest_sha256": "8b6933ed7d3cc7faf0d297354e30b8e20b17d8fa9870953fa3491675ba0d3925",
     "delivery_stage": "vector_delivery",
     "manuscript_eligible": true,

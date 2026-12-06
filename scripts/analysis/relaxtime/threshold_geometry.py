@@ -26,7 +26,9 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-BASE = Path(__file__).resolve().parents[3] / "data/outputs/results/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line"
+ROOT = Path(__file__).resolve().parents[3]
+BASE = ROOT / "data/outputs/results/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line"
+FIGURES = ROOT / "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line"
 scan = pd.read_csv(BASE / "pole_threshold_scan.csv")
 asym_path = BASE / "asymptotic_scan.csv"
 asym = pd.read_csv(asym_path) if asym_path.exists() else scan.iloc[0:0]
@@ -135,7 +137,8 @@ for col, energy in enumerate([200.0, 19.6]):
             transform=axes[1, col].transAxes, fontsize=6.0, va="top")
 
 fig.tight_layout()
-fig.savefig(BASE / "fig_threshold_geometry.png", dpi=150)
+FIGURES.mkdir(parents=True, exist_ok=True)
+fig.savefig(FIGURES / "fig_threshold_geometry.png", dpi=150)
 
 pd.set_option("display.width", 200)
 print(fit.round(4).to_string(index=False))

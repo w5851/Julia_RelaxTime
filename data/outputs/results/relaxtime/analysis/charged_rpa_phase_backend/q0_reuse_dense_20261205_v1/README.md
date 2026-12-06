@@ -94,8 +94,8 @@ julia --project=. scripts/analysis/relaxtime/audit_causal_gbu_dense_freezeout.jl
 | `route_cost_split.json` | 隔离环境下的路线成本与等价性检查 |
 | `manifest.json` | 机器可读元数据 |
 | `shells/<energy>_<route>.csv` | 每能点每路线的逐壳层 gate 审计行（20 个文件） |
-| `decomposition/` | 有限-q 与 q=0 参考路线的偏差归因（见下节，含 5 张图、5 个表与摘要 JSON） |
-| `mott_line/` | 有限-q 束缚态极点逼近阈值的核验（见第 9 节，含扫描表、拟合与图） |
+| `decomposition/` | 有限-q 与 q=0 参考路线的偏差归因（见下节；5 个表、摘要 JSON 和 [5 张配图](../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition/)） |
+| `mott_line/` | 有限-q 束缚态极点逼近阈值的核验（见第 9 节；扫描表、拟合和 [2 张配图](../../../../../figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/mott_line/)） |
 
 
 ## 8. 偏差归因：有限-q vs q=0 参考路线

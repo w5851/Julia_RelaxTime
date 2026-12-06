@@ -27,6 +27,7 @@ import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "data/outputs/results/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1"
+FIGURES = ROOT / "data/outputs/figures/relaxtime/analysis/charged_rpa_phase_backend/q0_reuse_dense_20261205_v1/decomposition"
 SHELLS = BASE / "shells"
 OUT = BASE / "decomposition"
 QMAX = 8.0
@@ -51,6 +52,7 @@ def load_shells() -> pd.DataFrame:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    FIGURES.mkdir(parents=True, exist_ok=True)
     q, w = quadrature()
     shells = load_shells()
     densities = pd.read_csv(BASE / "densities.csv")
@@ -233,7 +235,7 @@ def main() -> None:
     axes[0].set_ylabel("shell(direct) / shell(reference) - 1")
     axes[0].legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / "fig1_shell_ratio_vs_q.png")
+    fig.savefig(FIGURES / "fig1_shell_ratio_vs_q.png")
     plt.close(fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.0), sharey=False)
@@ -248,7 +250,7 @@ def main() -> None:
         ax.set_ylabel("cumulative share of $\\Delta\\rho$")
         ax.legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / "fig2_cumulative_share.png")
+    fig.savefig(FIGURES / "fig2_cumulative_share.png")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(4.6, 3.0))
@@ -263,7 +265,7 @@ def main() -> None:
     ax.set_ylabel("share of $\\Delta\\rho$")
     ax.legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / "fig3_component_share.png")
+    fig.savefig(FIGURES / "fig3_component_share.png")
     plt.close(fig)
 
     fig, axes = plt.subplots(1, 2, figsize=(7.5, 3.0), sharey=True)
@@ -279,7 +281,7 @@ def main() -> None:
     axes[0].set_ylabel("bound-state term")
     axes[0].legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / "fig5_bound_term_vs_q.png")
+    fig.savefig(FIGURES / "fig5_bound_term_vs_q.png")
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(4.4, 3.0))
@@ -292,7 +294,7 @@ def main() -> None:
     ax.set_ylabel("ratio(direct)/ratio(reference) - 1 [%]")
     ax.legend(frameon=False, fontsize=7)
     fig.tight_layout()
-    fig.savefig(OUT / "fig4_ratio_deviation.png")
+    fig.savefig(FIGURES / "fig4_ratio_deviation.png")
     plt.close(fig)
 
     # ---- 6. summary ----------------------------------------------------

@@ -80,6 +80,21 @@
 - `use_problem_spec` / `allow_legacy_path` / `warn_on_legacy_path` 兼容参数已移除；调用时传入会抛 `ArgumentError`
 - `problem_spec` 仍作为可选覆盖项（`ProblemSpec` 或 `nothing`），用于显式契约注入
 
+### 联立模式的求解选项
+
+下表描述默认 ProblemSpec 路径。显式提供自定义 ProblemSpec 时，以该实现为准。
+
+| 参数 | 适用模式 | 当前行为 |
+| --- | --- | --- |
+| solver_primary / solver_secondary | FixedSigma、FixedEntropy、FixedAsymmetricRho、FixedMuBConservedCharges | 兼容旧调用；不选择联立求解器。 |
+| nlsolve_method | FixedSigma、FixedEntropy、FixedAsymmetricRho | 影响外层尝试计划和诊断标签；内部 NLsolve 实际使用 trust_region。 |
+| nlsolve_method | FixedMuBConservedCharges | 选择内部 NLsolve 方法，可用 newton 或 trust_region。 |
+| enforce_physicality | FixedAsymmetricRho、FixedMuBConservedCharges | 兼容旧调用；false 不会关闭内部或候选治理的物理性检查。 |
+| mass_positive_constraint | FixedEntropy | 兼容旧调用；false 不会关闭有效候选的正质量检查。 |
+| iterations | 上述四种模式 | 单次内部 NLsolve 的上限为 max(iterations, 300)，默认 600；种子和重试会分别使用该上限。 |
+
+FixedEntropy、FixedSigma 与 FixedMuBConservedCharges 的默认内部筛选要求热力学量有限、质量为正、Polyakov loop 在允许区间内。FixedAsymmetricRho 也保留分支治理与物理性检查。调用方可用 physicality_check 增加筛选条件。上述兼容参数与实际行为的统一工作见 [#397](https://github.com/w5851/Julia_RelaxTime/issues/397)。
+
 配套组件层通过 `build_constraint_components(mode)` 暴露 mode 到约束职责的映射，用于固定“语义同构”口径。当前核心组件语义包括：
 
 - `StationarityComponent`

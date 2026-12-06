@@ -7,29 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Added
-- 架构设计规范文档 (`docs/dev/active/2026_02_01_QCD模型库架构设计规范.md`)
-- 开发实施计划文档 (`docs/dev/active/2026_02_01_QCD模型库开发实施计划.md`)
-- 错误处理指南 (`docs/guides/error_handling.md`)
-- 数据契约定义 (`docs/api/data_contracts.md`)
-- Git分支策略文档 (`docs/dev/branching_strategy.md`)
-- 依赖关系分析文档 (`docs/architecture/qcd_refactoring_dependencies.md`)
-- 代码审查指南 (`docs/dev/code_review_guidelines.md`)
-- 配置管理指南 (`docs/guides/configuration.md`)
-- 架构决策记录（ADR）框架 (`docs/decisions/`)
-- ADR-0001: 使用多重分派实现模型多态
-
 ### Changed
-- 更新需求文档，增加需求13-15（错误处理、输入验证、日志监控）
 
-### Planned
-- 核心抽象接口实现 (`src/core/interface.jl`)
-- 自定义异常类型定义 (`src/core/exceptions.jl`)
-- 基础工具库 (`src/models/base/`)
-- PNJL模型重构 (`src/models/isotropic/pnjl.jl`)
-- rPNJL模型实现 (`src/models/anisotropic/rpnjl.jl`)
-- 向后兼容层 (`src/compatibility/legacy_api.jl`)
-- 模型工厂 (`src/models/factory.jl`)
+- Equilibrium and constrained solves use the unified [Models solver entrypoints](docs/api/models/solver/README.md).
+- The transport manuscript uses the accepted Ward/Møller numerical layer and
+  figures selected by the [current record](docs/analysis/relaxtime/phase_guided_transport/publication_clean_current.json).
+  The v14 and v15 figure layers remain recoverable from Git.
+- The [test commands](docs/dev/agent_command_reference.md) use direct entrypoints
+  for this include-based project.
+
+### Fixed
+
+- Restored the frozen Ward/Møller table bytes used by the accepted November vector
+  package. The December review inputs remain recoverable from their delivery commit.
+- Enabled Git long paths during Windows sysimage checkout.
 
 ---
 

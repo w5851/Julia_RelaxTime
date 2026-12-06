@@ -12,34 +12,33 @@ using Test
 using Supposition
 using Random
 
-# Load required modules
-push!(LOAD_PATH, joinpath(@__DIR__, "../../../src"))
-push!(LOAD_PATH, joinpath(@__DIR__, "../../../src/relaxtime"))
-
-include("../../../src/constants/Constants_PNJL.jl")
-include("../../../src/relaxtime/ScatteringAmplitude.jl")
-include("../../../src/relaxtime/EffectiveCouplings.jl")
-include("../../../src/relaxtime/OneLoopIntegrals.jl")
-include("../../../src/integration/GaussLegendre.jl")
-
-using .ScatteringAmplitude
-using .Constants_PNJL
-using .EffectiveCouplings
-using .OneLoopIntegrals: A
-using .GaussLegendre: gauleg
-
-# Load test utilities
-include("test_utils.jl")
-using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
+if !isdefined(Main, :RelaxTime)
+    include("../../../src/relaxtime/RelaxTime.jl")
+end
+using Main.ParameterTypes: QuarkParams, ThermoParams, as_namedtuple
 
 @inline finite_float(minimum::Float64, maximum::Float64) =
     Data.Floats{Float64}(minimum=minimum, maximum=maximum, nans=false, infs=false)
 
 @testset "ScatteringAmplitude Property Tests" begin
+    A = RelaxTime.OneLoopIntegrals.A
+    gauleg = RelaxTime.GaussLegendre.gauleg
+    ScatteringAmplitude = RelaxTime.ScatteringAmplitude
+    EffectiveCouplings = RelaxTime.EffectiveCouplings
     _ci = get(ENV, "CI", "") in ("1", "true", "TRUE", "yes", "YES")
     max_examples = _ci ? 20 : 50
     max_examples_multi = _ci ? 10 : 20
     _ci && Random.seed!(0xA11CE5)
+
+    # Each tested channel has equal masses within its incoming and outgoing
+    # pairs. Generate s above both thresholds and t from a physical CM angle.
+    function pair_kinematics(m_in, m_out, s_excess, cos_theta)
+        s = 4 * max(m_in, m_out)^2 + s_excess
+        p_in_sq = s / 4 - m_in^2
+        p_out_sq = s / 4 - m_out^2
+        t = -(p_in_sq + p_out_sq) + 2 * sqrt(p_in_sq * p_out_sq) * cos_theta
+        return s, t
+    end
     
     # ========================================================================
     # Property 1: Struct-NamedTuple Equivalence for scattering_amplitude_squared
@@ -74,10 +73,10 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
             Φ = finite_float(0.1, 0.9),
             Φbar = finite_float(0.1, 0.9),
             # Generate random kinematic variables
-            s = finite_float(5.0, 15.0),  # Must be above threshold
-            t = finite_float(-1.5, -0.2),  # Must be negative for physical scattering
+            s_excess = finite_float(0.02, 15.0),
+            cos_theta = finite_float(-0.99, 0.99),
         )
-            vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar, s, t)
+            vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar, s_excess, cos_theta)
             all(isfinite, vals) || return true
 
             # Compute A functions for both u and s quarks
@@ -115,6 +114,7 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
             
             # Test a representative scattering process (uu_to_uu for qq scattering)
             process = :uu_to_uu
+            s, t = pair_kinematics(m_u, m_u, s_excess, cos_theta)
             
             # Compute amplitude squared with struct-derived parameters (with A field)
             M_squared_struct = ScatteringAmplitude.scattering_amplitude_squared(
@@ -166,10 +166,10 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
             T = finite_float(0.1, 0.3),
             Φ = finite_float(0.1, 0.9),
             Φbar = finite_float(0.1, 0.9),
-            s = finite_float(5.0, 15.0),
-            t = finite_float(-1.5, -0.2),
+            s_excess = finite_float(0.02, 15.0),
+            cos_theta = finite_float(-0.99, 0.99),
         )
-            vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar, s, t)
+            vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar, s_excess, cos_theta)
             all(isfinite, vals) || return true
 
             # Compute A functions
@@ -193,6 +193,7 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
             
             # Test qqbar scattering process
             process = :uubar_to_uubar
+            s, t = pair_kinematics(m_u, m_u, s_excess, cos_theta)
             
             M_squared_struct = ScatteringAmplitude.scattering_amplitude_squared(
                 process, s, t, q_struct_with_A, t_nt, K_coeffs
@@ -230,7 +231,13 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
         nodes_p, weights_p = gauleg(0.0, 20.0, 64)
         
         # Test a subset of representative processes
-        test_processes = [:uu_to_uu, :ss_to_ss, :ud_to_ud, :uubar_to_uubar, :uubar_to_ssbar]
+        test_processes = (
+            (:uu_to_uu, :u, :u),
+            (:ss_to_ss, :s, :s),
+            (:ud_to_ud, :u, :d), # u and d have equal masses in this test
+            (:uubar_to_uubar, :u, :u),
+            (:uubar_to_ssbar, :u, :s),
+        )
         
         @check max_examples=max_examples_multi function property_multiple_processes(
             m_u = finite_float(0.5, 2.0),
@@ -240,10 +247,10 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
             T = finite_float(0.1, 0.3),
             Φ = finite_float(0.1, 0.9),
             Φbar = finite_float(0.1, 0.9),
-            s = finite_float(5.0, 15.0),
-            t = finite_float(-1.5, -0.2),
+            s_excess = finite_float(0.02, 15.0),
+            cos_theta = finite_float(-0.99, 0.99),
         )
-            vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar, s, t)
+            vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar, s_excess, cos_theta)
             all(isfinite, vals) || return true
 
             # Setup parameters
@@ -262,7 +269,11 @@ using .Main: QuarkParams, ThermoParams, as_namedtuple, approx_equal
             t_nt = (T=T, Φ=Φ, Φbar=Φbar, ξ=0.0)
             
             # Test each process
-            for process in test_processes
+            for (process, initial_flavor, final_flavor) in test_processes
+                s, t = pair_kinematics(
+                    getproperty(q_nt.m, initial_flavor), getproperty(q_nt.m, final_flavor),
+                    s_excess, cos_theta,
+                )
                 M_squared_struct = ScatteringAmplitude.scattering_amplitude_squared(
                     process, s, t, q_struct_with_A, t_nt, K_coeffs
                 )

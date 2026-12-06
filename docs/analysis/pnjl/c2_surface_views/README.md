@@ -14,4 +14,27 @@ This group contains the versioned diagnostic surface line for C2:
 
 The eight cases share the C2/v5 baseline source run `31862752226`, but each preserves its own semantic verdict, tables, decision record, and manifest. v6 additionally records the endpoint expansion numerical/replay provenance; v7 records the derived-layer source keys and coverage mask. They are `diagnostic_only` and do not promote unresolved geometry, CEP midpoints, endpoint overlays, or interpolated values to phase-reference truth.
 
-The move changes only the repository namespace and current references. Per-case manifests retain generation-time external provenance paths, and frozen audit packages retain their historical paths and hashes. A pre-move check found existing `manifest.json` `output_files` hash mismatches in all six cases; this namespace-only batch does not rewrite or normalize those evidence records. Treat that as a separate provenance-audit follow-up.
+The move changes only the repository namespace and current references. Per-case manifests retain generation-time external provenance paths, and frozen audit packages retain their historical paths and hashes. A pre-move check found existing `manifest.json` `output_files` hash mismatches in all six cases; this namespace-only batch does not rewrite or normalize those evidence records. Treat that as a separate provenance record from the namespace snapshot.
+
+### Historical output hash reconciliation (2026-12-06)
+
+The source and snapshot files and manifests are unchanged. A byte-level recheck of all eight
+source manifests on 427d2513 found:
+
+| Case | Declared | Exact checkout bytes | Match after converting LF to CRLF | Unrecovered |
+| --- | ---: | ---: | ---: | ---: |
+| v1 | 8 | 1 | 7 | 0 |
+| v2 | 9 | 1 | 8 | 0 |
+| v3 | 11 | 2 | 9 | 0 |
+| v4 | 12 | 2 | 10 | 0 |
+| v4 display16 | 13 | 2 | 11 | 0 |
+| v5 | 14 | 2 | 12 | 0 |
+| v6 | 20 | 9 | 10 | 1 |
+| v7 | 23 | 6 | 17 | 0 |
+| Total | 110 | 25 | 84 | 1 |
+
+The CRLF column counts entries whose recorded SHA-256 matches after changing only line endings
+in memory. It does not assert that the checked out bytes match. The v6 README remains diagnostic
+context: the declared SHA-256 did not match either line ending of the versions inspected in Git
+history at the source and snapshot paths. For integrity of the retained namespace files, use the
+separate series manifest. Its byte-preserving copy does not establish the integrity of generation-time files.
