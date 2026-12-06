@@ -16,6 +16,9 @@ on:
       - "scripts/relaxtime/**"
       - "scripts/dev/check_script_entrypoints.jl"
       - "scripts/dev/check_benchmark_thresholds.jl"
+      - "scripts/dev/optional_environment_paths.jl"
+      - "Project.toml"
+      - "Manifest.toml"
       - "tests/unit/python/test_benchmark_trends.py"
       - "tests/unit/config/test_script_entrypoints.jl"
       - ".github/workflows/pnjl-benchmarks.yml"
@@ -30,6 +33,9 @@ on:
       - "scripts/relaxtime/**"
       - "scripts/dev/check_script_entrypoints.jl"
       - "scripts/dev/check_benchmark_thresholds.jl"
+      - "scripts/dev/optional_environment_paths.jl"
+      - "Project.toml"
+      - "Manifest.toml"
       - "tests/unit/python/test_benchmark_trends.py"
       - "tests/unit/config/test_script_entrypoints.jl"
       - ".github/workflows/pnjl-benchmarks.yml"
@@ -56,7 +62,9 @@ jobs:
           version: "1.12.5"
 
       - name: Install dependencies
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+          julia --project=benchmark -e 'using Pkg; Pkg.instantiate()'
 
       - name: Setup Python
         uses: actions/setup-python@v5

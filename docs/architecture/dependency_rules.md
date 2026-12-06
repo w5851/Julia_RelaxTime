@@ -46,24 +46,9 @@
 - 新增公开求解入口时，除依赖规则外，还应运行：
   - `julia --project=. scripts/dev/check_models_entry_contract.jl`
 
-## world-age 动态调用边界（迁移期规则）
+## world-age 动态调用边界
 
-迁移期允许在 `src/models` 保留少量 `Base.invokelatest(...)` 作为 world-age 安全边界，但必须集中、可审计。
+将 `Base.invokelatest(...)` 保留在确有 world-age 需求的调用边界。新增调用时，在改动说明中写明该边界及验证方式。
 
-当前必要边界（Phase5-8 后）：
-- `src/models/gap_solver.jl`：1 处（legacy adapter 的 `omega` 边界）
-- `src/models/factory.jl`：1 处（legacy 构造器边界）
-- `src/models/entrypoints.jl`：workflow bridge 边界
-
-Phase5-8 结论（2026-03-03）：
-- 旧 PNJL 物理实现已迁移；`src/models/pnjl/` 仅保留 capabilities、API 和 adapter 锚点。
-- 物理实现迁移到 `src/models/pnjl_physics/`，不再保留 `module PNJL` 运行时入口。
-
-单一来源：
-- 机读清单位于 `config/ci/models_invokelatest_allowlist.toml`。
-- 门禁脚本与审计输出以该清单为准，文档仅做解释性说明。
-
-准入规则：
-- 不允许新增分散 `invokelatest` 点位；新增必须先更新门禁白名单并附迁移任务证据。
-- 相关门禁：`scripts/dev/check_pnjl_migration_guard.jl`（规则5 + `models-invokelatest-audit`）。
+PNJL 的计算实现位于 `src/models/pnjl_physics/`，入口由 `Models` 提供。
 - 建议在 PR 中附审计输出：`observed`、`allowlist_baseline`、`allowlisted`。

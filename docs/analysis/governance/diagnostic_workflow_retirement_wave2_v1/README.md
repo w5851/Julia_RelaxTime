@@ -1,9 +1,9 @@
 # 历史手动 workflow 定义
 
 [PR #298](https://github.com/w5851/Julia_RelaxTime/pull/298) 在 2026-08-31
-退役了本目录的 16 个一次性 workflow。原始定义保留在 `definitions/`，
+退役了本目录的 16 个一次性 workflow。
 [`retired_workflows.csv`](retired_workflows.csv) 索引其用途、来源、历史运行及 hash。
-它们用于读取历史结果的执行条件。
+`definitions/` 下的 YAML 副本于 2026-12-06 移除；需要重放时可从 Git 历史按 source commit 恢复。
 
 当时保留的 Maxwell-local expansion 入口及其专用执行脚本，在桌面分支收尾中
 一并退役。历史实现与原退役记录可从提交

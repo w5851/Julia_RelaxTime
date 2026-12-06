@@ -49,7 +49,6 @@ using Main.ParameterTypes: QuarkParams, ThermoParams
 
 ```sh
 julia --project=. scripts/dev/check_models_entry_contract.jl
-julia --project=. scripts/dev/check_pnjl_migration_guard.jl
 ```
 
 具体测试选择见 [命令参考](agent_command_reference.md) 与 [测试治理](testing_governance.md)。

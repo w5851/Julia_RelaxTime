@@ -4,6 +4,8 @@ The overlay is display-only. No cross-background error metric or density is comp
 module ChargedPhaseTemp7Comparison
 using CSV, JSON3, SHA
 ENV["GKSwstype"] = get(ENV,"GKSwstype","100")
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using Plots
 const ROOT = normpath(joinpath(@__DIR__,"..","..",".."))
 

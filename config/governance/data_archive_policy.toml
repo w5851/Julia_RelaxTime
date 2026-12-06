@@ -29,7 +29,6 @@ paths = [
   ".github/workflows/ci-integration.yml",
   ".github/workflows/relaxtime-phase-guided-transport-production.yml",
   "benchmark/relaxtime/bench_full_rs_a_reduction.jl",
-  "config/governance/task_tracks.toml",
   "docs/guides/scripts/transport_sampling_qualification.md",
   "scripts/analysis/relaxtime/ThresholdUpgradeCommon.jl",
   "scripts/analysis/relaxtime/run_transport_full_rs_layer_validation.jl",

@@ -14,7 +14,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", "..", ".."))
         "ImplicitAdapters.jl",
         "ConstraintModes.jl",
         "ConstraintComponents.jl",
-        "SchemaAdapter.jl",
         "PrimaryStrategy.jl",
         "ProblemSpec.jl",
         "SolverDiagnostics.jl",

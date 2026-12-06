@@ -11,6 +11,8 @@ on:
       - "scripts/analysis/relaxtime/prepare_transport_production_inputs.py"
       - "scripts/analysis/relaxtime/review_transport_runner_pilot.py"
       - "scripts/dev/export_thermal_weighted_transport_baseline.py"
+      - "scripts/dev/optional_environment_paths.jl"
+      - "test/**"
       - "config/**"
       - "Project.toml"
       - "Manifest.toml"
@@ -26,6 +28,8 @@ on:
       - "scripts/analysis/relaxtime/prepare_transport_production_inputs.py"
       - "scripts/analysis/relaxtime/review_transport_runner_pilot.py"
       - "scripts/dev/export_thermal_weighted_transport_baseline.py"
+      - "scripts/dev/optional_environment_paths.jl"
+      - "test/**"
       - "config/**"
       - "Project.toml"
       - "Manifest.toml"
@@ -56,7 +60,9 @@ jobs:
         run: python -m unittest discover -s tests/unit/python -p 'test_transport_runner_pilot.py'
 
       - name: Install dependencies
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+          julia --project=test -e 'using Pkg; Pkg.instantiate()'
 
       - name: Run integration core profile
         env:

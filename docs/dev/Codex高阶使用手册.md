@@ -11,7 +11,7 @@
 | 信息 | 位置 |
 | --- | --- |
 | 本次工作的步骤与即时进度 | 对话计划或已有 issue/PR |
-| 跨主线关系、阻塞和恢复入口 | `config/governance/task_tracks.toml` 中相关条目 |
+| 跨任务关系、阻塞和恢复入口 | 当前对话、已有 issue/PR 及保存的任务产物 |
 | 需要共享的设计、稳定契约与决策 | 现有 `docs/architecture/`、`docs/api/`、`docs/guides/`、`docs/decisions/` |
 | 数值结果、验收、作者决策和来源 | 相应分析/产物记录及其证据链接 |
 

@@ -19,12 +19,14 @@ end
         mkpath(joinpath(root, "docs"))
         write(joinpath(root, "docs", "README.md"), "new documentation\n")
         mkpath(joinpath(root, "config", "governance"))
-        write(joinpath(root, "config", "governance", "task_tracks.toml"), "updated_at = '2026-10-02'\n")
+        write(joinpath(root, "config", "governance", "retired_task_file.toml"), "state = 'removed'\n")
         @test SysimageInputs.fingerprint(root) == original
 
         # Every build input category affects freshness, even without a commit.
         for rel in ("src/fixture.jl", "src/added.jl", "config/models/pnjl/default.toml",
                     "config/physics/constants.toml", "Project.toml", "Manifest.toml",
+                    "scripts/dev/Project.toml", "scripts/dev/Manifest.toml",
+                    "scripts/dev/optional_environment_paths.jl",
                     "scripts/dev/precompile_workload.jl", "scripts/dev/build_sysimage.jl",
                     "scripts/dev/sysimage_inputs.jl")
             path = joinpath(root, rel)

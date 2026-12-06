@@ -47,4 +47,4 @@
 
 被引用的旧版本、冻结证据和兼容性目标继续保留。确需迁移或退役时先检查全部消费引用，保留可恢复版本与说明；不要求每次升级都把旧文件物理搬入 `archived/`。选择性提交本次源码、数据、消费者与说明，保留无关工作。
 
-相关入口：[回归测试](../../tests/regression/runtests.jl)、[任务跟踪治理](../dev/task_tracking_governance.md)、[定期回归工作流](../../.github/workflows/nightly-full-regression.yml)。
+相关入口：[回归测试](../../tests/regression/runtests.jl)、[测试命令](../dev/agent_command_reference.md)、[定期回归工作流](../../.github/workflows/nightly-full-regression.yml)。

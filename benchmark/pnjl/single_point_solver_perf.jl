@@ -1,6 +1,8 @@
 # Benchmark a single PNJL gap solve under varying NLsolve configurations (using new architecture)
 using Printf
 using Statistics
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 using JSON3
 using Dates

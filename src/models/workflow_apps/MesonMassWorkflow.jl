@@ -30,16 +30,6 @@ if !isdefined(Main, :ParameterTypes)
 end
 using Main.ParameterTypes: QuarkParams, ThermoParams
 
-const _BBO_AVAILABLE = let ok = false
-    try
-        @eval import BlackBoxOptim
-        ok = true
-    catch
-        ok = false
-    end
-    ok
-end
-
 const _WORKFLOW_PARAM_ADAPTERS_PATH = normpath(joinpath(@__DIR__, "WorkflowParamAdapters.jl"))
 if !isdefined(Main, :WorkflowParamAdapters)
     Base.include(Main, _WORKFLOW_PARAM_ADAPTERS_PATH)
@@ -165,58 +155,6 @@ end
         return x - xmax
     end
     return 0.0
-end
-
-function _blackbox_global_fallback_seed(
-    objective::Function,
-    lower::Vector{Float64},
-    upper::Vector{Float64};
-    max_steps::Int=80,
-)
-    fallback = 0.5 .* (lower .+ upper)
-
-    if _BBO_AVAILABLE
-        dim = length(lower)
-        search_range = collect(zip(lower, upper))
-        wrapped_objective = x -> objective(collect(x))
-
-        res = try
-            BlackBoxOptim.bboptimize(
-                wrapped_objective;
-                SearchRange=search_range,
-                NumDimensions=dim,
-                MaxSteps=max_steps,
-                Method=:adaptive_de_rand_1_bin_radiuslimited,
-                TraceMode=:silent,
-            )
-        catch
-            try
-                BlackBoxOptim.bboptimize(
-                    wrapped_objective;
-                    SearchRange=search_range,
-                    NumDimensions=dim,
-                    MaxSteps=max_steps,
-                    TraceMode=:silent,
-                )
-            catch
-                nothing
-            end
-        end
-
-        if res !== nothing
-            best = try
-                BlackBoxOptim.best_candidate(res)
-            catch
-                nothing
-            end
-            if best !== nothing
-                return Float64[best...]
-            end
-        end
-    end
-
-    # Fallback when BlackBoxOptim is unavailable or optimizer fails.
-    return fallback
 end
 
 function _mixed_branch_scores(
@@ -1286,21 +1224,11 @@ function _solve_meson_mass_with_policy(
             if meson === :eta_prime && ((isfinite(chosen_global_resid) && chosen_global_resid >= 0.03) || force_global_fallback)
                 global_fallback_attempted = true
                 global_candidates = NamedTuple[]
-                lower = Float64[2.2, 0.0]
-                upper = Float64[3.3, 3.0]
-                objective = function (x::Vector{Float64})
-                    m = clamp(Float64(x[1]), lower[1], upper[1])
-                    g = clamp(Float64(x[2]), lower[2], upper[2])
-                    r = run_once(:trust_region; m0=m, g0=g)
-                    c = candidate_from_result(:trust_region, :global_fallback_bbo_obj, Float64[m, g], r)
-                    s = Float64(c.selection_score)
-                    cont = continuity_distance_from_candidate(c)
-                    return s + (isfinite(cont) ? 0.01 * cont : 0.0)
-                end
-                best_seed = _blackbox_global_fallback_seed(objective, lower, upper; max_steps=80)
+                # Keep the existing midpoint retry and its diagnostic source label.
+                m0, g0 = 2.75, 1.5
                 for method in (:trust_region, :newton)
-                    rn = run_once(method; m0=best_seed[1], g0=best_seed[2])
-                    push!(global_candidates, candidate_from_result(method, :global_fallback_bbo, Float64[best_seed[1], best_seed[2]], rn))
+                    rn = run_once(method; m0=m0, g0=g0)
+                    push!(global_candidates, candidate_from_result(method, :global_fallback_bbo, Float64[m0, g0], rn))
                 end
                 global_fallback_candidate_count = length(global_candidates)
                 if global_fallback_candidate_count > 0

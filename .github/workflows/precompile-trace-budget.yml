@@ -23,7 +23,9 @@ jobs:
           cache-name: julia-cache-precompile-trace-budget
 
       - name: Install dependencies
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+          julia --project=scripts/dev -e 'using Pkg; Pkg.instantiate()'
 
       - name: Build sysimage
         run: julia --project=. scripts/dev/build_sysimage.jl

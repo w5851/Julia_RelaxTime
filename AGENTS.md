@@ -16,8 +16,8 @@ Repository guidance for `Julia_RelaxTime`. Default user-facing language: Chinese
 
 - Read and validate in proportion to the change. Before editing `src/models/`, `src/relaxtime/` or `src/simulation/`, inspect the affected entrypoint and test layer.
 - Inspect Git state and preserve unrelated work. Use one writer per file or logical block when work is delegated.
-- Continue explicit tasks directly. For ambiguous continuations or track changes, run `scripts/dev/check_task_ledger.jl --preflight` and read the relevant items in `config/governance/task_tracks.toml`.
-- Use the conversation or an existing issue/PR for ordinary planning. Maintain a task document only when it serves a shared design, user request or existing ledger contract. See [task tracking](docs/dev/task_tracking_governance.md).
+- Continue explicit tasks directly. For ambiguous continuations, recover scope and progress from the conversation, existing issue/PR, and saved outputs.
+- Use the conversation or an existing issue/PR for ordinary planning. Maintain a task document when it serves a shared design or the user requests one.
 - Update current summaries in place. Retain the inputs, code and key results needed to support scientific conclusions; use Git history for superseded tracked material. Repeated execution logs, source copies and cleanup receipts need not become permanent project assets.
 - Search current source, scripts, tests, config, API/guides and active/backlog docs first. Read `docs/dev/archived/` for a specific historical question.
 - Complete implementation, proportionate validation and a concise report. Existing authorization covers the corresponding steps; ask again only if scope or external impact materially changes.

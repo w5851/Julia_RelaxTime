@@ -25,6 +25,8 @@ ENV["GKSwstype"] = get(ENV, "GKSwstype", "100")
 using CSV
 using JSON3
 using SHA
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using Plots
 using Printf: @sprintf
 using Main.Constants_PNJL: ħc_MeV_fm

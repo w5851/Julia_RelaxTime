@@ -11,6 +11,8 @@
 # - julia --project=. benchmark/relaxtime/benchmark_total_cross_section_hotspot.jl
 # - BENCH_PROFILE=0 disables the long profiling loops for a quick benchmark.
 
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 using Statistics
 using Profile

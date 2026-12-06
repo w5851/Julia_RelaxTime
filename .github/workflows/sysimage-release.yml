@@ -59,7 +59,10 @@ jobs:
           cache-name: julia-cache-sysimage-${{ matrix.platform_family }}-${{ matrix.platform_arch }}
 
       - name: Install dependencies
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+        shell: bash
+        run: |
+          julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
+          julia --project=scripts/dev -e 'using Pkg; Pkg.instantiate()'
 
       - name: Build sysimage
         run: julia --project=. scripts/dev/build_sysimage.jl

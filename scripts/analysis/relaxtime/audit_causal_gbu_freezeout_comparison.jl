@@ -10,6 +10,8 @@ module CausalGBUFreezeoutComparison
 include("causal_gbu_research_utils.jl")
 using .CausalGBUResearch
 using CSV, JSON3, Statistics
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using Plots
 const R = CausalGBUResearch
 

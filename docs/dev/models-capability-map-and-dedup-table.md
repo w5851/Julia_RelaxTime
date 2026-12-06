@@ -1,5 +1,7 @@
 # Models Capability Map and Dedup Table
 
+Historical implementation record. The one-off authority-map checker and its structural test were retired on 2026-12-06; the runtime model capability API remains active.
+
 This note defines the authority boundary for models-facing capabilities and dedup decisions.
 
 ## Capability Map

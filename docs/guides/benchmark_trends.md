@@ -18,12 +18,13 @@ gh run download <run-id> --name pnjl-benchmark --dir <destination>
 
 ## 本地运行
 
-在仓库根目录、已实例化的根 Julia 环境中依次运行。可将输出放在临时目录，避免覆盖已有报告：
+先实例化 `benchmark/Project.toml`，再在仓库根目录、已实例化的根 Julia 环境中运行。可将输出放在临时目录，避免覆盖已有报告：
 
 ```powershell
 $env:PNJL_BENCHMARK_OUTPUT_DIR = Join-Path $env:TEMP "pnjl-benchmark"
 $env:JULIA_NUM_THREADS = "1"
 $env:OPENBLAS_NUM_THREADS = "1"
+julia --project=benchmark -e 'using Pkg; Pkg.instantiate()'
 julia --project=. benchmark/pnjl/single_point_solver_perf.jl
 julia --project=. scripts/perf/pnjl/scan_perf.jl
 julia --project=. scripts/dev/check_benchmark_thresholds.jl
@@ -45,7 +46,7 @@ python scripts/dev/benchmark_trends.py --baseline <previous>/benchmark_snapshot.
 
 自动查找最近 **20 次成功的 main 运行**，按新到旧选择首个完整、同配置、未过期的快照。只接受 push、schedule 或 workflow_dispatch；PR、失败阈值、相关源码有未提交改动、来源 commit/run 不匹配的记录不能成为 main 基线。比较年龄上限为 **35 天**，可通过 `--max-baseline-age-days` 显式调整。
 
-同配置包括 Julia/BLAS 线程、Julia 版本、OS/架构、CPU、runner 镜像系列、已解析 Project/Manifest、PNJL/physics 配置及所选 profile、benchmark 脚本以及工作负载参数。runner 镜像补丁版本也会记录，但不单独阻止比较。源代码 commit 可以不同，否则无法观察代码修改后的性能变化。
+同配置包括 Julia/BLAS 线程、Julia 版本、OS/架构、CPU、runner 镜像系列、根目录和 `benchmark/` 的 Project/Manifest、PNJL/physics 配置及所选 profile、benchmark 脚本以及工作负载参数。runner 镜像补丁版本也会记录，但不单独阻止比较。源代码 commit 可以不同，否则无法观察代码修改后的性能变化。
 
 benchmark 先预热再计时，`evals=1`。报告同时记录请求采样数、BenchmarkTools 时间预算与实际采样数；时间预算可能使实际次数少于请求值。T–ρ 计时包含其现有临时 CSV 写入，扫描收敛率取预热运行结果。
 

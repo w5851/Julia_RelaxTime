@@ -9,9 +9,8 @@
 
 - `asset_registry.json`：逐文件 hash、格式元数据、manifest/provenance 关联、仓库内文本引用和 review group。
 - `cleanup_candidates.csv`：按 case/variant 聚合的人工审核项。
-- `cleanup_preflight_v1.json`：作者审核后的执行前快照，仍保留 `delete_performed=false`、`move_performed=false` 和 `rename_performed=false`。
-- `retirement_execution_v1.json`：PR B 实际 allowlist 执行结果，记录删除前 hash、迁移/改名前后路径与 hash，以及引用更新验证。
-- `relocation_execution_v1.json`：PR B 后续 namespace 整理记录，记录 P1 Mott production case 的源/目标路径、manifest 路径更新和字节级 hash 保持。
+- [`relocation_execution_v1.json`](relocation_execution_v1.json)：P1 Mott 正式图件的迁移前后路径及 SHA-256。
+- `cleanup_preflight_v1.json` 和 `retirement_execution_v1.json` 的历史清理快照可从 Git 恢复。
 
 ## Namespace follow-up
 
@@ -22,9 +21,8 @@ P1 Mott/isentropic production case 的正式图像已从
 这是图像 namespace 整理，不是数值迁移：`data/outputs/results/relaxtime/paper_p1_mott_phase_isentropic/production_20260531/`
 和 `data/reference/pnjl/paper_p1_mott_phase_isentropic_20260531/` 保持原路径和内容不变。
 
-`asset_registry.json`、`cleanup_candidates.csv`、`cleanup_preflight_v1.json`、`author_review_decisions.md`
-和 `retirement_execution_v1.json` 是清理流程的历史快照，保留迁移前的源路径；当前 canonical 路径及迁移 hash 以
-`relocation_execution_v1.json` 和目标目录下的 `plot_manifest.json` 为准。
+`asset_registry.json`、`cleanup_candidates.csv` 和 `author_review_decisions.md` 保留库存、来源与人工审查信息。
+当前图件路径见目标目录下的 `plot_manifest.json`，迁移前后字节一致的记录见 `relocation_execution_v1.json`。
 
 ## 语义
 
@@ -35,7 +33,7 @@ P1 Mott/isentropic production case 的正式图像已从
 
 仓库内引用由脚本扫描 Git tracked 文本文件得到；论文、supplement、报告和幻灯片等仓库外引用仍为未知。registry 明确记录 `delete_performed=false`、`move_performed=false`，本报告不提供删除接口。
 
-PR B 的执行 manifest 由 `scripts/plotting/build_figure_retirement_manifest.py` 依据 preflight 快照验证生成；它不执行文件操作。
+需要进行新的清理审查时，先用 `scripts/plotting/build_figure_cleanup_preflight.py` 重新生成 preflight，再用 `scripts/plotting/build_figure_retirement_manifest.py` 校验执行记录；两者都不执行文件操作。
 
 ## 重建
 

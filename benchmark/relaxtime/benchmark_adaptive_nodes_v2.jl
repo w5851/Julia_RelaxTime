@@ -5,6 +5,8 @@
 """
 
 using Printf
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 
 # 加载模块

@@ -45,6 +45,14 @@ jobs:
       - name: Install dependencies
         run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 
+      - name: Install test dependencies
+        if: ${{ matrix.shard == 'unit' || startsWith(matrix.shard, 'integration-') }}
+        run: julia --project=test -e 'using Pkg; Pkg.instantiate()'
+
+      - name: Install plotting dependencies for unit tests
+        if: ${{ matrix.shard == 'unit' }}
+        run: julia --project=scripts/plotting -e 'using Pkg; Pkg.instantiate()'
+
       - name: Run full profile shard
         env:
           SHARD: ${{ matrix.shard }}

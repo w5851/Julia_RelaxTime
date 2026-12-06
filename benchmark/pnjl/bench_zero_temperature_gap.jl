@@ -6,6 +6,8 @@ steady-state timing; common-state kernels and root-search policies are separate.
 """
 module ZeroTemperatureGapBenchmark
 
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 using Dates
 using ForwardDiff

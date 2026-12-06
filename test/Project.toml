@@ -1,0 +1,10 @@
+[deps]
+Supposition = "5a0628fe-1738-4658-9b6d-0b7605a9755b"
+TestItemRunner = "f8b46487-2199-4994-9208-9a1283c18c0a"
+TestItems = "1c621080-faea-4a02-84b6-bbd5e436b8fe"
+
+[compat]
+Supposition = "~0.3.5"
+TestItemRunner = "~1.1.4"
+TestItems = "=1.0.0"
+julia = "1.10"

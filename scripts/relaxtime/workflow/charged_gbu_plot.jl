@@ -1,3 +1,5 @@
+include(joinpath(@__DIR__, "..", "..", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using Plots,JSON3,SHA,Dates
 _sha256(path)=bytes2hex(SHA.sha256(read(path)))
 function render_ratio(rows,output;result_output=nothing,git_head=nothing)

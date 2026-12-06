@@ -2,6 +2,8 @@
 # Uses TotalCrossSection.total_cross_section (t integral included) and outputs CSV + line plot.
 
 using CSV
+include(joinpath(@__DIR__, "..", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using Plots
 using Printf
 using StaticArrays

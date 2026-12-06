@@ -33,7 +33,7 @@ AbstractQCDModel
 └── GasLiquidModel
 ```
 
-每个具体模型按固定契约组织：`capabilities.jl`、`api.jl`、`adapters/entrypoint_adapter.jl`、`workflows/noop.jl`、`core/`。
+各模型的类型文件提供 `model_capabilities` 和计算方法。统一入口通过这些方法分派，并在不支持请求时抛出 `UnsupportedCapabilityError`。
 
 ## 求解器（`src/models/solver/`）
 

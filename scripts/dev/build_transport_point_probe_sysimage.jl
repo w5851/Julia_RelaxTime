@@ -3,6 +3,8 @@
 using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 
+include(joinpath(@__DIR__, "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "dev")
 using PackageCompiler
 using Libdl
 using Dates
@@ -31,7 +33,7 @@ open(PRECOMPILE_SCRIPT, "w") do io
 end
 
 create_sysimage(
-    ["CSV", "ForwardDiff", "JSON3", "NLsolve", "StaticArrays", "Test", "TestItemRunner"],
+    ["CSV", "ForwardDiff", "JSON3", "NLsolve", "StaticArrays", "Test"],
     project=PROJECT_ROOT,
     sysimage_path=SYSIMAGE_PATH,
     precompile_execution_file=PRECOMPILE_SCRIPT,

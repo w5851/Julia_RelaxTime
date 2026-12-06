@@ -108,10 +108,9 @@ Tμ/Tρ 的实际扫描接受结果及理由见[扫描输出契约](../scans/Alg
 - 迁移窗口：2026-04-09 至 2026-04-30。
 - 在窗口期内，调用上述已移除参数会收到明确 `ArgumentError`，并提示统一使用 ProblemSpec 主链与稳定契约 API。
 
-### 门禁上线日期
+### 诊断字段的消费边界
 
-- `scripts/dev/check_solver_contract_leakage.jl` 已于 2026-04-09 上线。
-- 门禁策略：在 `phase/scans/workflows` 禁止读取 solver 私有字段与已移除兼容标记。
+相图、扫描和工作流使用下述公开契约读取求解诊断。
 
 ### 替代方式
 

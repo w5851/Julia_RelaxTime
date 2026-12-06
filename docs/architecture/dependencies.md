@@ -1,4 +1,4 @@
-# Dependency graph generated: 2026-10-04T10:29:08.886
+# Dependency graph generated: 2026-12-06T15:58:00.871
 
 Run: julia --project=. scripts/dev/gen_deps.jl
 
@@ -43,19 +43,10 @@ flowchart LR
     src_models_entrypoints_jl[models/entrypoints.jl]
     src_models_exports_public_jl[models/exports_public.jl]
     src_models_factory_jl[models/factory.jl]
-    src_models_gas_liquid_adapters_entrypoint_adapter_jl[models/gas_liquid/adapters/entrypoint_adapter.jl]
-    src_models_gas_liquid_api_jl[models/gas_liquid/api.jl]
-    src_models_gas_liquid_capabilities_jl[models/gas_liquid/capabilities.jl]
     src_models_njl_NJL2Core_jl[models/njl/NJL2Core.jl]
     src_models_njl_NJL2Model_jl[models/njl/NJL2Model.jl]
     src_models_njl_NJLCore_jl[models/njl/NJLCore.jl]
     src_models_njl_NJLModel_jl[models/njl/NJLModel.jl]
-    src_models_njl_adapters_entrypoint_adapter_jl[models/njl/adapters/entrypoint_adapter.jl]
-    src_models_njl_api_jl[models/njl/api.jl]
-    src_models_njl_capabilities_jl[models/njl/capabilities.jl]
-    src_models_njl2_adapters_entrypoint_adapter_jl[models/njl2/adapters/entrypoint_adapter.jl]
-    src_models_njl2_api_jl[models/njl2/api.jl]
-    src_models_njl2_capabilities_jl[models/njl2/capabilities.jl]
     src_models_omega_jl[models/omega.jl]
     src_models_phase_AdaptiveRhoRefinement_jl[models/phase/AdaptiveRhoRefinement.jl]
     src_models_phase_CEPDetector_jl[models/phase/CEPDetector.jl]
@@ -72,12 +63,6 @@ flowchart LR
     src_models_phase_PhaseTypes_jl[models/phase/PhaseTypes.jl]
     src_models_phase_ProductionPhasePipeline_jl[models/phase/ProductionPhasePipeline.jl]
     src_models_phase_RhoSupportRefinement_jl[models/phase/RhoSupportRefinement.jl]
-    src_models_pnjl_adapters_entrypoint_adapter_jl[models/pnjl/adapters/entrypoint_adapter.jl]
-    src_models_pnjl_api_jl[models/pnjl/api.jl]
-    src_models_pnjl_capabilities_jl[models/pnjl/capabilities.jl]
-    src_models_pnjl_magnetic_adapters_entrypoint_adapter_jl[models/pnjl_magnetic/adapters/entrypoint_adapter.jl]
-    src_models_pnjl_magnetic_api_jl[models/pnjl_magnetic/api.jl]
-    src_models_pnjl_magnetic_capabilities_jl[models/pnjl_magnetic/capabilities.jl]
     src_models_pnjl_physics_MagneticGapSolver_jl[models/pnjl_physics/MagneticGapSolver.jl]
     src_models_pnjl_physics_PNJLCore_jl[models/pnjl_physics/PNJLCore.jl]
     src_models_pnjl_physics_PNJLDistributions_jl[models/pnjl_physics/PNJLDistributions.jl]
@@ -92,13 +77,7 @@ flowchart LR
     src_models_pnjl_physics_core_ModelThermodynamics_jl[models/pnjl_physics/core/ModelThermodynamics.jl]
     src_models_precompile_registry_jl[models/precompile/registry.jl]
     src_models_precompile_workload_jl[models/precompile_workload.jl]
-    src_models_rotation_adapters_entrypoint_adapter_jl[models/rotation/adapters/entrypoint_adapter.jl]
-    src_models_rotation_api_jl[models/rotation/api.jl]
-    src_models_rotation_capabilities_jl[models/rotation/capabilities.jl]
     src_models_rpnjl_RPNJLModel_jl[models/rpnjl/RPNJLModel.jl]
-    src_models_rpnjl_adapters_entrypoint_adapter_jl[models/rpnjl/adapters/entrypoint_adapter.jl]
-    src_models_rpnjl_api_jl[models/rpnjl/api.jl]
-    src_models_rpnjl_capabilities_jl[models/rpnjl/capabilities.jl]
     src_models_scans_CrossoverMesonDensityScan_jl[models/scans/CrossoverMesonDensityScan.jl]
     src_models_scans_ExternalPathMesonDensityScan_jl[models/scans/ExternalPathMesonDensityScan.jl]
     src_models_scans_FlavorChemicalProfiles_jl[models/scans/FlavorChemicalProfiles.jl]
@@ -119,9 +98,9 @@ flowchart LR
     src_models_solver_api_SolverAPI_jl[models/solver/api/SolverAPI.jl]
     src_models_solver_compat_ImplicitAdapters_jl[models/solver/compat/ImplicitAdapters.jl]
     src_models_solver_compat_ImplicitGapLegacy_jl[models/solver/compat/ImplicitGapLegacy.jl]
-    src_models_solver_compat_SchemaAdapter_jl[models/solver/compat/SchemaAdapter.jl]
     src_models_solver_config_SolverRuntimeConfig_jl[models/solver/config/SolverRuntimeConfig.jl]
     src_models_solver_config_StateSchema_jl[models/solver/config/StateSchema.jl]
+    src_models_solver_diagnostics_SolverConvergence_jl[models/solver/diagnostics/SolverConvergence.jl]
     src_models_solver_diagnostics_SolverDiagnostics_jl[models/solver/diagnostics/SolverDiagnostics.jl]
     src_models_solver_diagnostics_SolverDiagnosticsTypes_jl[models/solver/diagnostics/SolverDiagnosticsTypes.jl]
     src_models_solver_diagnostics_SolverWorkTelemetry_jl[models/solver/diagnostics/SolverWorkTelemetry.jl]
@@ -135,6 +114,7 @@ flowchart LR
     src_models_solver_orchestrator_PrimaryStrategy_jl[models/solver/orchestrator/PrimaryStrategy.jl]
     src_models_solver_orchestrator_ProblemSpecOrchestrator_jl[models/solver/orchestrator/ProblemSpecOrchestrator.jl]
     src_models_solver_orchestrator_SeedStrategies_jl[models/solver/orchestrator/SeedStrategies.jl]
+    src_models_solver_path_PALCBackend_jl[models/solver/path/PALCBackend.jl]
     src_models_solver_path_PathContinuation_jl[models/solver/path/PathContinuation.jl]
     src_models_solver_runtime_ConstraintSolver_jl[models/solver/runtime/ConstraintSolver.jl]
     src_models_solver_runtime_ConstraintSolverCommon_jl[models/solver/runtime/ConstraintSolverCommon.jl]
@@ -146,6 +126,7 @@ flowchart LR
     src_models_solver_runtime_ConstraintSolverFixedSigma_jl[models/solver/runtime/ConstraintSolverFixedSigma.jl]
     src_models_solver_runtime_GapSolver_jl[models/solver/runtime/GapSolver.jl]
     src_models_solver_runtime_GenericRootEngine_jl[models/solver/runtime/GenericRootEngine.jl]
+    src_models_solver_runtime_ZeroTemperatureGapSolver_jl[models/solver/runtime/ZeroTemperatureGapSolver.jl]
     src_models_solver_spec_Conditions_jl[models/solver/spec/Conditions.jl]
     src_models_solver_spec_ConstraintComponents_jl[models/solver/spec/ConstraintComponents.jl]
     src_models_solver_spec_ConstraintModes_jl[models/solver/spec/ConstraintModes.jl]
@@ -165,6 +146,7 @@ flowchart LR
     src_models_workflow_apps_MesonDensityWorkflow_jl[models/workflow_apps/MesonDensityWorkflow.jl]
     src_models_workflow_apps_MesonMassWorkflow_jl[models/workflow_apps/MesonMassWorkflow.jl]
     src_models_workflow_apps_MesonThermoWorkflow_jl[models/workflow_apps/MesonThermoWorkflow.jl]
+    src_models_workflow_apps_TransportSamplingProfiles_jl[models/workflow_apps/TransportSamplingProfiles.jl]
     src_models_workflow_apps_TransportWorkflow_jl[models/workflow_apps/TransportWorkflow.jl]
     src_models_workflow_apps_WorkflowParamAdapters_jl[models/workflow_apps/WorkflowParamAdapters.jl]
     src_models_workflow_engine_PipelineRunner_jl[models/workflow_engine/PipelineRunner.jl]
@@ -200,12 +182,16 @@ flowchart LR
     src_relaxtime_MottTransition_jl[relaxtime/MottTransition.jl]
     src_relaxtime_OneLoopIntegrals_jl[relaxtime/OneLoopIntegrals.jl]
     src_relaxtime_OneLoopIntegralsAniso_jl[relaxtime/OneLoopIntegralsAniso.jl]
+    src_relaxtime_PairLoopQuadrature_jl[relaxtime/PairLoopQuadrature.jl]
     src_relaxtime_PhaseNormalization_jl[relaxtime/PhaseNormalization.jl]
     src_relaxtime_PolarizationAniso_jl[relaxtime/PolarizationAniso.jl]
     src_relaxtime_PolarizationCache_jl[relaxtime/PolarizationCache.jl]
     src_relaxtime_RelaxTime_jl[relaxtime/RelaxTime.jl]
     src_relaxtime_RelaxationTime_jl[relaxtime/RelaxationTime.jl]
     src_relaxtime_ScatteringAmplitude_jl[relaxtime/ScatteringAmplitude.jl]
+    src_relaxtime_ThermalAngularQuadrature_jl[relaxtime/ThermalAngularQuadrature.jl]
+    src_relaxtime_ThermalWeightedCache_jl[relaxtime/ThermalWeightedCache.jl]
+    src_relaxtime_ThermalWeightedSampling_jl[relaxtime/ThermalWeightedSampling.jl]
     src_relaxtime_TotalCrossSection_jl[relaxtime/TotalCrossSection.jl]
     src_relaxtime_TotalPropagator_jl[relaxtime/TotalPropagator.jl]
     src_relaxtime_TransportCoefficients_jl[relaxtime/TransportCoefficients.jl]
@@ -260,6 +246,8 @@ flowchart LR
     OneLoopIntegralsCorrection[OneLoopIntegralsCorrection]
     PNJLChiBTaylorDiff[PNJLChiBTaylorDiff]
     PNJLCore[PNJLCore]
+    PNJLIntegrals[PNJLIntegrals]
+    PairLoopQuadrature[PairLoopQuadrature]
     ParticleSymbols[ParticleSymbols]
     PhaseNormalization[PhaseNormalization]
     PhaseSpaceSampling[PhaseSpaceSampling]
@@ -275,6 +263,7 @@ flowchart LR
     SeedStrategies[SeedStrategies]
     ServerWarmup[ServerWarmup]
     TaylorDiffForwardDiffCompat[TaylorDiffForwardDiffCompat]
+    ThermalAngularQuadrature[ThermalAngularQuadrature]
     ThermoDerivatives[ThermoDerivatives]
     TmuScan[TmuScan]
     TotalCrossSection[TotalCrossSection]
@@ -282,7 +271,9 @@ flowchart LR
     TransportCoefficients[TransportCoefficients]
     TransportCoefficientsValidation[TransportCoefficientsValidation]
     TransportConstants[TransportConstants]
+    TransportWorkflow[TransportWorkflow]
     TrhoScan[TrhoScan]
+    ValidationUtils[ValidationUtils]
     WorkflowConfig[WorkflowConfig]
     WorkflowConfigAudit[WorkflowConfigAudit]
     WorkflowParamAdapters[WorkflowParamAdapters]
@@ -299,6 +290,7 @@ flowchart LR
     scripts_relaxtime_workflow_cross_section_orchestrated_jl[scripts/relaxtime/workflow/cross_section_orchestrated.jl]
   end
   subgraph simulation
+    src_simulation_ComputeRequest_jl[simulation/ComputeRequest.jl]
     src_simulation_EllipsoidCalculation_jl[simulation/EllipsoidCalculation.jl]
     src_simulation_FrameTransformations_jl[simulation/FrameTransformations.jl]
     src_simulation_FullServerApp_jl[simulation/FullServerApp.jl]
@@ -312,6 +304,7 @@ flowchart LR
     src_simulation_fullserver_pnjl_scan_jobs_jl[simulation/fullserver/pnjl_scan_jobs.jl]
     src_simulation_fullserver_routing_jl[simulation/fullserver/routing.jl]
     src_simulation_fullserver_script_task_jobs_jl[simulation/fullserver/script_task_jobs.jl]
+    src_simulation_fullserver_script_task_process_jl[simulation/fullserver/script_task_process.jl]
     src_simulation_fullserver_shared_jl[simulation/fullserver/shared.jl]
     src_simulation_fullserver_transport_handlers_jl[simulation/fullserver/transport_handlers.jl]
   end
@@ -359,17 +352,8 @@ flowchart LR
   src_models_Models_jl --> src_models_entrypoints_jl
   src_models_Models_jl --> src_models_exports_public_jl
   src_models_Models_jl --> src_models_factory_jl
-  src_models_Models_jl --> src_models_gas_liquid_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_gas_liquid_api_jl
-  src_models_Models_jl --> src_models_gas_liquid_capabilities_jl
   src_models_Models_jl --> src_models_njl_NJL2Model_jl
   src_models_Models_jl --> src_models_njl_NJLModel_jl
-  src_models_Models_jl --> src_models_njl_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_njl_api_jl
-  src_models_Models_jl --> src_models_njl_capabilities_jl
-  src_models_Models_jl --> src_models_njl2_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_njl2_api_jl
-  src_models_Models_jl --> src_models_njl2_capabilities_jl
   src_models_Models_jl --> src_models_omega_jl
   src_models_Models_jl --> src_models_phase_AdaptiveRhoRefinement_jl
   src_models_Models_jl --> src_models_phase_CEPDetector_jl
@@ -386,12 +370,6 @@ flowchart LR
   src_models_Models_jl --> src_models_phase_PhaseTypes_jl
   src_models_Models_jl --> src_models_phase_ProductionPhasePipeline_jl
   src_models_Models_jl --> src_models_phase_RhoSupportRefinement_jl
-  src_models_Models_jl --> src_models_pnjl_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_pnjl_api_jl
-  src_models_Models_jl --> src_models_pnjl_capabilities_jl
-  src_models_Models_jl --> src_models_pnjl_magnetic_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_pnjl_magnetic_api_jl
-  src_models_Models_jl --> src_models_pnjl_magnetic_capabilities_jl
   src_models_Models_jl --> src_models_pnjl_physics_PNJLCore_jl
   src_models_Models_jl --> src_models_pnjl_physics_PNJLDistributions_jl
   src_models_Models_jl --> src_models_pnjl_physics_PNJLMagneticModel_jl
@@ -400,13 +378,7 @@ flowchart LR
   src_models_Models_jl --> src_models_pnjl_physics_core_MagneticThermodynamics_jl
   src_models_Models_jl --> src_models_precompile_registry_jl
   src_models_Models_jl --> src_models_precompile_workload_jl
-  src_models_Models_jl --> src_models_rotation_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_rotation_api_jl
-  src_models_Models_jl --> src_models_rotation_capabilities_jl
   src_models_Models_jl --> src_models_rpnjl_RPNJLModel_jl
-  src_models_Models_jl --> src_models_rpnjl_adapters_entrypoint_adapter_jl
-  src_models_Models_jl --> src_models_rpnjl_api_jl
-  src_models_Models_jl --> src_models_rpnjl_capabilities_jl
   src_models_Models_jl --> src_models_scans_CrossoverMesonDensityScan_jl
   src_models_Models_jl --> src_models_scans_ExternalPathMesonDensityScan_jl
   src_models_Models_jl --> src_models_scans_FlavorChemicalProfiles_jl
@@ -434,6 +406,7 @@ flowchart LR
   src_models_Models_jl --> src_models_workflow_apps_MesonDensityWorkflow_jl
   src_models_Models_jl --> src_models_workflow_apps_MesonMassWorkflow_jl
   src_models_Models_jl --> src_models_workflow_apps_MesonThermoWorkflow_jl
+  src_models_Models_jl --> src_models_workflow_apps_TransportSamplingProfiles_jl
   src_models_Models_jl --> src_models_workflow_apps_TransportWorkflow_jl
   src_models_Models_jl --> src_models_workflow_apps_WorkflowParamAdapters_jl
   src_models_Models_jl --> src_models_workflow_engine_PipelineRunner_jl
@@ -455,10 +428,10 @@ flowchart LR
   src_models_derivatives_PNJLChiBTaylorDiff_jl --> MixedTaylorJets
   src_models_derivatives_PNJLChiBTaylorDiff_jl --> Models
   src_models_derivatives_PNJLChiBTaylorDiff_jl --> TaylorDiffForwardDiffCompat
+  src_models_derivatives_TaylorDiffForwardDiffCompat_jl --> PNJLIntegrals
   src_models_derivatives_ThermoDerivatives_jl --> Models
   src_models_derivatives_ThermoDerivatives_jl --> PNJLChiBTaylorDiff
   src_models_derivatives_ThermoDerivatives_jl --> PNJLCore
-  src_models_derivatives_ThermoDerivatives_jl --> src_constants_Constants_PNJL_jl
   src_models_derivatives_ThermoDerivatives_jl --> src_models_pnjl_physics_core_EquilibriumFacade_jl
   src_models_entrypoints_jl --> src_models_workflow_apps_ChargedGBUResearchWorkflow_jl
   src_models_njl_NJL2Core_jl --> ConfigLoader
@@ -477,11 +450,14 @@ flowchart LR
   src_models_pnjl_physics_PNJLIntegrals_jl --> src_integration_GaussLegendre_jl
   src_models_pnjl_physics_PNJLMagneticModel_jl --> Models
   src_models_pnjl_physics_PNJLMagneticModel_jl --> src_models_pnjl_physics_MagneticGapSolver_jl
+  src_models_pnjl_physics_PNJLModel_jl --> ValidationUtils
+  src_models_pnjl_physics_PNJLModel_jl --> src_utils_ValidationUtils_jl
   src_models_pnjl_physics_QuarkDistribution_jl --> src_QuarkDistribution_jl
   src_models_pnjl_physics_core_Integrals_jl --> src_constants_Constants_PNJL_jl
   src_models_pnjl_physics_core_Integrals_jl --> src_integration_GaussLegendre_jl
   src_models_pnjl_physics_core_MagneticIntegrals_jl --> src_constants_Constants_PNJL_jl
   src_models_pnjl_physics_core_MagneticIntegrals_jl --> src_integration_GaussLegendre_jl
+  src_models_pnjl_physics_core_MagneticIntegrals_jl --> src_utils_ValidationUtils_jl
   src_models_pnjl_physics_core_MagneticThermodynamics_jl --> MagneticIntegrals
   src_models_pnjl_physics_core_MagneticThermodynamics_jl --> src_constants_Constants_PNJL_jl
   src_models_pnjl_physics_core_MagneticThermodynamics_jl --> src_models_pnjl_physics_PNJLCore_jl
@@ -551,15 +527,17 @@ flowchart LR
   src_models_solver_runtime_ConstraintSolver_jl --> src_models_solver_runtime_ConstraintSolverFixedMuBConservedCharges_jl
   src_models_solver_runtime_ConstraintSolver_jl --> src_models_solver_runtime_ConstraintSolverFixedRho_jl
   src_models_solver_runtime_ConstraintSolver_jl --> src_models_solver_runtime_ConstraintSolverFixedSigma_jl
+  src_models_solver_runtime_ZeroTemperatureGapSolver_jl --> ValidationUtils
+  src_models_solver_runtime_ZeroTemperatureGapSolver_jl --> src_utils_ValidationUtils_jl
   src_models_solver_spec_Conditions_jl --> Models
   src_models_solver_topology_jl --> src_models_derivatives_DiffService_jl
   src_models_solver_topology_jl --> src_models_solver_ImplicitProblem_jl
   src_models_solver_topology_jl --> src_models_solver_api_SolverAPI_jl
   src_models_solver_topology_jl --> src_models_solver_compat_ImplicitAdapters_jl
   src_models_solver_topology_jl --> src_models_solver_compat_ImplicitGapLegacy_jl
-  src_models_solver_topology_jl --> src_models_solver_compat_SchemaAdapter_jl
   src_models_solver_topology_jl --> src_models_solver_config_SolverRuntimeConfig_jl
   src_models_solver_topology_jl --> src_models_solver_config_StateSchema_jl
+  src_models_solver_topology_jl --> src_models_solver_diagnostics_SolverConvergence_jl
   src_models_solver_topology_jl --> src_models_solver_diagnostics_SolverDiagnostics_jl
   src_models_solver_topology_jl --> src_models_solver_diagnostics_SolverDiagnosticsTypes_jl
   src_models_solver_topology_jl --> src_models_solver_diagnostics_SolverWorkTelemetry_jl
@@ -572,10 +550,12 @@ flowchart LR
   src_models_solver_topology_jl --> src_models_solver_orchestrator_PrimaryStrategy_jl
   src_models_solver_topology_jl --> src_models_solver_orchestrator_ProblemSpecOrchestrator_jl
   src_models_solver_topology_jl --> src_models_solver_orchestrator_SeedStrategies_jl
+  src_models_solver_topology_jl --> src_models_solver_path_PALCBackend_jl
   src_models_solver_topology_jl --> src_models_solver_path_PathContinuation_jl
   src_models_solver_topology_jl --> src_models_solver_runtime_ConstraintSolver_jl
   src_models_solver_topology_jl --> src_models_solver_runtime_GapSolver_jl
   src_models_solver_topology_jl --> src_models_solver_runtime_GenericRootEngine_jl
+  src_models_solver_topology_jl --> src_models_solver_runtime_ZeroTemperatureGapSolver_jl
   src_models_solver_topology_jl --> src_models_solver_spec_Conditions_jl
   src_models_solver_topology_jl --> src_models_solver_spec_ConstraintComponents_jl
   src_models_solver_topology_jl --> src_models_solver_spec_ConstraintModes_jl
@@ -613,6 +593,8 @@ flowchart LR
   src_models_workflow_apps_MesonThermoWorkflow_jl --> Models
   src_models_workflow_apps_MesonThermoWorkflow_jl --> WorkflowParamAdapters
   src_models_workflow_apps_MesonThermoWorkflow_jl --> src_relaxtime_RelaxTime_jl
+  src_models_workflow_apps_TransportSamplingProfiles_jl --> Models
+  src_models_workflow_apps_TransportSamplingProfiles_jl --> TransportWorkflow
   src_models_workflow_apps_TransportWorkflow_jl --> Models
   src_models_workflow_apps_TransportWorkflow_jl --> TransportCoefficients
   src_models_workflow_apps_TransportWorkflow_jl --> WorkflowParamAdapters
@@ -634,7 +616,11 @@ flowchart LR
   src_relaxtime_AverageScatteringRate_jl --> AFieldBuilder
   src_relaxtime_AverageScatteringRate_jl --> GaussLegendre
   src_relaxtime_AverageScatteringRate_jl --> ParticleSymbols
+  src_relaxtime_AverageScatteringRate_jl --> ThermalAngularQuadrature
   src_relaxtime_AverageScatteringRate_jl --> TotalCrossSection
+  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_ThermalAngularQuadrature_jl
+  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_ThermalWeightedCache_jl
+  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_ThermalWeightedSampling_jl
   src_relaxtime_AverageScatteringRate_jl --> src_utils_ValidationUtils_jl
   src_relaxtime_CausalSpectralBubble_jl --> GaussLegendre
   src_relaxtime_CausalSpectralBubble_jl --> OneLoopIntegrals
@@ -678,8 +664,10 @@ flowchart LR
   src_relaxtime_OneLoopIntegralsAniso_jl --> GaussLegendre
   src_relaxtime_OneLoopIntegralsAniso_jl --> OneLoopIntegrals
   src_relaxtime_OneLoopIntegralsAniso_jl --> src_integration_IntervalQuadratureStrategies_jl
+  src_relaxtime_PairLoopQuadrature_jl --> GaussLegendre
   src_relaxtime_PolarizationAniso_jl --> OneLoopIntegrals
   src_relaxtime_PolarizationAniso_jl --> OneLoopIntegralsCorrection
+  src_relaxtime_PolarizationCache_jl --> OneLoopIntegralsCorrection
   src_relaxtime_PolarizationCache_jl --> PolarizationAniso
   src_relaxtime_RelaxTime_jl --> AFieldBuilder
   src_relaxtime_RelaxTime_jl --> AverageScatteringRate
@@ -734,6 +722,7 @@ flowchart LR
   src_relaxtime_RelaxTime_jl --> src_relaxtime_MottTransition_jl
   src_relaxtime_RelaxTime_jl --> src_relaxtime_OneLoopIntegrals_jl
   src_relaxtime_RelaxTime_jl --> src_relaxtime_OneLoopIntegralsAniso_jl
+  src_relaxtime_RelaxTime_jl --> src_relaxtime_PairLoopQuadrature_jl
   src_relaxtime_RelaxTime_jl --> src_relaxtime_PhaseNormalization_jl
   src_relaxtime_RelaxTime_jl --> src_relaxtime_PolarizationAniso_jl
   src_relaxtime_RelaxTime_jl --> src_relaxtime_PolarizationCache_jl
@@ -748,10 +737,11 @@ flowchart LR
   src_relaxtime_RelaxTime_jl --> src_utils_ValidationUtils_jl
   src_relaxtime_RelaxationTime_jl --> AFieldBuilder
   src_relaxtime_RelaxationTime_jl --> AverageScatteringRate
-  src_relaxtime_RelaxationTime_jl --> TotalCrossSection
+  src_relaxtime_RelaxationTime_jl --> PolarizationCache
   src_relaxtime_RelaxationTime_jl --> src_utils_ValidationUtils_jl
   src_relaxtime_ScatteringAmplitude_jl --> ParticleSymbols
   src_relaxtime_ScatteringAmplitude_jl --> TotalPropagator
+  src_relaxtime_ThermalWeightedSampling_jl --> PairLoopQuadrature
   src_relaxtime_TotalCrossSection_jl --> DifferentialCrossSection
   src_relaxtime_TotalCrossSection_jl --> GaussLegendre
   src_relaxtime_TotalCrossSection_jl --> KinematicChecks
@@ -768,6 +758,7 @@ flowchart LR
   src_simulation_FullServerApp_jl --> MomentumMapping
   src_simulation_FullServerApp_jl --> src_constants_Constants_PNJL_jl
   src_simulation_FullServerApp_jl --> src_models_Models_jl
+  src_simulation_FullServerApp_jl --> src_simulation_ComputeRequest_jl
   src_simulation_FullServerApp_jl --> src_simulation_MomentumMapping_jl
   src_simulation_FullServerApp_jl --> src_simulation_fullserver_compute_handlers_jl
   src_simulation_FullServerApp_jl --> src_simulation_fullserver_http_utils_jl
@@ -778,6 +769,7 @@ flowchart LR
   src_simulation_FullServerApp_jl --> src_simulation_fullserver_shared_jl
   src_simulation_FullServerApp_jl --> src_simulation_fullserver_transport_handlers_jl
   src_simulation_HTTPServer_jl --> MomentumMapping
+  src_simulation_HTTPServer_jl --> src_simulation_ComputeRequest_jl
   src_simulation_HTTPServer_jl --> src_simulation_MomentumMapping_jl
   src_simulation_MomentumMapping_jl --> EllipsoidCalculation
   src_simulation_MomentumMapping_jl --> FrameTransformations
@@ -789,6 +781,7 @@ flowchart LR
   src_simulation_ServerLauncher_jl --> src_simulation_ServerWarmup_jl
   src_simulation_ServerWarmup_jl --> src_constants_Constants_PNJL_jl
   src_simulation_ServerWarmup_jl --> src_models_Models_jl
+  src_simulation_fullserver_script_task_jobs_jl --> src_simulation_fullserver_script_task_process_jl
   src_types_ParameterTypes_jl --> src_ParameterTypes_jl
   src_utils_ParameterAdapters_jl --> src_types_ParameterTypes_jl
   src_utils_ParticleSymbols_jl --> src_constants_Constants_PNJL_jl

@@ -3,6 +3,8 @@
 using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", ".."))
 
+include(joinpath(@__DIR__, "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "dev")
 using Libdl
 using PackageCompiler
 

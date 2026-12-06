@@ -1,3 +1,5 @@
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 
 const _RELAX_TIME_MODULE_PATH = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "RelaxTime.jl"))

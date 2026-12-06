@@ -9,6 +9,8 @@ production default remains the two-dimensional `A_aniso` path. Both methods
 retain the ordinary on-shell denominator, and the vacuum contribution is read
 from the existing production implementation.
 =#
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 using JSON
 using Printf

@@ -17,6 +17,8 @@ const BENCH_ENV = normpath(joinpath(@__DIR__, ".."))
 pushfirst!(LOAD_PATH, PROJECT_ROOT)
 pushfirst!(LOAD_PATH, BENCH_ENV)
 
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 using Printf
 

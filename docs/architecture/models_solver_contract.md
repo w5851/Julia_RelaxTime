@@ -100,7 +100,6 @@
 - Problem-like：`src/models/solver/ConstraintModes.jl`
 - Solve 路径：`src/models/solver/Solver.jl`
 - Workflow 路径：`src/models/workflow_apps/TransportWorkflow.jl`、`src/models/workflow_apps/MesonMassWorkflow.jl`
-- 迁移守卫：`scripts/dev/check_pnjl_migration_guard.jl`
 
 ## 5. 与 SciML 的关系
 

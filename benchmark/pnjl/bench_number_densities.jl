@@ -10,6 +10,8 @@
 # Run:
 #   julia --project=. benchmark/pnjl/bench_number_densities.jl
 
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 using Printf
 using StaticArrays

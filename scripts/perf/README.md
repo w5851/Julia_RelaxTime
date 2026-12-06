@@ -1,5 +1,11 @@
 # scripts/perf
 
+Scripts that use BenchmarkTools load it from `benchmark/Project.toml`. Instantiate that environment before running those probes:
+
+```powershell
+julia --project=benchmark -e 'using Pkg; Pkg.instantiate()'
+```
+
 本目录存放性能观测与瓶颈诊断脚本，不承担 correctness 测试职责。
 
 ## 目录分工

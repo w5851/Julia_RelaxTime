@@ -9,16 +9,6 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts" / "analysis" / "pnjl_stagec_density_certificate_feasibility.py"
-ACTIVE_WORKFLOW = ROOT / ".github" / "workflows" / "pnjl-stagec-density-certificate-feasibility.yml"
-RETIRED_WORKFLOW = (
-    ROOT
-    / "docs"
-    / "analysis"
-    / "governance"
-    / "diagnostic_workflow_retirement_wave1_v1"
-    / "definitions"
-    / "pnjl-stagec-density-certificate-feasibility.yml"
-)
 
 
 def load_module():
@@ -182,26 +172,7 @@ def test_plotter_emits_mathtext_labels_without_parse_errors(tmp_path):
     assert all((tmp_path / entry["path"]).is_file() for entry in entries)
 
 
-def test_retired_workflow_preserves_dual_sha_matrix_and_replay_contract():
-    module = load_module()
-    assert not ACTIVE_WORKFLOW.exists()
-    text = RETIRED_WORKFLOW.read_text(encoding="utf-8")
-    assert "calculation_ref" in text
-    assert "source_run_id" in text and "source_calculation_sha" in text
-    assert "rerun_failed_only" in text and "failed_job_keys" in text
-    assert "Select matrix job for failed-only rerun" in text
-    assert "inputs.rerun_failed_only != true" in text
-    assert "expected-source-postprocess-sha" in text
-    assert "git worktree add --detach calculation" in text
-    assert "matrix.xi" in text and "matrix.method" in text
-    assert "max-parallel: 10" in text
-    assert "test \"$numeric_jobs\" = 30" in text
-    assert "source_conclusion=\"$(echo \"$payload\" | jq -r .conclusion)\"" in text
-    assert "numeric matrix complete; aggregate replay allowed" in text
-    assert "source_run_conclusion=$SOURCE_RUN_CONCLUSION" in text
-    assert "GH_REPO: w5851/Julia_RelaxTime" in text
-    assert "aggregate_replay" in text
-    assert "gh run download" in text
-    assert "matplotlib==3.9.2" in text
-    assert "solver_called" in SCRIPT.read_text(encoding="utf-8")
-    assert "run_production_phase_pipeline" not in SCRIPT.read_text(encoding="utf-8")
+def test_script_keeps_solver_provenance_without_running_production_pipeline():
+    text = SCRIPT.read_text(encoding="utf-8")
+    assert "solver_called" in text
+    assert "run_production_phase_pipeline" not in text

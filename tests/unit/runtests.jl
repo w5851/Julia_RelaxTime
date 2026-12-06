@@ -21,6 +21,8 @@ using Test
 
 const UNIT_DIR = @__DIR__
 const PROJECT_ROOT = normpath(joinpath(UNIT_DIR, "..", ".."))
+include(joinpath(PROJECT_ROOT, "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("test")
 
 function _maybe_precompile_warmup()
     enabled = get(ENV, "TEST_PRECOMPILE_WARMUP", "0") in ("1", "true", "TRUE", "yes", "YES")

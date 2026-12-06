@@ -10,17 +10,26 @@ Instantiate and precompile the main environment:
 julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 ```
 
-Run the repository TestItems runner or the layered test wrappers:
+The root is an include-based environment without a package name. Test, plotting, benchmark, and build packages live in separate environments.
+
+Instantiate only the optional environments needed for the task:
 
 ```sh
-julia --project=. test/runtests.jl
+julia --project=test -e 'using Pkg; Pkg.instantiate()'
+julia --project=benchmark -e 'using Pkg; Pkg.instantiate()'
+julia --project=scripts/plotting -e 'using Pkg; Pkg.instantiate()'
+julia --project=scripts/dev -e 'using Pkg; Pkg.instantiate()'
+```
+
+Run the TestItems launcher with the test environment. Run the layered tests with the root as the active project; the unit and integration runners add the test environment for property tests.
+
+```sh
+julia --project=test test/runtests.jl
 julia --project=. test/unit.jl
 julia --project=. test/integration.jl
 julia --project=. test/regression.jl
 julia --project=. test/validation.jl
 ```
-
-The root is an include-based environment without a package name. Use these direct commands for testing.
 
 Start the API and web server:
 
@@ -101,7 +110,7 @@ Optional test precompile warmup and the CLI runner for VS Code TestItems:
 ```sh
 julia --project=. -e 'ENV["TEST_PRECOMPILE_WARMUP"]="1"; ENV["INTEGRATION_PROFILE"]="smoke"; include("tests/integration/runtests.jl")'
 julia --project=. -e 'ENV["TEST_PRECOMPILE_WARMUP"]="1"; ENV["TEST_PRECOMPILE_PROFILE"]="core"; ENV["INTEGRATION_PROFILE"]="core"; include("tests/integration/runtests.jl")'
-julia --project=. test/runtests.jl
+julia --project=test test/runtests.jl
 ```
 
 Local non-smoke profiles intentionally emit a smoke-first warning.
@@ -153,9 +162,6 @@ julia --project=. scripts/dev/check_active_docs_governance.jl
 julia --project=. scripts/dev/check_sop_governance.jl
 julia --project=. scripts/dev/check_script_entrypoints.jl
 julia --project=. scripts/dev/check_models_entry_contract.jl
-julia --project=. scripts/dev/check_solver_contract_leakage.jl
-julia --project=. scripts/dev/check_relaxtime_script_governance.jl
-julia --project=. scripts/dev/check_pnjl_migration_guard.jl
 julia --project=. scripts/dev/analyze_deps.jl
 julia --project=. scripts/dev/check_dependency_policy.jl
 julia --project=. scripts/dev/check_agent_instructions.jl
@@ -163,12 +169,7 @@ julia --project=. scripts/dev/check_model_profile_matrix.jl
 julia --project=. scripts/dev/check_data_output_path_guard.jl
 julia --project=. scripts/dev/check_precompile_profile_coverage.jl
 julia --project=. scripts/dev/check_precompile_trace_budget.jl
-julia --project=. scripts/dev/check_skill_governance.jl
 julia --project=. scripts/dev/sync_claude_skills.jl --check
-julia --project=. scripts/dev/check_task_ledger.jl
-julia --project=. scripts/dev/check_task_ledger.jl --preflight
-julia --project=. scripts/dev/check_task_ledger.jl --preflight --track rs-transport
-julia --project=. scripts/dev/check_task_ledger.jl --preflight --full-paths
 ```
 
 The scheduled precompile check runs on Ubuntu with Julia 1.12.5. It caps the trace at
@@ -176,17 +177,12 @@ The scheduled precompile check runs on Ubuntu with Julia 1.12.5. It caps the tra
 in the trace without the sysimage, including the focused AD subset, are reported as
 coverage diagnostics.
 
-Task ledger preflight is read-only. It reports branch, HEAD, the dirty-path count and up
-to 10 paths; `--full-paths` prints every path. A valid ledger also supplies the selected
-track/current task, task file, blockers, next actions and up to 5 evidence entries.
-Invalid ledgers still produce Git context and a failing exit status, without a trusted
-task selection. `--track ID` selects an existing track and is also checked during default
-validation. Recover explicit chat/file/issue targets first; use preflight for unresolved
-track selection or coordination. It never changes the ledger or worktree.
+Task scope and progress live in the conversation, an existing issue/PR, or the task's saved outputs.
 
 Build and use a persistent sysimage:
 
 ```sh
+julia --project=scripts/dev -e 'using Pkg; Pkg.instantiate()'
 julia --project=. scripts/dev/build_sysimage.jl
 julia --sysimage=build/JuliaRelaxTime.dll --project=. -e 'ENV["INTEGRATION_PROFILE"]="core"; include("tests/integration/runtests.jl")'
 ```

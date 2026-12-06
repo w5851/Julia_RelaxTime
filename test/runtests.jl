@@ -1,5 +1,4 @@
-using TestItemRunner
+using TestItemRunner: run_tests
 
-# Repository TestItems entrypoint. Domain-specific thin wrappers live in this
-# directory and forward to tests/<family>/runtests.jl.
-@run_package_tests
+# The TestItems in this directory launch the domain test runners.
+run_tests(@__DIR__)

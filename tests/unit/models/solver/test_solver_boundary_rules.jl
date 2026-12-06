@@ -66,9 +66,9 @@ const API_SYMBOLS = [
 const API_BOUNDARY_SYMBOLS = filter(sym -> sym != "solve_constraint", API_SYMBOLS)
 
 @testset "identifier matcher" begin
-    @test _occurs_identifier("register_schema!(registry, schema)", "register_schema!")
+    @test _occurs_identifier("record_solver_request!(telemetry, request)", "record_solver_request!")
     @test _occurs_identifier("x = a+b", "a+b")
-    @test !_occurs_identifier("register_schema_extra!(registry)", "register_schema!")
+    @test !_occurs_identifier("record_solver_request_extra!(telemetry)", "record_solver_request!")
 end
 
 const SPEC_SYMBOLS = [
@@ -121,13 +121,6 @@ const RUNTIME_SYMBOLS = [
 ]
 
 const COMPAT_SYMBOLS = [
-    "VarSchema",
-    "SchemaRegistry",
-    "register_schema!",
-    "schema_for",
-    "validate_schema",
-    "named_to_vec",
-    "vec_to_named",
     "build_pnjl_fixedmu_adapters",
     "build_pnjl_flavor_mu_adapters",
 ]

@@ -217,7 +217,7 @@ const _MW = Models.MesonMassWorkflow
         end
     end
 
-    @testset "force_global_fallback diagnostics fields exist" begin
+    @testset "forced global fallback tries both solvers" begin
         T_fm = 200.0 / Main.Constants_PNJL.ħc_MeV_fm
         muq_fm = 0.0
         res = _MW.solve_gap_and_meson_point(
@@ -232,9 +232,8 @@ const _MW = Models.MesonMassWorkflow
             force_global_fallback=true,
         )
         diag = res.meson_results[:eta_prime].root_diagnostics
-        @test hasproperty(diag, :global_fallback_attempted)
-        @test hasproperty(diag, :global_fallback_applied)
-        @test hasproperty(diag, :global_fallback_candidate_count)
+        @test diag.global_fallback_attempted
+        @test diag.global_fallback_candidate_count == 2
     end
 
     @testset "B2 guard reduces T260 gamma back-jump under forced fallback" begin
@@ -273,9 +272,5 @@ const _MW = Models.MesonMassWorkflow
         @test isfinite(g260)
         @test g255 >= 2.3
         @test g260 >= 2.3
-    end
-
-    @testset "blackbox fallback helper exists" begin
-        @test isdefined(_MW, :_blackbox_global_fallback_seed)
     end
 end

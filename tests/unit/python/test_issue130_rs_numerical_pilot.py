@@ -6,21 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
 
 
 ROOT = Path(__file__).parents[3]
 SCRIPT = ROOT / "scripts" / "analysis" / "relaxtime" / "collect_issue130_rs_numerical_pilot.py"
-ACTIVE_WORKFLOW = ROOT / ".github" / "workflows" / "relaxtime-issue130-rs-numerical-pilot-v1.yml"
-RETIRED_WORKFLOW = (
-    ROOT
-    / "docs"
-    / "analysis"
-    / "governance"
-    / "diagnostic_workflow_retirement_wave1_v1"
-    / "definitions"
-    / "relaxtime-issue130-rs-numerical-pilot-v1.yml"
-)
 CALCULATION_SHA = "3c5f6b3c9bd535cff7657364dadb2efc31f2ea48"
 MODE = "mode_a_fixed_muB_phase_scaled"
 FIELDS = [
@@ -213,20 +202,3 @@ def test_no_common_request_keys_is_hard_failure(tmp_path: Path) -> None:
     verdict = json.loads((tmp_path / "aggregate" / "verdict.json").read_text(encoding="utf-8"))
     assert "candidate_legacy_plan_key_mismatch" in verdict["hard_failures"]
     assert "no_common_transport_rows" in verdict["hard_failures"]
-
-
-def test_retired_workflow_preserves_paired_scope_and_solver_provenance() -> None:
-    assert not ACTIVE_WORKFLOW.exists()
-    text = RETIRED_WORKFLOW.read_text(encoding="utf-8")
-    payload = yaml.load(text, Loader=yaml.BaseLoader)
-    assert payload["jobs"]["numerical_pilot"]["timeout-minutes"] == "720"
-    assert payload["env"]["CALCULATION_SHA"] == CALCULATION_SHA
-    assert payload["env"]["EXPECTED_POINTS"] == "19"
-    assert "tag contains unsupported characters" in text
-    assert "run_reference candidate_runtime runtime" in text
-    assert "run_reference legacy legacy" in text
-    assert "--phase-reference-mode \"$phase_mode\"" in text
-    assert "legacy_phase_reference_v1/RETIREMENT_MANIFEST.json" in text
-    assert "--fail-on-hard-failure" in text
-    assert '"solver_called": true' in text
-    assert '"production_write": false' in text

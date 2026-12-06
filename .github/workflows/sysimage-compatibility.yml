@@ -5,6 +5,9 @@ on:
     paths:
       - "scripts/dev/sysimage_inputs.jl"
       - "scripts/dev/build_sysimage.jl"
+      - "scripts/dev/Project.toml"
+      - "scripts/dev/Manifest.toml"
+      - "scripts/dev/optional_environment_paths.jl"
       - "scripts/dev/precompile_workload.jl"
       - "scripts/dev/run_with_sysimage.*"
       - "tests/unit/config/test_sysimage_inputs.jl"
@@ -15,6 +18,9 @@ on:
     paths:
       - "scripts/dev/sysimage_inputs.jl"
       - "scripts/dev/build_sysimage.jl"
+      - "scripts/dev/Project.toml"
+      - "scripts/dev/Manifest.toml"
+      - "scripts/dev/optional_environment_paths.jl"
       - "scripts/dev/precompile_workload.jl"
       - "scripts/dev/run_with_sysimage.*"
       - "tests/unit/config/test_sysimage_inputs.jl"

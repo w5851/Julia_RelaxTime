@@ -29,20 +29,6 @@ julia --project=. scripts/dev/check_sop_governance.jl
 
 该门禁以 `config/governance/docs_authority_map.toml` 为机读单一来源，检查 active SOP 的路径、唯一权威范围、稳定入口白名单、必需章节、旧入口模式和复核周期。首期只约束 `docs/guides/sop/`，不一次性阻断全部历史文档。
 
-跨主线 task ledger 检查：
-
-```powershell
-julia --project=. scripts/dev/check_task_ledger.jl
-julia --project=. scripts/dev/check_task_ledger.jl --preflight
-julia --project=. scripts/dev/check_task_ledger.jl --preflight --track rs-transport
-julia --project=. scripts/dev/check_task_ledger.jl --preflight --full-paths
-```
-
-该检查只读校验 `config/governance/task_tracks.toml` 的状态、依赖、任务文件、evidence
-和分支/SHA/run 格式；`--preflight` 报告分支、HEAD、变更路径总数和前 10 项，
-`--full-paths` 展开全部路径。有效 ledger 还报告任务文件、阻塞、下一步及最多 5 条
-evidence 入口；无效 ledger 仍保留 Git 上下文并失败退出。`--track ID` 选择并校验已有主线。
-
 导出 API 全集索引生成：
 
 ```powershell
@@ -330,34 +316,7 @@ julia --project=. scripts/dev/check_data_output_path_guard.jl --base origin/main
 
 该门禁禁止新增默认输出回流到根目录 `outputs/results`，禁止新增 tracked PNG/SVG/PDF 正式图像资产写入 `data/outputs/results/`，并禁止新增非图像/非 `plot_manifest.json` 资产写入 `data/outputs/figures/`；正式图像应写入对应的 `data/outputs/figures/`，CSV/JSON/README/audit/logs 应留在 `data/outputs/results/`。唯一例外是结果治理中登记的 immutable charged GBU `freezeout_20260907_v2` 哈希绑定历史包；它不得复制为新 case，新的 smoke 运行仍使用 figure-side 输出。
 
-PNJL 迁移门禁检查（限制 src/pnjl 新增核心实现）：
-
-```powershell
-julia --project=. scripts/dev/check_pnjl_migration_guard.jl
-```
-
-开发执行记录仅在任务明确要求时按指定文件的现有格式补充，不需要专用追加脚本，也不自动创建台账。记录与历史保留规则见[任务跟踪治理](../../docs/dev/task_tracking_governance.md)。
-
-PR 范围检查示例：
-
-```powershell
-julia --project=. scripts/dev/check_pnjl_migration_guard.jl --base origin/main --head HEAD
-```
-
-检查项包含：
-- `docs/guides/**/*.md` 中历史路径（如 `test_unit/`、`julia server.jl`、`.\\start.bat`、`doc/domain-knowledge/`）
-- 当 `README.md` 标注“修复中”时，guides 中是否出现“系统完全就绪/已知问题: 无”等绝对化状态词
-- 当 `README.md` 标注“已验证可用”时，guides 中是否残留“修复中”表述
-- `src/models/**/*.jl` 新增 `Base.invokelatest(...)` 时必须命中迁移门禁白名单（防止新增分散 world-age 边界）
-- 输出 `models-invokelatest-audit` 漂移提示（`observed` vs `allowlist_baseline`）以辅助审计白名单漂移
-- 白名单单一来源：`config/ci/models_invokelatest_allowlist.toml`（门禁脚本与文档均以该文件为准）
-- 当白名单文件在当前 diff 中变更时，门禁输出 `models-invokelatest-allowlist-diff`（added/removed 摘要）辅助 PR 审阅
-- 禁止在 `src/**` 新增 `PNJL.run_tmu_scan/run_trho_scan` 运行时调用（要求统一走 `Models.run_tmu_scan/run_trho_scan`）
-- 禁止在 `src/tests/scripts` 新增 `PNJL.TmuScan/PNJL.TrhoScan` 子模块直连依赖（要求统一走 `PNJL.run_*` 顶层入口）
-- 禁止在 `src/tests/scripts` 新增对历史路径 `src/pnjl/PNJL.jl` 的直接 include 依赖，防止旧入口回流（统一走 `src/models/Models.jl` 入口）
-- 输出 `pnjl-scan-runtime-dependency-audit`，审计 `src/**`（排除 `src/pnjl/**`）中残留 `PNJL.run_*` 调用点
-- 若历史文件 `src/pnjl/PNJL.jl` 存在，禁止新增 `scans/*` 默认 include（避免默认耦合回流；仅允许门禁白名单项）
-- 输出 `pnjl-scan-default-include-audit`；目标树不存在该历史文件时检查为空操作，存在时审计其中的 `scans/*` 默认 include（排除白名单）；非 0 将触发门禁失败
+过程跟踪使用对话或已有 issue/PR。仅在需要共享设计或用户要求时维护任务文档。
 
 可复现安装（推荐）：
 

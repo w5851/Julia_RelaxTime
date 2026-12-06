@@ -1,6 +1,8 @@
 #!/usr/bin/env julia
 # Run: julia --project=. benchmark/relaxtime/bench_differential_cross_section.jl
 
+include(joinpath(@__DIR__, "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("benchmark")
 using BenchmarkTools
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))

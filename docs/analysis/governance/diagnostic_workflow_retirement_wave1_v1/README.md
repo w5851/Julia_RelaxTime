@@ -10,8 +10,8 @@ production 结果。
 “退役”在本包中表示：
 
 1. YAML 从 `.github/workflows/` 移出，因此不再出现在 Actions 手动触发入口；
-2. 原字节定义保存在 `definitions/`，并记录 source commit、Git blob SHA 和 SHA-256；
-3. workflow-specific tests 改为读取 versioned retired definition，继续验证历史合同；
+2. 原始 source commit、Git blob SHA 和 SHA-256 仍记在本目录的 provenance 清单中；YAML 副本于 2026-12-06 移除，可从 Git 历史恢复；
+3. 退役后不再执行或逐条测试 YAML 结构，数据处理脚本的行为测试继续保留；
 4. 历史 run、artifact、分析包和失败状态保持不变，不把退役解释为历史成功或失败被抹除。
 
 首批四个文件见 `retired_workflows.csv`。活动 workflow 数量由 47 降为 43，含

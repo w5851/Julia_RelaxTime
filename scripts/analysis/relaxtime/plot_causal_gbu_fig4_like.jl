@@ -6,6 +6,8 @@ FixedAsymmetricRho artifact is a T-rho scan, not a sqrt(s_NN) freezeout curve.
 """
 module CausalGBUFig4Like
 
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using CSV, JSON3, Plots, SHA
 
 const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))

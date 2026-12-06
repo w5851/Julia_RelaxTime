@@ -7,6 +7,9 @@ using SHA
 const ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const REQUIRED_FILES = (
     "Project.toml",
+    "scripts/dev/Project.toml",
+    "scripts/dev/Manifest.toml",
+    "scripts/dev/optional_environment_paths.jl",
     "scripts/dev/build_sysimage.jl",
     "scripts/dev/precompile_workload.jl",
     "scripts/dev/sysimage_inputs.jl",

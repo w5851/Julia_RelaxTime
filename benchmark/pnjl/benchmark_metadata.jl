@@ -7,6 +7,12 @@ function file_digest(path::String)
     return isfile(path) ? bytes2hex(sha256(read(path))) : nothing
 end
 
+function environment_digest(root::String, filename::String)
+    paths = (joinpath(root, filename), joinpath(root, "benchmark", filename))
+    all(isfile, paths) || return nothing
+    return bytes2hex(sha256(join(file_digest.(paths), "\n")))
+end
+
 function config_digest(root::String)
     files = String[]
     for subdir in ("config/models/pnjl", "config/physics")
@@ -21,7 +27,8 @@ end
 function metadata(root::String)
     git(args...) = readchomp(Cmd(["git", "-C", root, args...]))
     source_paths = ["src", "config/models", "config/physics", "Project.toml", "Manifest.toml",
-                    "benchmark/pnjl", "scripts/perf/pnjl"]
+                    "benchmark/Project.toml", "benchmark/Manifest.toml",
+                    "benchmark/pnjl", "scripts/perf/pnjl", "scripts/dev/optional_environment_paths.jl"]
     dirty = !isempty(git("status", "--porcelain", "--untracked-files=normal", "--", source_paths...))
     workload_paths = ["benchmark/pnjl/single_point_solver_perf.jl",
                       "scripts/perf/pnjl/scan_perf.jl", "benchmark/pnjl/benchmark_metadata.jl"]
@@ -54,8 +61,8 @@ function metadata(root::String)
             runner_image_version=get(ENV, "ImageVersion", ""),
             pnjl_profile=get(ENV, "PNJL_PARAM_PROFILE", "default"),
             physics_profile=get(ENV, "PHYSICS_PARAM_PROFILE", "default"),
-            project_sha256=file_digest(joinpath(root, "Project.toml")),
-            manifest_sha256=file_digest(joinpath(root, "Manifest.toml")),
+            project_sha256=environment_digest(root, "Project.toml"),
+            manifest_sha256=environment_digest(root, "Manifest.toml"),
             config_sha256=config_digest(root),
             workload_sha256=workload_hash,
         ),

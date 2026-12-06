@@ -5,6 +5,8 @@
 # Outputs CSV plus a heatmap/line plot under data/processed.
 
 using CSV
+include(joinpath(@__DIR__, "..", "dev", "optional_environment_paths.jl"))
+stack_tool_environment!("scripts", "plotting")
 using Plots
 using Printf
 
