@@ -10,7 +10,7 @@ end
 
 using .Models
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const TD = Models.PNJLChiBTaylorDiff
 const JT = Models.MixedTaylorJets
 

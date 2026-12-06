@@ -23,18 +23,9 @@
 - `Models.solve_gap_and_meson_point`
 - `Models.solve_meson_point_from_equilibrium`
 - `Models.solve_gap_and_meson_thermo_point`
-- `Models.run_workflow_pipeline`
 - `Models.run_scan_pipeline`
 
-进阶接口：
-
-- `Models.transport_workflow_module`
-- `Models.meson_workflow_module`
-- `Models.workflow_module_for`
-- `Models.workflow_param_adapters_module`
-- `Models.pnjl_module`
-
-完整导出基线见 [generated/Exports.md](generated/Exports.md)。
+完整稳定导出索引见 [generated/Exports.md](generated/Exports.md)。领域 workflow 子模块属于实现细节，调用方使用上面的 `Models` API。
 
 ## 三条典型路径
 
@@ -67,22 +58,15 @@ meson mass / density 后处理。
 
 若你需要 phase-shift / generalized BU reference 口径，使用：
 
-- `Models.solve_gap_and_phase_shift_meson_thermo_point`
+- `Models.solve_gap_and_meson_thermo_point(...; formulation=:phase_shift)`
 
 更详细的字段合同见 [MesonThermoWorkflow.md](MesonThermoWorkflow.md)。
 
-## 声明式编排入口（pipeline facade）
+## Scan pipeline
 
-当你希望以“声明任务类型 + 参数”的方式调用统一编排层，而不是直接绑定具体 workflow/scan 函数时，使用以下入口：
+`Models.run_scan_pipeline(kind; kwargs...)` 运行内置扫描并写出 run manifest。`kind` 支持 `:tmu`、`:trho` 与 `:magnetic`，返回值包含扫描统计、manifest 路径和诊断状态。需要更细的扫描配置时，直接使用 `Models.run_tmu_scan`、`Models.run_trho_scan` 或 `Models.run_magnetic_scan`。
 
-- `Models.run_workflow_pipeline(kind; kwargs...)`
-  - 当前稳定支持 `kind=:transport`
-  - 语义上等价于 transport workflow 的声明式 facade，适合需要统一 run manifest 管理的调用方
-- `Models.run_scan_pipeline(kind; kwargs...)`
-  - 当前稳定支持 `kind=:tmu` 与 `kind=:trho`
-  - 语义上等价于扫描族入口的声明式 facade，适合统一统计口径（`total/success/failure/skipped`）与 manifest 归档
-
-这两个入口负责“编排与可复现记录”；具体物理求解与数值语义仍由各自的 workflow/scan 核心模块负责。
+Phase 计算通过 `Models.run_phase_pipeline` 或 `Models.run_production_phase_pipeline` 进入；执行细节见 [PhasePipeline.md](PhasePipeline.md)。RelaxTime 编排由 `scripts/relaxtime/run_relaxtime_orchestrator.jl` 直接完成。
 
 ## 最短示例
 
@@ -109,19 +93,4 @@ res = Models.solve_gap_and_meson_point(
 )
 ```
 
-## 不是首选入口的导出
-
-以下导出虽然属于公开表面，但不应作为多数用户的首页首选：
-
-- `transport_workflow_module`
-- `meson_workflow_module`
-- `workflow_param_adapters_module`
-- `pnjl_module`
-
-它们主要用于：
-
-- 获取底层 workflow 模块本体
-- 明确参数归一化职责（`as_relaxtime_inputs`）
-- 做聚合入口边界检查或调试
-
-这些能力的职责边界见 [CoreConcepts.md](CoreConcepts.md)。
+`Models` 对外稳定符号见导出索引。实现模块和参数适配器不属于该 API，调用方不应依赖其内部路径。

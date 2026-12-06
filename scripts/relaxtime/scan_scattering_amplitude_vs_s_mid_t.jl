@@ -24,9 +24,8 @@ using StaticArrays
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+include(joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "OneLoopIntegrals.jl"))
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "EffectiveCouplings.jl"))
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "ScatteringAmplitude.jl"))
@@ -34,7 +33,7 @@ include(joinpath(PROJECT_ROOT, "src", "relaxtime", "TotalCrossSection.jl"))
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "AverageScatteringRate.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm, G_fm2, K_fm5
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const solve = getproperty(PNJL, :solve)
 const FixedMu = getproperty(PNJL, :FixedMu)
 const calculate_mass_vec = getproperty(PNJL, :calculate_mass_vec)

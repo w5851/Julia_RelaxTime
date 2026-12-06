@@ -7,8 +7,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const ETA_RTOL = 1e-6
-const ETA_ATOL = 1e-8
+include(joinpath(PROJECT_ROOT, "scripts", "relaxtime", "run_relaxtime_orchestrator.jl"))
 
 function _write_minimal_cross_section_config(path::String)
     open(path, "w") do io
@@ -29,46 +28,7 @@ sqrt_s_list_MeV = [500.0]
     return path
 end
 
-@testset "workflow/scan/orchestrator consistency regression (task-234)" begin
-    @testset "workflow eta consistency: solve_gap_and_transport vs run_workflow_pipeline" begin
-        tau0 = (u=1.0, d=1.0, s=1.0, ubar=1.0, dbar=1.0, sbar=1.0)
-        T_fm = 0.15
-        mu_fm = 0.0
-
-        direct = Models.solve_gap_and_transport(
-            T_fm,
-            mu_fm;
-            xi=0.0,
-            compute_tau=false,
-            tau=tau0,
-            compute_bulk=false,
-            p_num=12,
-            t_num=4,
-        )
-
-        tmp = mktempdir()
-        via_pipeline = Models.run_workflow_pipeline(
-            :transport;
-            T_fm=T_fm,
-            mu_fm=mu_fm,
-            xi=0.0,
-            output_dir=tmp,
-            compute_tau=false,
-            tau=tau0,
-            compute_bulk=false,
-            p_num=12,
-            t_num=4,
-        )
-
-        @test isapprox(
-            Float64(direct.transport.eta),
-            Float64(via_pipeline.transport.eta);
-            rtol=ETA_RTOL,
-            atol=ETA_ATOL,
-        )
-        @test isfile(String(via_pipeline.run_manifest))
-    end
-
+@testset "scan and orchestrator artifact consistency" begin
     @testset "scan stats consistency: run_tmu_scan vs run_scan_pipeline(:tmu)" begin
         tmp = mktempdir()
         output_direct = joinpath(tmp, "scan_tmu_direct.csv")
@@ -98,12 +58,12 @@ end
         @test isfile(String(via_pipeline.manifest_path))
     end
 
-    @testset "orchestrator manifest/path consistency: run_relaxtime_orchestrator_pipeline" begin
+    @testset "orchestrator manifest and paths" begin
         outdir = mktempdir()
         cfg_dir = mktempdir()
         cfg = _write_minimal_cross_section_config(joinpath(cfg_dir, "regression_cfg.toml"))
 
-        result = Models.run_relaxtime_orchestrator_pipeline(
+        result = RelaxtimeOrchestrator.run_orchestrator(
             :cross_section;
             config_path=cfg,
             outdir=outdir,

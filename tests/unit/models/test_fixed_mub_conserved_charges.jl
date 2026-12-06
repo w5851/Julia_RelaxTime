@@ -105,7 +105,7 @@ end
     @test_throws ArgumentError Models.solve_vec(model, mode, [T_fm, mode.muB_fm]; problem_spec=synthetic_spec)
     @test_throws ArgumentError Models.solve_named(model, mode, (temperature=T_fm,); problem_spec=synthetic_spec)
 
-    seed = copy(Models.pnjl_module().HADRON_SEED_8)
+    seed = copy(Models.HADRON_SEED_8)
     @test_throws ArgumentError spec.forward_solve(
         model,
         T_fm;

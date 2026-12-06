@@ -44,7 +44,8 @@ function _default_git_sha()
     root = normpath(joinpath(@__DIR__, "..", "..", "..", "..", ".."))
     try
         return strip(readchomp(`git -C $root rev-parse HEAD`))
-    catch
+    catch err
+        err isa Union{Base.IOError,ProcessFailedException} || rethrow()
         return "unknown"
     end
 end

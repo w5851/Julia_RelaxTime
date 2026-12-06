@@ -116,6 +116,36 @@ function distribution(sign_::Symbol, E_inv_fm::Real, μ_inv_fm::Real, T_inv_fm::
         throw(ArgumentError("sign_ must be :quark or :antiquark"))
     end
 end
+"""Romatschke–Strickland form: f_q(p,cosθ; ξ) via E_ξ = sqrt(p^2+m^2+ξ(p cosθ)^2)."""
+@inline function pnjl_quark_distribution_aniso(
+    p_inv_fm::Float64,
+    m_inv_fm::Float64,
+    μ_inv_fm::Float64,
+    T_inv_fm::Float64,
+    Φ::Float64,
+    Φbar::Float64,
+    ξ::Float64,
+    cosθ::Float64,
+)
+    E_aniso_inv_fm = sqrt(p_inv_fm * p_inv_fm + m_inv_fm * m_inv_fm + ξ * (p_inv_fm * cosθ)^2)
+    return quark_distribution(E_aniso_inv_fm, μ_inv_fm, T_inv_fm, Φ, Φbar)
+end
+
+"""Romatschke–Strickland form: f_\u0304q(p,cosθ; ξ)."""
+@inline function pnjl_antiquark_distribution_aniso(
+    p_inv_fm::Float64,
+    m_inv_fm::Float64,
+    μ_inv_fm::Float64,
+    T_inv_fm::Float64,
+    Φ::Float64,
+    Φbar::Float64,
+    ξ::Float64,
+    cosθ::Float64,
+)
+    E_aniso_inv_fm = sqrt(p_inv_fm * p_inv_fm + m_inv_fm * m_inv_fm + ξ * (p_inv_fm * cosθ)^2)
+    return antiquark_distribution(E_aniso_inv_fm, μ_inv_fm, T_inv_fm, Φ, Φbar)
+end
+
 end # module PNJLQuarkDistributions
 
 

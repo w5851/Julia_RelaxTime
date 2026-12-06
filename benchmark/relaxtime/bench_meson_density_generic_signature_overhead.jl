@@ -22,7 +22,7 @@ stack_tool_environment!("benchmark")
 using BenchmarkTools
 using Printf
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "QuarkDistribution_Aniso.jl"))
 
 using .PNJLQuarkDistributions_Aniso: quark_df_dE, antiquark_df_dE, correction_cos_theta_coefficient

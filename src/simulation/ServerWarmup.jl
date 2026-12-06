@@ -11,7 +11,7 @@ end
 using Main: Models
 
 if !isdefined(Main, :Constants_PNJL)
-    Base.include(Main, joinpath(_PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+    isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(_PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 end
 using Main.Constants_PNJL: ħc_MeV_fm
 

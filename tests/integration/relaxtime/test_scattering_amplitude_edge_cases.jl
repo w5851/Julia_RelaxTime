@@ -19,7 +19,7 @@ const INTEGRATION_VERBOSE = get(ENV, "INTEGRATION_VERBOSE", "0") in ("1", "true"
 push!(LOAD_PATH, joinpath(@__DIR__, "../../../src"))
 push!(LOAD_PATH, joinpath(@__DIR__, "../../../src/relaxtime"))
 
-include("../../../src/constants/Constants_PNJL.jl")
+isdefined(Main, :Constants_PNJL) || Base.include(Main, "../../../src/Constants_PNJL.jl")
 include("../../../src/relaxtime/ScatteringAmplitude.jl")
 include("../../../src/relaxtime/EffectiveCouplings.jl")
 include("../../../src/relaxtime/OneLoopIntegrals.jl")
@@ -33,7 +33,7 @@ using .GaussLegendre: gauleg
 
 # Load ParameterTypes directly (don't use test_utils to avoid Supposition dependency)
 if !isdefined(Main, :ParameterTypes)
-    Base.include(Main, joinpath(@__DIR__, "../../../src/types/ParameterTypes.jl"))
+    Base.include(Main, joinpath(@__DIR__, "../../../src/ParameterTypes.jl"))
 end
 using .Main.ParameterTypes: QuarkParams, ThermoParams, as_namedtuple
 

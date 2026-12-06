@@ -10,7 +10,6 @@
 
 using StaticArrays
 
-export omega, omega_components, grand_potential
 
 @inline function _extract_state(x_state)
     st = meanfield_state(x_state)

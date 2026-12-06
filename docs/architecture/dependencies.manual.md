@@ -73,7 +73,7 @@ flowchart LR
 
 ## L2 Models 职责与调用
 
-本图按当前职责组织；每条实际文件加载边见自动依赖图。模型的 API/capabilities/adapter 锚点继续保留，目录完整性不再依靠 noop 文件。
+本图按当前职责组织；每条实际文件加载边见自动依赖图。仍在运行时使用的模型 capability protocol 保留；无消费者的模型目录锚点文件已删除。
 
 ```mermaid
 flowchart TB
@@ -87,7 +87,8 @@ flowchart TB
   Runtime --> Spec["solver/spec/：约束与 residual"]
   Runtime --> Seeds["solver/orchestrator/：种子策略"]
   Models --> Workflows["workflow_apps/：介子与输运工作流"]
-  Models --> Pipeline["workflow_engine/：流程编排"]
+  Models --> Scans["scans/：扫描计算"]
+  Models --> Phase["phase/：相图计算"]
   Workflows --> API
   Workflows --> Transport["relaxtime/：传播子、散射与输运"]
 ```

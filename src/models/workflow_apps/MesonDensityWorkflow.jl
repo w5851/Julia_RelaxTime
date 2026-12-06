@@ -30,15 +30,11 @@ using Main.MesonDensity: DEFAULT_MESON_DENSITY_Q_NODES,
                          strict_bw_meson_density_summary,
                          strict_bw_qpole_density_summary,
                          stable_meson_number_density
-using ..WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 using Main.MesonMass: ensure_quark_params_has_A
 
 export solve_meson_density_from_meson_point
 export solve_gap_and_meson_density_point
-export solve_strict_bw_meson_density_from_meson_point
-export solve_gap_and_strict_bw_meson_density_point
-export solve_phase_shift_meson_density_from_meson_point
-export solve_gap_and_phase_shift_meson_density_point
 export solve_phase_shift_point_diagnostic_from_meson_point
 export solve_phase_shift_derivative_reference_from_meson_point
 
@@ -81,7 +77,7 @@ end
 - 温度来自 `meson_point.thermo_params.T`
 - 不在此层重复求平衡态或介子极点
 """
-function solve_meson_density_from_meson_point(
+function _solve_meson_density_from_meson_point_stable(
     meson_point;
     pi_channel::Symbol=:pi,
     k_channel::Symbol=:K,
@@ -152,19 +148,9 @@ end
 - 让脚本层只调用一个统一 workflow 入口；
 - 避免脚本重新组装平衡态、介子质量和数密度链路。
 """
-function solve_gap_and_meson_density_point(
-    T_fm::Real,
-    mu_fm::Real;
-    density_kwargs::NamedTuple=(;),
-    kwargs...,
-)
-    meson_point = solve_gap_and_meson_point(T_fm, mu_fm; kwargs...)
-    density = solve_meson_density_from_meson_point(meson_point; density_kwargs...)
-    return merge(meson_point, (meson_density=density,))
-end
 
 """
-    solve_strict_bw_meson_density_from_meson_point(meson_point; kwargs...) -> NamedTuple
+    _strict_bw_density_from_point(meson_point; kwargs...) -> NamedTuple
 
 消费 meson workflow 返回值，执行 Stage-1 reduced strict BW 数密度后处理。
 
@@ -172,7 +158,7 @@ end
 - 只消费 workflow 已返回的 `mass` / `gamma`
 - 不在此层重求 `q` 依赖复极点
 """
-function solve_strict_bw_meson_density_from_meson_point(
+function _strict_bw_density_from_point(
     meson_point;
     pi_channel::Symbol=:pi,
     k_channel::Symbol=:K,
@@ -268,19 +254,9 @@ function solve_strict_bw_meson_density_from_meson_point(
     ))
 end
 
-function solve_gap_and_strict_bw_meson_density_point(
-    T_fm::Real,
-    mu_fm::Real;
-    density_kwargs::NamedTuple=(;),
-    kwargs...,
-)
-    meson_point = solve_gap_and_meson_point(T_fm, mu_fm; kwargs...)
-    density = solve_strict_bw_meson_density_from_meson_point(meson_point; density_kwargs...)
-    return merge(meson_point, (strict_bw_meson_density=density,))
-end
 
 """
-    solve_phase_shift_meson_density_from_meson_point(meson_point; kwargs...) -> NamedTuple
+    _phase_shift_density_from_point(meson_point; kwargs...) -> NamedTuple
 
 消费 meson workflow 返回值，执行当前最小 Phase-E3 口径下的相移双积分介子数密度后处理。
 
@@ -289,7 +265,7 @@ end
 - 仅支持 `π/K` 聚合通道
 - 积分方案固定为 GL + 硬截断
 """
-function solve_phase_shift_meson_density_from_meson_point(
+function _phase_shift_density_from_point(
     meson_point;
     pi_channel::Symbol=:pi,
     k_channel::Symbol=:K,
@@ -354,16 +330,6 @@ function solve_phase_shift_meson_density_from_meson_point(
     ))
 end
 
-function solve_gap_and_phase_shift_meson_density_point(
-    T_fm::Real,
-    mu_fm::Real;
-    density_kwargs::NamedTuple=(;),
-    kwargs...,
-)
-    meson_point = solve_gap_and_meson_point(T_fm, mu_fm; kwargs...)
-    density = solve_phase_shift_meson_density_from_meson_point(meson_point; density_kwargs...)
-    return merge(meson_point, (phase_shift_meson_density=density,))
-end
 
 function solve_phase_shift_derivative_reference_from_meson_point(
     meson_point;
@@ -464,6 +430,31 @@ function solve_phase_shift_point_diagnostic_from_meson_point(
         fd_step=fd_step,
         rows=rows,
     )
+end
+
+"""Compute meson density from an existing meson point using the selected formulation."""
+function solve_meson_density_from_meson_point(meson_point; formulation::Symbol=:stable, kwargs...)
+    formulation === :stable && return _solve_meson_density_from_meson_point_stable(meson_point; kwargs...)
+    formulation === :strict_bw && return _strict_bw_density_from_point(meson_point; kwargs...)
+    formulation === :phase_shift && return _phase_shift_density_from_point(meson_point; kwargs...)
+    throw(ArgumentError("formulation must be :stable, :strict_bw or :phase_shift, got $formulation"))
+end
+
+"""Compute meson density after solving the equilibrium and meson point using the selected formulation."""
+function solve_gap_and_meson_density_point(T_fm::Real, mu_fm::Real;
+        formulation::Symbol=:stable, density_kwargs::NamedTuple=(;), kwargs...)
+    field = if formulation === :stable
+        :meson_density
+    elseif formulation === :strict_bw
+        :strict_bw_meson_density
+    elseif formulation === :phase_shift
+        :phase_shift_meson_density
+    else
+        throw(ArgumentError("unknown meson density formulation: $formulation"))
+    end
+    meson_point = solve_gap_and_meson_point(T_fm, mu_fm; kwargs...)
+    density = solve_meson_density_from_meson_point(meson_point; formulation, density_kwargs...)
+    return (; meson_point..., field => density)
 end
 
 end # module

@@ -2,20 +2,17 @@
     mode::ConstraintMode,
     primary_seed::AbstractVector{<:Real},
     provided_seed_pool,
-    default_seed_pool,
-    extra_constraints::ExtraConstraints;
+    default_seed_pool;
     primary_method,
     primary_use_fallback::Bool,
     fallback_method,
     extra_fallback_seeds=Vector{Vector{Float64}}(),
 )
-    seed_extend = (seed, local_mode) -> _extend_seed_with_extra(seed, local_mode, extra_constraints)
     seed_pool = build_seed_pool(mode;
         primary_seed=primary_seed,
         extra_seed_pool=extra_fallback_seeds,
         provided_seed_pool=provided_seed_pool,
         default_seed_pool=default_seed_pool,
-        seed_extend=seed_extend,
     )
 
     isempty(seed_pool) && throw(ArgumentError("build_seed_pool produced empty pool for $(typeof(mode))"))
@@ -31,22 +28,23 @@
         attempt_origin=:primary,
     ))
 
-    if primary_method != :trust_region
+    if primary_use_fallback && primary_method != fallback_method
         push!(attempt_plan, (
             seed=primary_seed_vec,
-            method=:trust_region,
+            method=fallback_method,
             use_fallback=false,
-            fallback_method=:trust_region,
+            fallback_method=fallback_method,
             attempt_origin=:method_rescue,
         ))
     end
 
+    rescue_method = primary_use_fallback ? fallback_method : primary_method
     for seed in fallback_seeds
         push!(attempt_plan, (
             seed=seed,
-            method=:trust_region,
+            method=rescue_method,
             use_fallback=false,
-            fallback_method=:trust_region,
+            fallback_method=fallback_method,
             attempt_origin=:seed_rescue,
         ))
     end
@@ -233,7 +231,7 @@ end
 end
 
 @inline function _strip_problemspec_forwardsolve_kwargs!(kwargs::Dict{Symbol,Any})
-    for key in (:seed_candidates, :hard_constraints, :semantic_mode, :selector, :fixedrho_joint_solve, :continuity_seed, :evaluate_all_attempts, :extra_constraints, :diagnostic_level)
+    for key in (:seed_candidates, :hard_constraints, :semantic_mode, :selector, :fixedrho_joint_solve, :continuity_seed, :evaluate_all_attempts, :diagnostic_level, :auto_multiseed_fallback)
         delete!(kwargs, key)
     end
     return kwargs
@@ -303,8 +301,6 @@ end
     for key in (
         :seed_guess,
         :mu0,
-        :solver_primary,
-        :solver_secondary,
         :physicality_check,
         :fixedrho_joint_solve,
         :nlsolve_method,
@@ -429,7 +425,8 @@ function _fixedrho_joint_problem_spec_forward_solve(model::AbstractQCDModel, mod
                 ftol=1e-9,
                 pairs(local_nls_kwargs)...,
             )
-        catch
+        catch err
+            is_numerical_failure(err) || rethrow()
             record_solver_exception!(work_telemetry)
             rethrow()
         end
@@ -506,10 +503,10 @@ end
 
 function _fixedrho_problem_spec_forward_solve(model::AbstractQCDModel, mode::FixedRho, T_fm::Real; fwd_kwargs...)
     kwargs = Dict{Symbol,Any}(pairs(fwd_kwargs))
+    _validate_joint_solve_options!(kwargs, mode)
     record_solver_request!(get(kwargs, :work_telemetry, nothing); fixedrho=true)
     cfg = _fixedrho_runtime_config_from_kwargs(mode, kwargs)
     diagnostic_level = _resolve_diagnostic_level(kwargs)
-    extra_constraints = _resolve_extra_constraints(kwargs)
     fixedrho_joint_solve = cfg.fixedrho_joint_solve
     fixedrho_joint_solve || throw(ArgumentError("fixedrho_joint_solve=false is no longer supported; FixedRho uses joint solve only"))
 
@@ -521,17 +518,12 @@ function _fixedrho_problem_spec_forward_solve(model::AbstractQCDModel, mode::Fix
     primary_use_fallback = cfg.trust_region_fallback
     fallback_method = cfg.fallback_method
 
-    legacy_seed = if length(primary_seed) >= 5
-        _extend_seed_with_extra(Float64.(extend_seed(Float64.(primary_seed[1:5]), mode)), mode, extra_constraints)
-    else
-        _extend_seed_with_extra(Float64.(extend_seed(primary_seed, mode)), mode, extra_constraints)
-    end
+    legacy_seed = extend_seed(primary_seed[1:min(5, length(primary_seed))], mode)
     attempt_plan = _build_governed_attempt_plan(
         mode,
         primary_seed,
         provided_seed_pool,
-        default_seed_pool,
-        extra_constraints;
+        default_seed_pool;
         primary_method=primary_method,
         primary_use_fallback=primary_use_fallback,
         fallback_method=fallback_method,
@@ -540,7 +532,6 @@ function _fixedrho_problem_spec_forward_solve(model::AbstractQCDModel, mode::Fix
 
     physicality_check = get(kwargs, :physicality_check, ((_, _) -> true))
     hard_constraints = get(kwargs, :hard_constraints, default_hard_constraint_rules(; physicality_check=physicality_check))
-    hard_constraints = _append_extra_feasible_rule(hard_constraints, extra_constraints, mode)
 
     selector_fn = _resolve_candidate_selector(kwargs)
     kwargs[:evaluate_all_attempts] = cfg.evaluate_all_attempts
@@ -661,7 +652,7 @@ function _governed_nonrho_problem_spec_forward_solve(
     solve_mode_constraint::Function,
     runtime_config=nothing,
 )
-    extra_constraints = _resolve_extra_constraints(kwargs)
+    _validate_joint_solve_options!(kwargs, mode)
     diagnostic_level = _resolve_diagnostic_level(kwargs)
     seed_guess = runtime_config === nothing ? get(kwargs, :seed_guess, nothing) : runtime_config.seed_guess
     seed_guess === nothing && throw(ArgumentError("seed_guess is required for ProblemSpec $(mode_label) forward_solve"))
@@ -684,8 +675,7 @@ function _governed_nonrho_problem_spec_forward_solve(
         mode,
         primary_seed,
         provided_seed_pool,
-        default_seed_pool,
-        extra_constraints;
+        default_seed_pool;
         primary_method=primary_method,
         primary_use_fallback=primary_use_fallback,
         fallback_method=fallback_method,
@@ -694,12 +684,11 @@ function _governed_nonrho_problem_spec_forward_solve(
     single_pass = mode isa FixedAsymmetricRho &&
         get(kwargs, :fixedasymrho_seed_policy, :nested) === :single_pass
     if single_pass
-        attempt_plan = _fixedasymrho_single_pass_plan(mode, T_fm, attempt_plan, kwargs[:mu0])
+        attempt_plan = _fixedasymrho_single_pass_plan(mode, T_fm, attempt_plan, kwargs[:mu0], primary_method)
     end
 
     physicality_check = get(kwargs, :physicality_check, ((_, _) -> true))
     hard_constraints = get(kwargs, :hard_constraints, default_hard_constraint_rules(; physicality_check=physicality_check))
-    hard_constraints = _append_extra_feasible_rule(hard_constraints, extra_constraints, mode)
 
     selector_fn = _resolve_candidate_selector(kwargs)
     if runtime_config !== nothing
@@ -794,7 +783,6 @@ function _governed_nonrho_problem_spec_forward_solve(
         governed_selected_quality=(hasproperty(s, :quality_tag) ? Symbol(getproperty(s, :quality_tag)) :
             (hasproperty(s, :governed_selected_quality) ? getproperty(s, :governed_selected_quality) : :bad)),
         governed_fallback_used=(hasproperty(s, :governed_fallback_used) ? Bool(getproperty(s, :governed_fallback_used)) : false),
-        legacy_fallback_used=(hasproperty(s, :legacy_fallback_used) ? Bool(getproperty(s, :legacy_fallback_used)) : false),
     )
     seed_source = Bool(get(kwargs, :continuity_seed, false)) ? :warm_start : :seed
     return _attach_solver_diagnostic(result, s, candidates, diagnostic_level;
@@ -873,12 +861,6 @@ function _fixedmub_conserved_problem_spec_forward_solve(
     isfinite(kwargs[:rho0]) && kwargs[:rho0] > 0 || throw(ArgumentError(
         "rho0 must be finite and positive, got $(kwargs[:rho0])",
     ))
-    if haskey(kwargs, :nlsolve_method)
-        method = kwargs[:nlsolve_method]
-        method in (:newton, :trust_region) || throw(ArgumentError(
-            "nlsolve_method must be :newton or :trust_region, got $(method)",
-        ))
-    end
     if !haskey(kwargs, :mu0)
         flavor = flavor_mu_from_bqs(mode.muB_fm, 0.0, mode.muB_fm / 3)
         kwargs[:mu0] = Float64[flavor.mu_u, flavor.mu_d, flavor.mu_s]

@@ -3,7 +3,7 @@ using Test
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 const GAP_BASELINE_PATH = joinpath(PROJECT_ROOT, "tests", "baselines", "pnjl", "baseline_pnjl_gap_fixedpoints_v1.csv")
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end

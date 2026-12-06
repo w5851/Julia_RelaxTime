@@ -14,7 +14,7 @@ Phase E5 / meson-density point diagnostic workflow probe.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm

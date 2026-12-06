@@ -14,9 +14,6 @@
 
 using StaticArrays
 
-export MeanFieldState
-export meanfield_state, state_vector
-export normalize_mu_vec
 
 struct MeanFieldState{T}
     phi::SVector{3, T}

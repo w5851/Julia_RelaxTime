@@ -7,7 +7,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const pnjl_run_tmu_scan = getproperty(PNJL, :run_tmu_scan)
 const pnjl_run_trho_scan = getproperty(PNJL, :run_trho_scan)
 

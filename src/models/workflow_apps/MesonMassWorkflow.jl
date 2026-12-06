@@ -24,23 +24,18 @@ if !isdefined(Main, :EquilibriumFacade)
 end
 
 # Shared parameter structs (QuarkParams/ThermoParams)
-const _PARAMETER_TYPES_PATH = normpath(joinpath(@__DIR__, "..", "..", "types", "ParameterTypes.jl"))
+const _PARAMETER_TYPES_PATH = normpath(joinpath(@__DIR__, "..", "..", "ParameterTypes.jl"))
 if !isdefined(Main, :ParameterTypes)
     Base.include(Main, _PARAMETER_TYPES_PATH)
 end
 using Main.ParameterTypes: QuarkParams, ThermoParams
 
-const _WORKFLOW_PARAM_ADAPTERS_PATH = normpath(joinpath(@__DIR__, "WorkflowParamAdapters.jl"))
-if !isdefined(Main, :WorkflowParamAdapters)
-    Base.include(Main, _WORKFLOW_PARAM_ADAPTERS_PATH)
-end
-const WorkflowParamAdapters = Main.WorkflowParamAdapters
-using .WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 
 using Main.Constants_PNJL: ħc_MeV_fm
 using ..Models: RootPolicy, solve_root_with_policy, execute_governance_selector, select_residual_min_candidate
 using ..Models: HADRON_SEED_5, default_momentum_count, default_theta_count
-using ..Models: normalize_mu_vec
+using ..Models: normalize_mu_vec, is_numerical_failure
 const DEFAULT_MOMENTUM_COUNT = default_momentum_count()
 const DEFAULT_THETA_COUNT = default_theta_count()
 using Main.MesonMass: solve_meson_mass, default_meson_mass_guess, ensure_quark_params_has_A
@@ -490,7 +485,8 @@ function _collect_joint_mixed_candidates(
                     initial_gamma=max(s[2], 0.0),
                     merge(mass_kwargs, (method=method,))...,
                 )
-            catch
+            catch err
+                is_numerical_failure(err) || rethrow()
                 nothing
             end
             rr === nothing && continue
@@ -740,7 +736,8 @@ function _apply_eta_prime_b2_post_guard!(
                 initial_gamma=seed_g,
                 merge(mass_kwargs, (method=method,))...,
             )
-        catch
+        catch err
+            is_numerical_failure(err) || rethrow()
             nothing
         end
         rr === nothing && continue
@@ -843,7 +840,8 @@ function _solve_meson_mass_with_policy(
                     Float64(k_norm),
                 )
                 _selected_branch_score_for_meson(meson, splus, sminus)
-            catch
+            catch err
+                is_numerical_failure(err) || rethrow()
                 isfinite(resid) ? resid : Inf
             end
         else
@@ -1372,7 +1370,8 @@ function _solve_meson_mass_with_policy(
                 initial_gamma=g0,
                 extra_kwargs...,
             )
-        catch
+        catch err
+            is_numerical_failure(err) || rethrow()
             nothing
         end
     end
@@ -1405,19 +1404,22 @@ function _solve_meson_mass_with_policy(
     solve_once_callback = function (method::Symbol, seed::Vector{Float64})
         picked = run_once(method; m0=seed[1], g0=max(seed[2], 0.0))
         if picked !== nothing
-            qp_local = normalize_quark_params(quark_params)
-            tp_local = normalize_thermo_params(thermo_params)
-            local_score = try
-                splus, sminus = _mixed_branch_scores(
-                    meson,
-                    Float64(picked.mass),
-                    Float64(picked.gamma),
-                    qp_local,
-                    tp_local,
-                    Float64(k_norm),
-                )
-                _selected_branch_score_for_meson(meson, splus, sminus)
-            catch
+            local_score = if _is_mixed_meson(meson)
+                try
+                    splus, sminus = _mixed_branch_scores(
+                        meson,
+                        Float64(picked.mass),
+                        Float64(picked.gamma),
+                        qp,
+                        tp,
+                        Float64(k_norm),
+                    )
+                    _selected_branch_score_for_meson(meson, splus, sminus)
+                catch err
+                    is_numerical_failure(err) || rethrow()
+                    NaN
+                end
+            else
                 NaN
             end
             return merge(picked, (score=local_score,))
@@ -1590,7 +1592,8 @@ function _solve_meson_mass_with_retries(
                     initial_gamma=g0,
                     mass_kwargs...,
                 )
-            catch
+            catch err
+                is_numerical_failure(err) || rethrow()
                 nothing
             end
             res === nothing && continue

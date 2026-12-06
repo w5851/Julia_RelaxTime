@@ -11,7 +11,7 @@ end
     mode = Models.FixedEntropy(0.5)
     spec = Models.build_problem_spec(mode)
     T_fm = 100.0 / 197.327
-    seed = copy(Models.pnjl_module().HADRON_SEED_8)
+    seed = copy(Models.HADRON_SEED_8)
 
     result = spec.forward_solve(
         model,

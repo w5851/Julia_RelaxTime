@@ -11,7 +11,7 @@ end
 
 using .Models
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function _arg_value(name::String, default::String)
     prefix = "--" * name * "="

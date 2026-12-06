@@ -12,6 +12,11 @@ MesonDensity
 """
 module MesonDensity
 
+if !isdefined(Main, :NumericalErrors)
+    Base.include(Main, joinpath(@__DIR__, "..", "utils", "NumericalErrors.jl"))
+end
+using Main.NumericalErrors: is_numerical_failure
+
 using ForwardDiff
 using ..GaussLegendre: gauleg
 using ..AFieldBuilder: ensure_quark_params_has_A
@@ -508,7 +513,8 @@ function _solve_qpole_at_q(
                     method=method,
                     iterations=solver_iterations,
                 )
-            catch
+            catch err
+                is_numerical_failure(err) || rethrow()
                 nothing
             end
             rr === nothing && continue

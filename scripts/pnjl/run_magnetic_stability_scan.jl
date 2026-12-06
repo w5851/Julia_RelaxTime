@@ -5,16 +5,15 @@ using StaticArrays
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
 using .Models: calculate_magnetic_number_densities,
                calculate_magnetic_omega_components,
                default_magnetic_config,
                magnetic_nmax_convergence_report
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 const DEFAULT_OUTPUT = joinpath(PROJECT_ROOT, "data", "outputs", "results", "pnjl_magnetic", "stability", "pnjl_magnetic_stability_scan_latest.csv")
 const DEFAULT_FAILURES = joinpath(PROJECT_ROOT, "data", "outputs", "results", "pnjl_magnetic", "stability", "pnjl_magnetic_stability_failures_latest.csv")

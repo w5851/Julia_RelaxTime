@@ -42,12 +42,34 @@
 
 - `Models.solve_meson_thermo_from_meson_point`
 - `Models.solve_gap_and_meson_thermo_point`
-- `Models.solve_strict_bw_meson_thermo_from_meson_point`
-- `Models.solve_gap_and_strict_bw_meson_thermo_point`
-- `Models.solve_phase_shift_meson_thermo_from_meson_point`
-- `Models.solve_gap_and_phase_shift_meson_thermo_point`
 - `Models.build_meson_thermo_contract_row`
-- `Models.meson_thermo_workflow_module`
+
+后处理签名：
+
+`Models.solve_meson_thermo_from_meson_point(meson_point; formulation::Symbol=:stable, kwargs...)`
+
+完整 workflow 签名：
+
+`Models.solve_gap_and_meson_thermo_point(T_fm::Real, mu_fm::Real; formulation::Symbol=:stable, kwargs...)`
+
+两个入口均支持 `formulation=:stable`、`:strict_bw`、`:phase_shift`，默认 `:stable`。
+`T_fm`、`mu_fm` 使用 `fm^-1`；压力及 EOS 字段使用自然单位 `fm^-4`。
+后处理入口将 `kwargs` 传给所选 pressure kernel。完整入口把 `thermo_kwargs`
+传给 pressure kernel，把其余参数传给 `Models.solve_gap_and_meson_point`；
+`derive_thermo=false` 时仍返回所选介子压力结果，但将总热力学派生字段标记为未计算。
+
+完整入口按 formulation 只追加一个字段：
+
+- `:stable` -> `meson_thermo`
+- `:strict_bw` -> `strict_bw_meson_thermo`
+- `:phase_shift` -> `phase_shift_meson_thermo`
+
+不支持的 `formulation` 会抛出 `ArgumentError`。
+
+迁移期间，`Models.solve_strict_bw_meson_thermo_from_meson_point`、
+`Models.solve_gap_and_strict_bw_meson_thermo_point` 及对应的
+`solve_phase_shift_*_meson_thermo*` 限定名仍可调用；它们只转发到统一入口并选择
+对应口径，不作为单独导出的入口。
 
 ## 口径
 
@@ -65,11 +87,7 @@
 
 ## 返回结构
 
-完整 `solve_gap_and_*_meson_thermo_point` 返回值会在原 `meson_point` 上追加：
-
-- `meson_thermo`
-- `strict_bw_meson_thermo`
-- `phase_shift_meson_thermo`
+完整 workflow 返回值保留原 `meson_point` 字段，并按所选 formulation 追加上文对应的单个字段。
 
 核心字段：
 

@@ -100,6 +100,34 @@ end
     return Float64(value)
 end
 
+function _validate_joint_solve_options!(kwargs, mode)
+    for name in (:solver_primary, :solver_secondary)
+        haskey(kwargs, name) && throw(ArgumentError(
+            "$name configures a gap solver. $(typeof(mode)) solves the full system jointly; use nlsolve_method and fallback_method.",
+        ))
+    end
+    haskey(kwargs, :extra_constraints) && throw(ArgumentError(
+        "extra_constraints is no longer supported; joint residuals and dimensions are defined by the constraint mode",
+    ))
+    for name in (:enforce_physicality, :mass_positive_constraint)
+        haskey(kwargs, name) || continue
+        pop!(kwargs, name) === true || throw(ArgumentError(
+            "$name must be true when specified; physical candidate checks are required for joint solves",
+        ))
+    end
+    for name in (:nlsolve_method, :fallback_method)
+        haskey(kwargs, name) || continue
+        method = kwargs[name]
+        method in (:newton, :trust_region) || throw(ArgumentError("$name must be :newton or :trust_region, got $method"))
+    end
+    if haskey(kwargs, :iterations)
+        iterations = kwargs[:iterations]
+        iterations isa Integer && iterations >= 0 || throw(ArgumentError("iterations must be a nonnegative integer"))
+        kwargs[:iterations] = Int(iterations)
+    end
+    return nothing
+end
+
 function _fixedrho_runtime_config_from_kwargs(mode::FixedRho, kwargs::Dict{Symbol,Any})
     _ = mode
     seed_guess_raw = get(kwargs, :seed_guess, nothing)
@@ -136,11 +164,7 @@ function _fixedentropy_runtime_config_from_kwargs(mode::FixedEntropy, kwargs::Di
     seed_guess = Float64.(seed_guess_raw)
     seed_candidates = _resolve_optional_seed_candidates(kwargs)
 
-    primary_method = if haskey(kwargs, :nlsolve_method)
-        _runtime_symbol_option(kwargs, :nlsolve_method, :trust_region)
-    else
-        _runtime_bool_option(kwargs, :continuity_seed, false) ? :newton : :trust_region
-    end
+    primary_method = _runtime_symbol_option(kwargs, :nlsolve_method, :trust_region)
 
     mu0 = if haskey(kwargs, :mu0)
         Float64(kwargs[:mu0])
@@ -174,11 +198,7 @@ function _fixedsigma_runtime_config_from_kwargs(mode::FixedSigma, kwargs::Dict{S
     seed_guess = Float64.(seed_guess_raw)
     seed_candidates = _resolve_optional_seed_candidates(kwargs)
 
-    primary_method = if haskey(kwargs, :nlsolve_method)
-        _runtime_symbol_option(kwargs, :nlsolve_method, :trust_region)
-    else
-        _runtime_bool_option(kwargs, :continuity_seed, false) ? :newton : :trust_region
-    end
+    primary_method = _runtime_symbol_option(kwargs, :nlsolve_method, :trust_region)
 
     mu0 = if haskey(kwargs, :mu0)
         Float64(kwargs[:mu0])
@@ -212,11 +232,7 @@ function _fixedasymrho_runtime_config_from_kwargs(mode::FixedAsymmetricRho, kwar
     seed_guess = Float64.(seed_guess_raw)
     seed_candidates = _resolve_optional_seed_candidates(kwargs)
 
-    primary_method = if haskey(kwargs, :nlsolve_method)
-        _runtime_symbol_option(kwargs, :nlsolve_method, :trust_region)
-    else
-        _runtime_bool_option(kwargs, :continuity_seed, false) ? :newton : :trust_region
-    end
+    primary_method = _runtime_symbol_option(kwargs, :nlsolve_method, :trust_region)
 
     mu0 = if haskey(kwargs, :mu0)
         Float64.(kwargs[:mu0])

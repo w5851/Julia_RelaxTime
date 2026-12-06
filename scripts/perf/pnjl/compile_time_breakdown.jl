@@ -127,7 +127,7 @@ end
 
 function include_models()
     if !isdefined(@__MODULE__, :Constants_PNJL)
-        Base.include(@__MODULE__, joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+        isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
     end
     if !isdefined(@__MODULE__, :Models)
         Base.include(@__MODULE__, joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))

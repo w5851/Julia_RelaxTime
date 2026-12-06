@@ -73,18 +73,13 @@ end
 const EquilibriumFacade = Main.EquilibriumFacade
 
 # Shared parameter structs (QuarkParams/ThermoParams)
-const _PARAMETER_TYPES_PATH = normpath(joinpath(@__DIR__, "..", "..", "types", "ParameterTypes.jl"))
+const _PARAMETER_TYPES_PATH = normpath(joinpath(@__DIR__, "..", "..", "ParameterTypes.jl"))
 if !isdefined(Main, :ParameterTypes)
     Base.include(Main, _PARAMETER_TYPES_PATH)
 end
 using Main.ParameterTypes: QuarkParams, ThermoParams
 
-const _WORKFLOW_PARAM_ADAPTERS_PATH = normpath(joinpath(@__DIR__, "WorkflowParamAdapters.jl"))
-if !isdefined(Main, :WorkflowParamAdapters)
-    Base.include(Main, _WORKFLOW_PARAM_ADAPTERS_PATH)
-end
-const WorkflowParamAdapters = Main.WorkflowParamAdapters
-using .WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params, as_relaxtime_inputs
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params, as_relaxtime_inputs
 
 # TransportCoefficients available via RelaxTime backward-compat promotion
 const TransportCoefficients = Main.TransportCoefficients
@@ -107,23 +102,11 @@ using Main.RelaxationTime: relaxation_times
 using .TransportCoefficients: transport_coefficients, TransportIntegrationConfig
 using .TransportCoefficients: rho_mass_from_densities
 
-@inline function _models_api()
-    return (
-        create_model=create_model,
-        number_densities=number_densities,
-        model_thermo=model_thermo,
-        transport_provider=transport_provider,
-        transport_provider_type=TransportProvider,
-        prepare_transport_provider=prepare_transport_provider,
-    )
-end
-
 @inline function _get_model(cache::WorkflowCache, model_kind::Symbol)
-    models = _models_api()
     lock(cache.lock)
     try
         return get!(cache.model_cache, model_kind) do
-            models.create_model(model_kind)
+            create_model(model_kind)
         end
     finally
         unlock(cache.lock)
@@ -381,18 +364,7 @@ end
     return provider
 end
 
-@inline function _default_transport_provider_for_backend(cache::WorkflowCache)
-    models = _models_api()
-    if models.transport_provider !== nothing
-        m = _get_model(cache, :PNJL)
-        try
-            return models.transport_provider(m)
-        catch
-            return nothing
-        end
-    end
-    return nothing
-end
+@inline _default_transport_provider_for_backend(cache::WorkflowCache) = transport_provider(_get_model(cache, :PNJL))
 
 @inline _default_transport_provider_for_backend() = _default_transport_provider_for_backend(_DEFAULT_WORKFLOW_CACHE)
 
@@ -410,8 +382,7 @@ function build_equilibrium_params(base, T_fm::Real, mu_fm::Real; xi::Real=0.0)
 end
 
 @inline function _densities_from_equilibrium(cache::WorkflowCache, x_state, mu_vec, T_fm, thermal_nodes, xi; p_num::Int, t_num::Int)
-    models = _models_api()
-    nd = models.number_densities(
+    nd = number_densities(
         _get_model(cache, :PNJL),
         x_state,
         T_fm,
@@ -439,8 +410,7 @@ end
         return (pressure=Float64(base.pressure), entropy=Float64(base.entropy), energy=Float64(base.energy))
     end
 
-    models = _models_api()
-    pressure, _, entropy, energy = models.model_thermo(
+    pressure, _, entropy, energy = model_thermo(
         _get_model(cache, :PNJL),
         base.x_state,
         base.mu_vec,
@@ -766,17 +736,9 @@ function solve_transport_from_equilibrium(
     else
         effective_provider = _apply_prefer_energy_aniso(effective_provider, prefer_effective)
     end
-    models = _models_api()
-    if effective_provider !== nothing && models.transport_provider_type !== nothing
-        if effective_provider isa models.transport_provider_type && models.prepare_transport_provider !== nothing
-            effective_provider = models.prepare_transport_provider(
-                effective_provider,
-                base;
-                quark_params=legacy_inputs.quark_params,
-                thermo_params=legacy_inputs.thermo_params,
-                masses=masses,
-            )
-        end
+    if effective_provider isa TransportProvider
+        effective_provider = prepare_transport_provider(effective_provider, base;
+            quark_params=legacy_inputs.quark_params, thermo_params=legacy_inputs.thermo_params, masses)
     end
     integration_kwargs = _extract_transport_integration_kwargs(transport_kwargs)
     transport_kwargs_clean = _finalize_transport_kwargs(transport_kwargs, effective_provider !== nothing)

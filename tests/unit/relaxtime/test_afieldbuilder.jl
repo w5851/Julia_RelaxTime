@@ -6,7 +6,7 @@ using Pkg
 Pkg.activate(joinpath(@__DIR__, "..", "..", ".."))
 using Test
 
-const _CONSTANTS_PNJL_PATH_AF = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "constants", "Constants_PNJL.jl"))
+const _CONSTANTS_PNJL_PATH_AF = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "Constants_PNJL.jl"))
 if !isdefined(Main, :Constants_PNJL)
     Base.include(Main, _CONSTANTS_PNJL_PATH_AF)
 end
@@ -14,7 +14,7 @@ const _GL_PATH_AF = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "integr
 if !isdefined(Main, :GaussLegendre)
     Base.include(Main, _GL_PATH_AF)
 end
-const _QUARK_DISTRIBUTION_PATH_AF = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "models", "pnjl_physics", "QuarkDistribution.jl"))
+const _QUARK_DISTRIBUTION_PATH_AF = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "QuarkDistribution.jl"))
 if !isdefined(Main, :PNJLQuarkDistributions)
     Base.include(Main, _QUARK_DISTRIBUTION_PATH_AF)
 end

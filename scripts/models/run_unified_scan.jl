@@ -13,7 +13,7 @@ const PHASE_SCRIPT = joinpath(PROJECT_ROOT, "scripts", "pnjl", "calculate_phase_
 
 Pkg.activate(PROJECT_ROOT)
 
-Base.include(@__MODULE__, joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 Base.include(@__MODULE__, joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 function _parse_bool(raw::AbstractString, name::AbstractString)

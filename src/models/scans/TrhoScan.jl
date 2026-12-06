@@ -436,11 +436,7 @@ function run_trho_scan(;
 
             # 进度回调
             if progress_cb !== nothing
-                try
-                    progress_cb((T=T, rho=rho, xi=xi), result)
-                catch
-                    # ignore callback errors
-                end
+                progress_cb((T=T, rho=rho, xi=xi), result)
             end
             end  # for rho
         end  # for T, xi

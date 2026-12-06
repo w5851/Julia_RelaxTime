@@ -2,8 +2,8 @@ using Test
 const _PEREIRA_ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
 include(joinpath(_PEREIRA_ROOT,"scripts","analysis","relaxtime","causal_gbu_pereira_reference.jl"))
 const testcausalgbupereirareference_PR=CausalGBUPereiraReference
-for (name,path) in ((:Constants_PNJL,"constants/Constants_PNJL.jl"),
-                   (:PNJLQuarkDistributions,"models/pnjl_physics/QuarkDistribution.jl"),
+for (name,path) in ((:Constants_PNJL,"Constants_PNJL.jl"),
+                   (:PNJLQuarkDistributions,"QuarkDistribution.jl"),
                    (:OneLoopIntegrals,"relaxtime/OneLoopIntegrals.jl"),
                    (:CausalSpectralBubble,"relaxtime/CausalSpectralBubble.jl"))
     isdefined(Main,name) || Base.include(Main,joinpath(_PEREIRA_ROOT,"src",path))

@@ -2,15 +2,14 @@ using StaticArrays
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
 using .Models: calculate_magnetic_omega_components,
                calculate_magnetic_rho,
                default_magnetic_config
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function run_magnetic_point(; T_MeV::Float64=150.0, mu_MeV::Float64=0.0, eB_MeV2::Float64=2.0e4)
     T_fm = T_MeV / Constants_PNJL.ħc_MeV_fm

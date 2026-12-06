@@ -11,19 +11,14 @@ export _validate_tau_namedtuple,
     _validate_quark_thermo_inputs,
     _validate_bulk_coeffs_isentropic,
     _validate_transport_inputs,
-    _validate_transport_request_contract,
+    _validate_diffusion_inputs,
     _validate_conserved_charge_symbol,
     _validate_diffusion_background
 
-@inline function _tau_for_species(species::Symbol, tau::NamedTuple)::Float64
-    hasproperty(tau, species) || error("tau is missing :$species")
-    return getproperty(tau, species)
-end
-
 @inline function _validate_tau_namedtuple(tau::NamedTuple)
     for sp in _SPECIES_ALL
-        τ = _tau_for_species(sp, tau)
-        require_nonnegative_finite("tau.:$sp", τ)
+        hasproperty(tau, sp) || throw(ArgumentError("tau is missing :$sp"))
+        require_nonnegative_finite("tau.:$sp", getproperty(tau, sp))
     end
     return nothing
 end
@@ -119,7 +114,7 @@ function _validate_diffusion_background(densities::NamedTuple, pressure::Real, e
     return charge_densities, h
 end
 
-@inline function _validate_transport_request_contract(
+@inline function _validate_diffusion_inputs(
     densities::Union{Nothing,NamedTuple},
     pressure::Union{Nothing,Real},
     energy::Union{Nothing,Real},

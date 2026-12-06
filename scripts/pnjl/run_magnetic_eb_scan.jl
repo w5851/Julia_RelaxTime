@@ -5,9 +5,8 @@ using StaticArrays
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
 using .Models: calculate_magnetic_number_densities,
                calculate_magnetic_omega_components,
@@ -15,7 +14,7 @@ using .Models: calculate_magnetic_number_densities,
                default_magnetic_config,
                magnetic_nmax_convergence_report
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function main(; T_MeV::Float64=150.0, mu_MeV::Float64=60.0, eB_min_MeV2::Float64=5.0e3, eB_max_MeV2::Float64=4.0e4, points::Int=8, output::String=joinpath(PROJECT_ROOT, "data", "outputs", "results", "pnjl_magnetic", "scan", "pnjl_magnetic_eb_scan.csv"))
     points >= 2 || error("points must be >= 2")

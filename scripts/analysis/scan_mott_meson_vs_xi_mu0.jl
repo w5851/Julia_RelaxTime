@@ -7,7 +7,7 @@ Usage:
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 include(joinpath(PROJECT_ROOT, "scripts", "analysis", "mott_reference_mapping.jl"))
 include(joinpath(PROJECT_ROOT, "scripts", "utils", "scan_csv.jl"))

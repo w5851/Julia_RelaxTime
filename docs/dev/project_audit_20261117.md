@@ -25,7 +25,7 @@
 | F1 | crossover meson-density CLI 的 `@__FILE__ && ...` 写法无法解析；改为正常 `if` 入口 | [run_crossover_meson_density_scan.jl](../../scripts/relaxtime/run_crossover_meson_density_scan.jl)；实际 `--help` 退出 0 |
 | F2 | Julia 脚本入口检查只核对路径，能放过语法错误；加入只解析、不执行的语法检查，并覆盖坏 macro guard、未完成语法和 include 引用 | [check_script_entrypoints.jl](../../scripts/dev/check_script_entrypoints.jl)、[fixture 测试](../../tests/unit/config/test_script_entrypoints.jl)；370 个现行脚本通过，CI 接入 fixture |
 | F3 | unit full 只遍历一层并特殊处理 solver，漏掉 derivatives/workflow 下 7 个测试；改为逐层递归，移除 solver 重复入口 | [unit runner](../../tests/unit/runtests.jl)；7 个恢复的测试文件及入口检查 fixture 共 189/189；临时嵌套 fixture 证明顺序、排除规则和无重复 |
-| F4 | `PipelineSpec.stages` 中重复 id 被 Set 校验掩盖，同一阶段可能执行两次；执行前拒绝重复 id | [PipelineRunner.jl](../../src/models/workflow_engine/PipelineRunner.jl)、[行为测试](../../tests/unit/models/workflow/test_pipeline_runner_behavior.jl)；验证零阶段副作用、无 manifest |
+| F4 | 原 `PipelineSpec.stages` 重复 id 检查缺陷；通用 workflow engine 于 2026-12-06 退役后，该 runner 行为不再是现行计算路径，原发现已过期 |
 | F5 | 禁用 localStorage 时 getter 在 try 外抛错；坏 history/template 记录可能使后续代码崩溃；默认模板对象可被调用方污染 | [task_store.js](../../web/js/task_store.js)；getter 纳入异常处理、过滤坏记录、默认模板深拷贝、历史读写均限 50 条，前端测试通过 |
 | F6 | scan 被取消后失败仍可重试；超时完成可能被标成成功；timeout 缺少结束事件 | [pnjl_scan_jobs.jl](../../src/simulation/fullserver/pnjl_scan_jobs.jl)；增加尝试边界状态/期限检查及 TIMEOUT 事件，worker 行为测试通过。扫描停止边界见 R1 |
 | F7 | 输出路径校验在 Linux 上错误忽略大小写，未解析已有 symlink，且非法路径先登记再异步失败 | 同上；按平台比较路径、解析已有祖先、拒绝目录；显式非法路径登记前返回 `400 INVALID_REQUEST`。Windows 常规边界与 HTTP 响应通过，POSIX 分支待 Linux CI |

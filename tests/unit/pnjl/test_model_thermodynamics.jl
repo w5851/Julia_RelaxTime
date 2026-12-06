@@ -13,10 +13,9 @@ const PROJECT_ROOT_MT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT_MT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # ModelThermodynamics 通过 Models 间接提供
-const PNJL_MT = Models.pnjl_module()
+const PNJL_MT = Models
 const solve_mt = getproperty(PNJL_MT, :solve)
 const FixedMu_mt = getproperty(PNJL_MT, :FixedMu)
 

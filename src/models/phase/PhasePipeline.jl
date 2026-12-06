@@ -568,3 +568,20 @@ function _run_phase_pipeline_core(model_kind::Symbol=:PNJL;
         promotion_status=promotion_status,
     )
 end
+
+"""Run the requested phase analysis and record its provenance in the output directory."""
+function run_phase_pipeline(model_kind::Symbol=:PNJL;
+        output_dir::Union{Nothing,String}=nothing, run_id::Union{Nothing,String}=nothing, kwargs...)
+    if output_dir === nothing
+        output_dir = resolve_phase_output_target(model_kind;
+            profile=get(kwargs, :profile, :default), run_id, policy=get(kwargs, :policy, :processed_first)).run_dir
+    end
+    if run_id === nothing || isempty(strip(run_id))
+        run_id = basename(normpath(output_dir))
+    end
+    result = _run_phase_pipeline_core(model_kind; output_dir, run_id, kwargs...)
+    RunManifest.write_run_manifest(joinpath(output_dir, "run_manifest.json");
+        family="phase", name="phase_pipeline", schema="phase_manifest_v1", model_kind, run_id,
+        config_hash=result.config_snapshot["config_hash"], artifacts=result.artifact_paths)
+    return result
+end

@@ -16,7 +16,6 @@ using NLsolve
 using StaticArrays
 using ForwardDiff
 
-export NLsolveGapSolver
 
 @inline function _materialize_gap_kwargs(kwargs)
     return (; pairs(kwargs)...)
@@ -328,7 +327,7 @@ function solve_gap(
 
     resid = Float64(result.residual_norm)
     if !(result.f_converged && isfinite(resid) && resid <= Float64(residual_norm_max))
-        error("solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))")
+        throw(ConvergenceError("solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))"))
     end
 
     x_sol = result.zero
@@ -367,7 +366,7 @@ function solve_gap(
 
     resid = Float64(result.residual_norm)
     if !(result.f_converged && isfinite(resid) && resid <= Float64(residual_norm_max))
-        error("solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))")
+        throw(ConvergenceError("solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))"))
     end
 
     x_sol = result.zero
@@ -436,7 +435,7 @@ function solve_gap(
     end
 
     if !any_converged
-        error("solve_gap did not converge: all $(length(seeds)) seeds failed at T=$T")
+        throw(ConvergenceError("solve_gap did not converge: all $(length(seeds)) seeds failed at T=$T"))
     end
 
     return best_state
@@ -451,7 +450,7 @@ function _solve_gap_single_seed_pnjl(model, T, mu_vec, residual!, x0, s, residua
 
     resid = Float64(result.residual_norm)
     if !(result.f_converged && isfinite(resid) && resid <= Float64(residual_norm_max))
-        error("solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))")
+        throw(ConvergenceError("solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))"))
     end
 
     x_sol = result.zero

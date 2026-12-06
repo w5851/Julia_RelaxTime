@@ -27,7 +27,7 @@ end
 
 @testset "solver phase3 fixedpoint regression" begin
     model = Models.create_model(:PNJL)
-    P = Models.pnjl_module()
+    P = Models
 
     cases = [
         (

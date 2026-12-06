@@ -1,7 +1,6 @@
 using Test
 const ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
 include(joinpath(ROOT,"src","models","Models.jl"))
-Models.pnjl_module()
 files = isempty(ARGS) ? [
     "tests/unit/pnjl/test_magnetic_integrals.jl",
     "tests/unit/pnjl/test_magnetic_thermodynamics.jl",

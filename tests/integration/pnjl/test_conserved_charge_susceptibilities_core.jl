@@ -6,7 +6,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 @testset "PNJL conserved-charge susceptibilities core" begin
     cases = (

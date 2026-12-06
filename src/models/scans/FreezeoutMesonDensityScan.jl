@@ -198,9 +198,9 @@ function _solve_density_point(
             density_kwargs=(; common_density..., num_q_nodes=stable_num_q_nodes),
         )
     elseif regime === :strict_bw_stage1
-        return MesonDensityWorkflow.solve_gap_and_strict_bw_meson_density_point(
+        return MesonDensityWorkflow.solve_gap_and_meson_density_point(
             pt.T_fm,
-            pt.muB_fm / 3.0;
+            pt.muB_fm / 3.0; formulation=:strict_bw,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,
@@ -212,9 +212,9 @@ function _solve_density_point(
             ),
         )
     elseif regime === :strict_bw_stage2
-        return MesonDensityWorkflow.solve_gap_and_strict_bw_meson_density_point(
+        return MesonDensityWorkflow.solve_gap_and_meson_density_point(
             pt.T_fm,
-            pt.muB_fm / 3.0;
+            pt.muB_fm / 3.0; formulation=:strict_bw,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,
@@ -226,9 +226,9 @@ function _solve_density_point(
             ),
         )
     elseif regime === :phase_shift_current
-        return MesonDensityWorkflow.solve_gap_and_phase_shift_meson_density_point(
+        return MesonDensityWorkflow.solve_gap_and_meson_density_point(
             pt.T_fm,
-            pt.muB_fm / 3.0;
+            pt.muB_fm / 3.0; formulation=:phase_shift,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,
@@ -246,9 +246,9 @@ function _solve_density_point(
         )
     end
 
-    return MesonDensityWorkflow.solve_gap_and_phase_shift_meson_density_point(
+    return MesonDensityWorkflow.solve_gap_and_meson_density_point(
         pt.T_fm,
-        pt.muB_fm / 3.0;
+        pt.muB_fm / 3.0; formulation=:phase_shift,
         common_kwargs...,
         density_kwargs=(;
             common_density...,
@@ -440,6 +440,7 @@ function run_freezeout_meson_density_scan(;
                     continue
                 end
 
+                result = nothing
                 try
                     flavor_chemical = FlavorChemicalProfiles.flavor_mu_profile_MeV(flavor_profile, pt.muq_MeV)
                     result = _solve_density_point(
@@ -471,20 +472,18 @@ function run_freezeout_meson_density_scan(;
                     continuation_state = result.continuation_state
                     _write_success_row(io, pt, xi, freezeout_profile.profile_name, flavor_profile, flavor_chemical, chemical_profile, regime_sym, result)
                     stats[:success] += 1
-                    if progress_cb !== nothing
-                        try
-                            progress_cb((sqrt_s_NN_GeV=pt.sqrt_s_NN_GeV, T_MeV=pt.T_MeV, muB_MeV=pt.muB_MeV, xi=xi), result)
-                        catch
-                        end
-                    end
                 catch err
                     flavor_chemical = FlavorChemicalProfiles.flavor_mu_profile_MeV(flavor_profile, pt.muq_MeV)
                     _write_failure_row(io, pt, xi, freezeout_profile.profile_name, flavor_profile, flavor_chemical, chemical_profile, regime_sym, sprint(showerror, err))
+                    result = nothing
                     stats[:failure] += 1
                 end
 
                 flush(io)
                 push!(completed, key)
+                if progress_cb !== nothing && result !== nothing
+                    progress_cb((sqrt_s_NN_GeV=pt.sqrt_s_NN_GeV, T_MeV=pt.T_MeV, muB_MeV=pt.muB_MeV, xi=xi), result)
+                end
             end
         end
     end

@@ -39,7 +39,7 @@ function main(args::Vector{String})
     p_num = 16
     t_num = 6
     xi = 0.0
-    PNJL = Models.pnjl_module()
+    PNJL = Models
 
     open(output, "w") do io
         println(io, "label,T_fm,muB_fm,muQ_fm,muS_fm,V,chi1_B,chi2_B,chi3_B,chi4_B,chi1_Q,chi2_Q,chi3_Q,chi4_Q,chi1_S,chi2_S,chi3_S,chi4_S,chi11_BQ,chi11_BS,chi11_QS,C200,C020,C002,C110,C101,C011,Ssigma,kappa_sigma2")

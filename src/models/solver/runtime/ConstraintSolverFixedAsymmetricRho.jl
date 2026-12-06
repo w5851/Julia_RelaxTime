@@ -19,7 +19,7 @@ function _fixedasymrho_inner_seeds(mode, T_fm, seed_guess, mu0; single_seed::Boo
     return collect(values(uniq))
 end
 
-function _fixedasymrho_single_pass_plan(mode, T_fm, attempt_plan, mu0)
+function _fixedasymrho_single_pass_plan(mode, T_fm, attempt_plan, mu0, method)
     seeds = Dict{String, Vector{Float64}}()
     for attempt in attempt_plan, seed in _fixedasymrho_inner_seeds(mode, T_fm, attempt.seed, mu0)
         get!(seeds, _mode_seed_key(seed), seed)
@@ -27,8 +27,8 @@ function _fixedasymrho_single_pass_plan(mode, T_fm, attempt_plan, mu0)
     # All legacy inner starts remain available, but each is solved only once.
     # Canonical ordering also makes equal-quality selector ties reproducible.
     ordered = sort!(collect(values(seeds)); by=Tuple)
-    return [(; seed, method=:trust_region, use_fallback=false,
-        fallback_method=:trust_region, attempt_origin=:candidate_search) for seed in ordered]
+    return [(; seed, method, use_fallback=false,
+        fallback_method=method, attempt_origin=:candidate_search) for seed in ordered]
 end
 
 function _solve_constraint_fixedasymrho(
@@ -39,21 +39,18 @@ function _solve_constraint_fixedasymrho(
     s_target::Real;
     seed_guess::AbstractVector,
     mu0::AbstractVector=Float64[0.2, 0.2, 0.2],
-    solver_primary::AbstractGapSolver=NLsolveGapSolver(method=:newton, jacobian=:forward, xtol=1e-9, ftol=1e-9),
-    solver_secondary::Union{Nothing, AbstractGapSolver}=nothing,
     xi::Real=0.0,
     p_num::Int=24,
     t_num::Int=8,
     residual_norm_max::Real=1e-6,
     nlsolve_method::Symbol=:trust_region,
     rho0::Real,
-    enforce_physicality::Bool=false,
     physicality_check::Function=((_, _) -> true),
     work_telemetry=nothing,
     single_seed::Bool=false,
+    iterations::Int=600,
     nlsolve_kwargs...,
 )
-    _ = solver_primary, solver_secondary, nlsolve_method, enforce_physicality
 
     mode = FixedAsymmetricRho(Float64(rho_target), Float64(ud_ratio_target), Float64(s_target))
     model_kind = _model_kind_for_shared_core(model)
@@ -66,8 +63,6 @@ function _solve_constraint_fixedasymrho(
 
     candidate_seeds = _fixedasymrho_inner_seeds(mode, T_fm, seed_guess, mu0; single_seed)
 
-    nls_kwargs = Dict{Symbol,Any}(pairs(nlsolve_kwargs))
-    joint_iterations = Int(get(nls_kwargs, :iterations, 600))
     best_joint = nothing
 
     for x0 in candidate_seeds
@@ -77,19 +72,20 @@ function _solve_constraint_fixedasymrho(
                 joint_residual!,
                 x0;
                 autodiff=:forward,
-                method=:trust_region,
+                method=nlsolve_method,
                 xtol=1e-9,
                 ftol=1e-9,
-                iterations=max(joint_iterations, 300),
+                iterations=iterations,
+                nlsolve_kwargs...,
             )
         catch err
-            err isa InterruptException && rethrow()
+            is_numerical_failure(err) || rethrow()
             record_solver_exception!(work_telemetry)
             record_attempt_outcome!(work_telemetry; converged=false)
             nothing
         end
         joint === nothing && continue
-        record_nlsolve_work!(work_telemetry, joint, :trust_region)
+        record_nlsolve_work!(work_telemetry, joint, nlsolve_method)
 
         joint_solution = Float64.(joint.zero)
         joint_thermo = compute_thermo_from_solution(
@@ -143,7 +139,6 @@ function _solve_constraint_fixedasymrho(
             converged=joint_converged,
             solver_converged=Bool(joint.f_converged),
             residual_norm_max=residual_norm_max,
-            legacy_fallback_used=false,
         )
 
         if best_joint === nothing ||

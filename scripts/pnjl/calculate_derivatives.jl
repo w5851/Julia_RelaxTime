@@ -59,11 +59,10 @@ using Printf
 using Dates
 
 # 加载模块
-include(joinpath(@__DIR__, "..", "..", "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(@__DIR__, "..", "..", "src", "Constants_PNJL.jl"))
 include(joinpath(@__DIR__, "..", "..", "src", "models", "Models.jl"))
-Models.pnjl_module()
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const ThermoDerivatives = getproperty(PNJL, :ThermoDerivatives)
 
 # 单位转换

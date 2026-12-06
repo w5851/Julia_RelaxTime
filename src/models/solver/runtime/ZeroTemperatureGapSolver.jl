@@ -50,7 +50,7 @@ function _zero_temperature_nlsolve(residual!, seed, solver, residual_norm_max, i
     _record_gap_convergence!(_convergence_ref, result)
     resid = Float64(result.residual_norm)
     result.f_converged && isfinite(resid) && resid <= residual_norm_max ||
-        error("zero-temperature solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))")
+        throw(ConvergenceError("zero-temperature solve_gap did not converge (residual_norm=$resid, f_converged=$(result.f_converged))"))
     return MeanFieldState(SVector{3, Float64}(result.zero); Phi=0.0, PhiBar=0.0)
 end
 
@@ -138,7 +138,7 @@ function _solve_gap_zero_temperature(model::PNJLModel, mu_vec;
             best_state, best_omega = state, value
         end
     end
-    best_state === nothing && error(
-        "zero-temperature solve_gap found no physical local minimum from $(length(seeds)) chiral seeds")
+    best_state === nothing && throw(ConvergenceError(
+        "zero-temperature solve_gap found no physical local minimum from $(length(seeds)) chiral seeds"))
     return best_state
 end

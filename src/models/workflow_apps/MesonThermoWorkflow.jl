@@ -14,7 +14,7 @@ if !isdefined(Main, :RelaxTime)
 end
 
 using ..MesonMassWorkflow: solve_gap_and_meson_point
-using ..WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 using Main.MesonDensity: DEFAULT_PHASE_SHIFT_PHASE_CONVENTION,
                          DEFAULT_PHASE_SHIFT_REAL_AXIS_MODE,
                          meson_degeneracy,
@@ -29,10 +29,6 @@ using ..Models: create_model, default_momentum_count, default_theta_count, model
 
 export solve_meson_thermo_from_meson_point
 export solve_gap_and_meson_thermo_point
-export solve_strict_bw_meson_thermo_from_meson_point
-export solve_gap_and_strict_bw_meson_thermo_point
-export solve_phase_shift_meson_thermo_from_meson_point
-export solve_gap_and_phase_shift_meson_thermo_point
 export build_meson_thermo_contract_row
 
 @inline function _normalize_pressure_reference_mode(mode::Symbol)::Symbol
@@ -282,7 +278,7 @@ end
     ))
 end
 
-function solve_meson_thermo_from_meson_point(
+function _solve_meson_thermo_from_meson_point_stable(
     meson_point;
     pi_channel::Symbol=:pi,
     k_channel::Symbol=:K,
@@ -365,7 +361,7 @@ function solve_meson_thermo_from_meson_point(
     )
 end
 
-function solve_strict_bw_meson_thermo_from_meson_point(
+function _strict_bw_thermo_from_point(
     meson_point;
     pi_channel::Symbol=:pi,
     k_channel::Symbol=:K,
@@ -475,7 +471,7 @@ function solve_strict_bw_meson_thermo_from_meson_point(
     )
 end
 
-function solve_phase_shift_meson_thermo_from_meson_point(
+function _phase_shift_thermo_from_point(
     meson_point;
     pi_channel::Symbol=:pi,
     k_channel::Symbol=:K,
@@ -615,7 +611,7 @@ function solve_phase_shift_meson_thermo_from_meson_point(
     )
 end
 
-function solve_gap_and_meson_thermo_point(
+function _solve_gap_and_meson_thermo_point_stable(
     T_fm::Real,
     mu_fm::Real;
     thermo_kwargs::NamedTuple=(;),
@@ -667,7 +663,7 @@ function solve_gap_and_meson_thermo_point(
     return merge(meson_point, (meson_thermo=derived,))
 end
 
-function solve_gap_and_strict_bw_meson_thermo_point(
+function _gap_and_strict_bw_thermo_point(
     T_fm::Real,
     mu_fm::Real;
     thermo_kwargs::NamedTuple=(;),
@@ -675,7 +671,7 @@ function solve_gap_and_strict_bw_meson_thermo_point(
     kwargs...,
 )
     meson_point = solve_gap_and_meson_point(T_fm, mu_fm; kwargs...)
-    result = solve_strict_bw_meson_thermo_from_meson_point(meson_point; thermo_kwargs...)
+    result = _strict_bw_thermo_from_point(meson_point; thermo_kwargs...)
     if !derive_thermo
         return merge(meson_point, (strict_bw_meson_thermo=merge(result, (thermo_derivation_mode=:none,)),))
     end
@@ -723,7 +719,7 @@ function solve_gap_and_strict_bw_meson_thermo_point(
     return merge(meson_point, (strict_bw_meson_thermo=derived,))
 end
 
-function solve_gap_and_phase_shift_meson_thermo_point(
+function _gap_and_phase_shift_thermo_point(
     T_fm::Real,
     mu_fm::Real;
     thermo_kwargs::NamedTuple=(;),
@@ -733,7 +729,7 @@ function solve_gap_and_phase_shift_meson_thermo_point(
     kwargs...,
 )
     meson_point = solve_gap_and_meson_point(T_fm, mu_fm; kwargs...)
-    result = solve_phase_shift_meson_thermo_from_meson_point(meson_point; thermo_kwargs...)
+    result = _phase_shift_thermo_from_point(meson_point; thermo_kwargs...)
     if !derive_thermo
         return merge(meson_point, (phase_shift_meson_thermo=merge(result, (thermo_derivation_mode=:none,)),))
     end
@@ -791,7 +787,7 @@ function solve_gap_and_phase_shift_meson_thermo_point(
     catch err
         allow_legacy_fd_fallback || rethrow(err)
         pressure_at_temperature = T_local -> begin
-            probe = solve_gap_and_phase_shift_meson_thermo_point(
+            probe = _gap_and_phase_shift_thermo_point(
                 T_local,
                 mu_fm;
                 thermo_kwargs=thermo_kwargs,
@@ -853,6 +849,22 @@ function build_meson_thermo_contract_row(point_result)
         pressure_reference_mode=hasproperty(result, :pressure_reference_mode) ? String(Symbol(result.pressure_reference_mode)) : "",
         pressure_reference_value=hasproperty(result, :pressure_reference_value) ? Float64(result.pressure_reference_value) : 0.0,
     )
+end
+
+"""Compute meson thermo from an existing meson point using the selected formulation."""
+function solve_meson_thermo_from_meson_point(meson_point; formulation::Symbol=:stable, kwargs...)
+    formulation === :stable && return _solve_meson_thermo_from_meson_point_stable(meson_point; kwargs...)
+    formulation === :strict_bw && return _strict_bw_thermo_from_point(meson_point; kwargs...)
+    formulation === :phase_shift && return _phase_shift_thermo_from_point(meson_point; kwargs...)
+    throw(ArgumentError("formulation must be :stable, :strict_bw or :phase_shift, got $formulation"))
+end
+
+"""Compute meson thermo after solving the equilibrium and meson point using the selected formulation."""
+function solve_gap_and_meson_thermo_point(T_fm::Real, mu_fm::Real; formulation::Symbol=:stable, kwargs...)
+    formulation === :stable && return _solve_gap_and_meson_thermo_point_stable(T_fm, mu_fm; kwargs...)
+    formulation === :strict_bw && return _gap_and_strict_bw_thermo_point(T_fm, mu_fm; kwargs...)
+    formulation === :phase_shift && return _gap_and_phase_shift_thermo_point(T_fm, mu_fm; kwargs...)
+    throw(ArgumentError("formulation must be :stable, :strict_bw or :phase_shift, got $formulation"))
 end
 
 end # module

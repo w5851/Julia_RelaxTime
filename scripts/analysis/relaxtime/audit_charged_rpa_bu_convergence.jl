@@ -10,7 +10,7 @@ changed and failed algorithms remain explicit rows.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using Printf: @printf
@@ -18,8 +18,7 @@ using .Constants_PNJL: ħc_MeV_fm
 using .Models
 using .Models: solve_gap_and_meson_point,
                solve_meson_density_from_meson_point,
-               solve_strict_bw_meson_density_from_meson_point,
-               solve_phase_shift_meson_density_from_meson_point
+               solve_meson_density_from_meson_point
 using .Models.FreezeoutProfiles: load_freezeout_profile, build_freezeout_scan_points
 using .Models.FlavorChemicalProfiles: load_flavor_chemical_profile, flavor_mu_profile_fm
 using Main.RelaxTime.BUPhaseGates: bose_support_gate,
@@ -141,8 +140,8 @@ function _algorithm_density(
             num_q_nodes=n.stable_q_nodes,
         )
     elseif algorithm === :reduced_strict_bw
-        solve_strict_bw_meson_density_from_meson_point(
-            meson_point;
+        solve_meson_density_from_meson_point(
+            meson_point; formulation=:strict_bw,
             common...,
             stage=:stage1_reduced,
             qmax=n.qmax,
@@ -152,8 +151,8 @@ function _algorithm_density(
             omega_nodes=n.omega_nodes,
         )
     elseif algorithm === :q_pole_strict_bw
-        solve_strict_bw_meson_density_from_meson_point(
-            meson_point;
+        solve_meson_density_from_meson_point(
+            meson_point; formulation=:strict_bw,
             common...,
             stage=:stage2_qpole,
             qmax=n.qmax,
@@ -165,8 +164,8 @@ function _algorithm_density(
             pole_require_converged=false,
         )
     elseif algorithm === :phase_shift_bu
-        solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             common...,
             scheme=:gbu_reference,
             qmax=n.qmax,
@@ -381,7 +380,7 @@ end
 
 function main()
     output_dir = get(ENV, "MESON_CONVERGENCE_OUTPUT_DIR", DEFAULT_OUTPUT_DIR)
-    points = build_freezeout_scan_points(_sqrts_values(); profile=load_freezeout_profile(profile="default"), traversal=:sqrts_descending)
+    points = Models.build_freezeout_scan_points(_sqrts_values(); profile=Models.load_freezeout_profile(profile="default"), traversal=:sqrts_descending)
     flavor_profile = load_flavor_chemical_profile(profile=get(ENV, "MESON_CONVERGENCE_FLAVOR_PROFILE", "default"))
     low = _validate_numerics(_numerics())
     high = _validate_numerics(_numerics(refined=true))

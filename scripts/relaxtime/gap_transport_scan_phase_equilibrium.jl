@@ -192,7 +192,7 @@ function tracker_seed(tracker::LocalPhaseTracker, T_fm::Float64, muq_fm::Float64
             return Main.Models.extend_seed(tracker.previous_solution, mode)
         end
     end
-    hint = Main.Models.auto_phase_hint(T_fm, muq_fm)
+    hint = Main.Models.SeedStrategies.auto_phase_hint(T_fm, muq_fm)
     base = (hint === :quark) ? tracker.quark_seed : tracker.hadron_seed
     return Main.Models.extend_seed(base, mode)
 end

@@ -20,14 +20,14 @@ Phase E5: 对比 BU 导数形式与分部积分形式的一致性。
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(PROJECT_ROOT, "src", "models", "workflow_apps", "WorkflowParamAdapters.jl"))
+isdefined(Main, :ParameterAdapters) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "utils", "ParameterAdapters.jl"))
 include(joinpath(@__DIR__, "bu_kernel_gate_utils.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm, G_fm2, K_fm5
 using .Models: solve_gap_and_meson_point
-using .WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 using Main.GaussLegendre: gauleg
 using Main.MesonDensity: bose_distribution, meson_degeneracy
 using Main.MesonMass: ensure_quark_params_has_A

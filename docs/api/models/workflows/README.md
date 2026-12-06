@@ -1,6 +1,6 @@
 # Models 工作流主题 API
 
-本目录是 `Models` 统一入口下工作流能力的主题主目录，面向 transport workflow、meson workflow、模块访问器与参数适配层的统一治理。
+本目录是 `Models` 统一入口下工作流能力的主题主目录，说明输运、介子和相图计算的稳定调用路径。
 
 ## 阅读顺序
 
@@ -20,17 +20,14 @@
 - `Models.solve_gap_and_meson_density_point`
 - `Models.solve_gap_and_meson_thermo_point`
 - `Models.solve_gap_and_phase_shift_meson_thermo_point`
-- `Models.transport_workflow_module`
-- `Models.meson_workflow_module`
-- `Models.meson_density_workflow_module`
-- `Models.meson_thermo_workflow_module`
-- `Models.workflow_param_adapters_module`
-- `Models.pnjl_module`
+- `Models.run_scan_pipeline`
+- `Models.run_phase_pipeline`
+- `Models.run_production_phase_pipeline`
 
 ## 目录职责
 
 - [Overview.md](Overview.md)：给首次使用者的统一入口页
-- [CoreConcepts.md](CoreConcepts.md)：解释 workflow 输入分层、职责边界与模块访问器定位
+- [CoreConcepts.md](CoreConcepts.md)：解释 workflow 输入分层、职责边界与 provider 桥接
 - [generated/Exports.md](generated/Exports.md)：自动生成的公开导出索引
 
 ## 旧领域文档的关系
@@ -40,4 +37,4 @@
 - [docs/api/relaxtime/workflow/MesonDensityWorkflow.md](../../relaxtime/workflow/MesonDensityWorkflow.md) 保留为介子数密度 workflow 领域细节页
 - [MesonThermoWorkflow.md](MesonThermoWorkflow.md) 说明介子热力学 workflow 与 CSV 合同
 
-本目录不试图替代这些领域文档，而是从 `Models` 统一入口视角重新组织它们。
+本目录不替代这些领域文档，而是从 `Models` 稳定入口视角组织它们。workflow 子模块和参数适配器属于实现细节。

@@ -5,7 +5,7 @@ using Printf
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const DEFAULT_OUTPUT = joinpath(PROJECT_ROOT, "tests", "baselines", "rpnjl", "baseline_rpnjl_gap_fixedpoints_v1.csv")
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 const GAP_POINTS = [

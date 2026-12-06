@@ -11,8 +11,7 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const bulk_viscosity_coefficients = getproperty(PNJL, :bulk_viscosity_coefficients)
 const solve = getproperty(PNJL, :solve)
 const solve_with_derivatives = getproperty(PNJL, :solve_with_derivatives)

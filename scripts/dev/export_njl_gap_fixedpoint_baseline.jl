@@ -7,7 +7,7 @@ const DEFAULT_NJL_OUTPUT = joinpath(PROJECT_ROOT, "tests", "baselines", "njl", "
 const DEFAULT_NJL2_OUTPUT = joinpath(PROJECT_ROOT, "tests", "baselines", "njl", "baseline_njl2_gap_fixedpoints_v1.csv")
 
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 
 const GAP_POINTS = [
     (label="cold_mu0", T_MeV=50.0, mu_MeV=0.0),

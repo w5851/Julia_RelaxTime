@@ -6,7 +6,7 @@ QuarkDistribution (PNJLQuarkDistributions) 模块单元测试
 
 using Test
 
-const _QUARK_DISTRIBUTION_PATH_QD = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "models", "pnjl_physics", "QuarkDistribution.jl"))
+const _QUARK_DISTRIBUTION_PATH_QD = normpath(joinpath(@__DIR__, "..", "..", "..", "src", "QuarkDistribution.jl"))
 if !isdefined(Main, :PNJLQuarkDistributions)
     Base.include(Main, _QUARK_DISTRIBUTION_PATH_QD)
 end

@@ -12,7 +12,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # TrhoScan 是 Models 的子模块
 const _TS = Models.TrhoScan

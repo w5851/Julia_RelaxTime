@@ -161,15 +161,9 @@ function _existing_session_keys(path::String)
         line_number == 1 && continue
         fields = split(line, ','; limit=4)
         length(fields) >= 3 || continue
-        try
-            T = parse(Float64, fields[1])
-            rho = parse(Float64, fields[2])
-            xi = parse(Float64, fields[3])
-            push!(keys, (T, xi, rho))
-        catch
-            # A malformed historical row is left for the normal validator;
-            # it must not prevent the opt-in session from starting.
-        end
+        T, rho, xi = (tryparse(Float64, fields[i]) for i in 1:3)
+        any(isnothing, (T, rho, xi)) && continue
+        push!(keys, (T, xi, rho))
     end
     return keys
 end
@@ -854,11 +848,7 @@ function _hybrid_endpoint_candidate(stage_b, verification::RhoHybridVerification
     get(details, :endpoint_dependent, false) || return nothing
     sres = get(stage_b, :sres, SShapeResult())
     sres.has_s_shape || return nothing
-    crossings = try
-        sort!(Float64.(collect(get(details, :crossings, Float64[]))))
-    catch
-        return nothing
-    end
+    crossings = sort!(Float64.(collect(get(details, :crossings, Float64[]))))
     length(crossings) == 3 || return nothing
     all(isfinite, crossings) || return nothing
     all(diff(crossings) .> verification.comparison_epsilon) || return nothing
@@ -1180,11 +1170,7 @@ function _hybrid_endpoint_local_route(
         curve, _ = _production_session_curve_for_grid(session, T_mid, xi, verification_grid)
         current = _classify_production_curve(curve, cfg, 4, out_csv)
         details = current.maxwell.details
-        crossings = try
-            sort!(Float64.(collect(get(details, :crossings, Float64[]))))
-        catch
-            Float64[]
-        end
+        crossings = sort!(Float64.(collect(get(details, :crossings, Float64[]))))
         anchor_ok = current.status == :valid &&
             get(details, :candidate_count, 0) == 1 &&
             length(crossings) == 3 &&
@@ -1245,11 +1231,7 @@ function _hybrid_endpoint_local_route(
             curve, _ = _production_session_curve_for_grid(session, T_mid, xi, verification_grid)
             current = _classify_production_curve(curve, cfg, 4, out_csv)
             details = current.maxwell.details
-            crossings = try
-                sort!(Float64.(collect(get(details, :crossings, Float64[]))))
-            catch
-                Float64[]
-            end
+            crossings = sort!(Float64.(collect(get(details, :crossings, Float64[]))))
             candidate_ok = current.status == :valid &&
                 get(details, :candidate_count, 0) == 1 && length(crossings) == 3 &&
                 first(crossings) >= low - verification.comparison_epsilon &&

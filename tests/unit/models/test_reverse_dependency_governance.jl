@@ -22,7 +22,7 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
         joinpath(PROJECT_ROOT, "src", "models", "pnjl_physics", "PNJLMagneticModel.jl"),
         joinpath(PROJECT_ROOT, "src", "models", "derivatives", "ThermoDerivatives.jl"),
         joinpath(PROJECT_ROOT, "src", "models", "pnjl_physics", "core", "ModelThermodynamics.jl"),
-        joinpath(PROJECT_ROOT, "src", "models", "workflow_engine", "adapters", "WorkflowAdapter.jl"),
+        joinpath(PROJECT_ROOT, "src", "models", "scans", "ScanPipeline.jl"),
     ]
 
     for file in tracked_files

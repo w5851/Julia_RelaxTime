@@ -11,13 +11,12 @@
 using StaticArrays
 using Base.MathConstants: π
 
-const _CONSTANTS_PNJL_PATH = normpath(joinpath(@__DIR__, "..", "..", "constants", "Constants_PNJL.jl"))
+const _CONSTANTS_PNJL_PATH = normpath(joinpath(@__DIR__, "..", "..", "Constants_PNJL.jl"))
 if !isdefined(Main, :Constants_PNJL)
     Base.include(Main, _CONSTANTS_PNJL_PATH)
 end
 using Main.Constants_PNJL: pnjl_constants, load_config
 
-export RPNJLModel
 
 const _RPNJL_CONFIG_DIR = normpath(joinpath(@__DIR__, "..", "..", "..", "config", "models", "rpnjl"))
 

@@ -55,13 +55,14 @@ AbstractQCDModel
 
 `OneLoopIntegrals` → `PolarizationAniso`（含 `PolarizationCache`）→ `AFieldBuilder` → `EffectiveCouplings` → `MesonPropagator` → `TotalPropagator` → `MesonMass` → `MottTransition` → `DifferentialCrossSection` → `ScatteringAmplitude` → `AverageScatteringRate` → `RelaxationTime` → `TransportCoefficients`（η、ζ、σ）。
 
-## 工作流引擎（`src/models/workflow_engine/`）
+## Workflow 入口
 
-三类管线：
+- Transport、meson mass/density/thermo 的组合计算由 `src/models/workflow_apps/` 实现，通过 `Models` 的稳定函数调用。
+- `src/models/scans/` 实现 T-mu、T-rho、magnetic 等扫描；`Models.run_scan_pipeline` 为扫描结果写 manifest。
+- 相图的 research 与 production 路径由 `src/models/phase/PhasePipeline.jl` 和 `ProductionPhasePipeline.jl` 直接编排。
+- `scripts/relaxtime/run_relaxtime_orchestrator.jl` 直接编排 RelaxTime 计算；`src/` 不再回调该脚本。
 
-- **Workflow**：`solve_gap_and_transport`、`solve_gap_and_meson_point`
-- **Scan**：`run_tmu_scan`、`run_trho_scan` 由 `ScanAdapter.jl` 绑定到 `scripts/models/run_unified_scan.jl`（该入口同时承接 `scan magnetic` 与 `workflow phase` 分支）
-- **RelaxTime orchestrator**：统一的 `transport` / `cross-section` 编排
+通用 `workflow_engine/`、stage catalogs 与 `run_workflow_pipeline` 已退役。公开计算入口和实现模块的边界见 [Models workflow API](../api/models/workflows/Overview.md)。
 
 ## 配置系统（`config/`）
 

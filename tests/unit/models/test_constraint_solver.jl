@@ -14,7 +14,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # ============================================================================
 
@@ -157,7 +156,7 @@ Models.pnjl_module()
     @testset "multi-mode output contract keeps converged/iterations/residual_norm semantics" begin
         model = Models.create_model(:PNJL)
         T_fm = 100.0 / Main.Constants_PNJL.ħc_MeV_fm
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         modes = (
             Models.FixedRho(0.2),

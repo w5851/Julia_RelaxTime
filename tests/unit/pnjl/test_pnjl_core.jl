@@ -12,7 +12,6 @@ const PROJECT_ROOT_PC = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT_PC, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # PNJLCore is a submodule of Models
 const PNJLCore_mod = Models.PNJLCore

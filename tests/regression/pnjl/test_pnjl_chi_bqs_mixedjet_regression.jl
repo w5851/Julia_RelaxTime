@@ -40,7 +40,7 @@ function _load_mixedjet_rows(path::String)
 end
 
 @testset "PNJL chi_BQS mixed Taylor jet fixed-point regression" begin
-    PNJL = Models.pnjl_module()
+    PNJL = Models
     rows = _load_mixedjet_rows(MIXEDJET_BASELINE_PATH)
     @test length(rows) >= 3
 

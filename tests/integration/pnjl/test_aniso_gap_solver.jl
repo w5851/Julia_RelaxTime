@@ -6,13 +6,13 @@ using Base.MathConstants: π
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
 const PNJL_MODEL = Models.create_model(:PNJL)
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const vacuum_integral = getproperty(PNJL, :vacuum_integral)
 const calculate_energy_sum = getproperty(PNJL, :calculate_energy_sum)
 const calculate_mass_vec = getproperty(PNJL, :calculate_mass_vec)

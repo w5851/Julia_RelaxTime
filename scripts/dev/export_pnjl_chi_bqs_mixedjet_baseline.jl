@@ -36,7 +36,7 @@ end
 function main(args::Vector{String})
     output = parse_args(args)
     mkpath(dirname(output))
-    PNJL = Models.pnjl_module()
+    PNJL = Models
 
     open(output, "w") do io
         println(io, "label,T_fm,muB_fm,muQ_fm,muS_fm,xi,p_num,t_num,nB,nQ,nS,chi_BQS_mixedjet")

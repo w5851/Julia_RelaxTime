@@ -6,7 +6,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const P = Models.pnjl_module()
+const P = Models
 
 @testset "dimension-agnostic scan result adapters smoke" begin
     @testset "TmuScan adapter keeps dynamic state/mu dims" begin

@@ -3,7 +3,7 @@ using StaticArrays
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-const _CONSTANTS_PNJL_PATH = normpath(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+const _CONSTANTS_PNJL_PATH = normpath(joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 const _GAUSS_LEGENDRE_PATH = normpath(joinpath(PROJECT_ROOT, "src", "integration", "GaussLegendre.jl"))
 const _MODELS_PATH = normpath(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
@@ -19,7 +19,7 @@ end
 
 using .Models
 using Main.Constants_PNJL: ħc_MeV_fm
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 @testset "baryon susceptibilities basic finite" begin
     T_mev = 140.0

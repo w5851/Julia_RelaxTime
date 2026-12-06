@@ -112,53 +112,6 @@ end
     return [μ0, μ0, μ0]
 end
 
-@inline function _constraint_failure!(F)
-    @inbounds for i in eachindex(F)
-        F[i] = convert(eltype(F), 1e6)
-    end
-    return nothing
-end
-
-@inline function _refresh_constraint_state!(residual_fn!::Function, root)
-    tmpF = zeros(length(root))
-    residual_fn!(tmpF, root)
-    return nothing
-end
-
-function _run_outer_nlsolve(
-    residual_fn!::Function,
-    x0::AbstractVector;
-    nlsolve_method::Symbol,
-    nlsolve_kwargs...,
-)
-    res = nlsolve(
-        residual_fn!,
-        Float64.(x0);
-        autodiff=:forward,
-        method=nlsolve_method,
-        xtol=1e-9,
-        ftol=1e-9,
-        nlsolve_kwargs...,
-    )
-    _refresh_constraint_state!(residual_fn!, res.zero)
-    return res
-end
-
-@inline function _mode_outer_state_ready(
-    st_ref,
-    x_state_ref,
-    mu_vec_ref,
-    pressure_ref,
-    rho_norm_ref,
-    entropy_ref,
-    energy_ref,
-    masses_ref,
-)
-    return !(st_ref[] === nothing || x_state_ref[] === nothing || mu_vec_ref[] === nothing ||
-             pressure_ref[] === nothing || rho_norm_ref[] === nothing || entropy_ref[] === nothing ||
-             energy_ref[] === nothing || masses_ref[] === nothing)
-end
-
 @inline function _build_mode_result_from_outer_state(
     x_state,
     mu_vec,
@@ -170,7 +123,6 @@ end
     residual_norm;
     iterations::Integer,
     converged::Bool,
-    legacy_fallback_used::Bool=false,
     solver_converged::Union{Nothing,Bool}=nothing,
     residual_norm_max::Union{Nothing,Real}=nothing,
 )
@@ -187,7 +139,6 @@ end
         masses=masses,
         iterations=Int(iterations),
         residual_norm=residual_norm,
-        legacy_fallback_used=legacy_fallback_used,
     )
     convergence = residual_norm_max === nothing ? SolverConvergence() :
         _convergence_from_candidate(result; solver_converged, residual_norm_max,
@@ -630,71 +581,4 @@ function _build_default_seed_candidates(mode, seed_guess::AbstractVector)
     end
 
     return seeds
-end
-
-function _solve_gap_with_outer_fallback(
-    model::AbstractQCDModel,
-    T_fm,
-    μ_input;
-    st_prev,
-    seed_guess,
-    solver_primary::AbstractGapSolver,
-    solver_secondary::Union{Nothing, AbstractGapSolver},
-    residual_norm_max::Real,
-    xi,
-    p_num::Int,
-    t_num::Int,
-    thermo_quadrature_policy::Symbol=:tensor_gauss,
-    thermo_quadrature_rtol::Float64=1e-8,
-    thermo_quadrature_atol::Float64=1e-10,
-    thermo_quadrature_maxevals::Int=10^7,
-)
-    initial_guess = if st_prev === nothing
-        Float64.(seed_guess)
-    else
-        Vector{Float64}(state_vector(st_prev))
-    end
-
-    try
-        return solve_gap(
-            model,
-            T_fm,
-            μ_input;
-            solver_backend=:models,
-            solver=solver_primary,
-            initial_guess=initial_guess,
-            residual_norm_max=residual_norm_max,
-            xi=xi,
-            p_num=p_num,
-            t_num=t_num,
-            thermo_quadrature_policy=thermo_quadrature_policy,
-            thermo_quadrature_rtol=thermo_quadrature_rtol,
-            thermo_quadrature_atol=thermo_quadrature_atol,
-            thermo_quadrature_maxevals=thermo_quadrature_maxevals,
-        )
-    catch err
-        err isa InterruptException && rethrow()
-        solver_secondary === nothing && return nothing
-        try
-            return solve_gap(
-                model,
-                T_fm,
-                μ_input;
-                solver_backend=:models,
-                solver=solver_secondary,
-                initial_guess=initial_guess,
-                residual_norm_max=residual_norm_max,
-                xi=xi,
-                p_num=p_num,
-                t_num=t_num,
-                thermo_quadrature_policy=thermo_quadrature_policy,
-                thermo_quadrature_rtol=thermo_quadrature_rtol,
-                thermo_quadrature_atol=thermo_quadrature_atol,
-                thermo_quadrature_maxevals=thermo_quadrature_maxevals,
-            )
-        catch err2
-            err2 isa InterruptException && rethrow()
-            return nothing
-        end
-    end
 end

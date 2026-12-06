@@ -4,7 +4,7 @@ using DelimitedFiles
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+include(joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "integration", "GaussLegendre.jl"))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
@@ -16,9 +16,8 @@ if !isdefined(Main, :PNJL)
     if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-    Models.pnjl_module()
 end
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 @testset "TrhoScan defaults" begin
     rho_defaults = PNJL.build_default_rho_grid()

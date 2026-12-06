@@ -6,7 +6,7 @@ end
 
 const _PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 const _MODELS_SCRIPT = joinpath(_PROJECT_ROOT, "src", "models", "Models.jl")
-const _CONSTANTS_SCRIPT = joinpath(_PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl")
+const _CONSTANTS_SCRIPT = joinpath(_PROJECT_ROOT, "src", "Constants_PNJL.jl")
 
 isfile(_MODELS_SCRIPT) || error("Models script missing: $(_MODELS_SCRIPT)")
 isfile(_CONSTANTS_SCRIPT) || error("Constants script missing: $(_CONSTANTS_SCRIPT)")

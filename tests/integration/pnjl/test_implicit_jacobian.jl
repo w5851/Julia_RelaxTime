@@ -11,8 +11,7 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const solve_with_derivatives = getproperty(PNJL, :solve_with_derivatives)
 const gap_conditions = getproperty(PNJL, :gap_conditions)
 const GapParams = getproperty(PNJL, :GapParams)

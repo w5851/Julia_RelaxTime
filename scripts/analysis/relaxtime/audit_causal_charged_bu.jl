@@ -8,7 +8,7 @@ using CSV, JSON3, SHA
 const ROOT = normpath(joinpath(@__DIR__,"..","..",".."))
 const SOURCES = [@__FILE__; [joinpath(ROOT,"src","relaxtime",n*".jl") for n in
     ("CausalSpectralBubble","OneLoopIntegrals","ChargedRPAKernel","ChargedRPAProvider","AFieldBuilder","ChargedPhaseBackend","BUPhaseGates")];
-    joinpath(ROOT,"src","models","pnjl_physics","QuarkDistribution.jl")]
+    joinpath(ROOT,"src","QuarkDistribution.jl")]
 hashfile(p) = bytes2hex(sha256(read(p)))
 const SOURCE_HASHES = Dict(relpath(p,ROOT)=>hashfile(p) for p in SOURCES)
 isdefined(Main,:RelaxTime) || Base.include(Main,joinpath(ROOT,"src","relaxtime","RelaxTime.jl"))

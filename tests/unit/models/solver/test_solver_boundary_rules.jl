@@ -101,7 +101,6 @@ const GOVERNANCE_SYMBOLS = [
 
 const RUNTIME_SYMBOLS = [
     "_solve_constraint_fixedmu",
-    "_solve_constraint_fixedrho",
     "_solve_constraint_fixedentropy",
     "_solve_constraint_fixedsigma",
     "_solve_constraint_fixedasymrho",
@@ -114,7 +113,6 @@ const RUNTIME_SYMBOLS = [
     "_compute_fixedmu_candidate",
     "_fixedrho_runtime_config_from_kwargs",
     "_fixedentropy_runtime_config_from_kwargs",
-    "_solve_gap_with_outer_fallback",
     "_compute_mode_thermo_quantities",
     "_compose_mode_residual_norm",
     "_build_mode_result_from_outer_state",

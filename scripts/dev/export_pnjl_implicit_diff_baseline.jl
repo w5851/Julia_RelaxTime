@@ -37,7 +37,7 @@ function main(args::Vector{String})
     output = parse_args(args)
     mkpath(dirname(output))
 
-    PNJL = Models.pnjl_module()
+    PNJL = Models
     p_num = 24
     t_num = 6
     xi = 0.0

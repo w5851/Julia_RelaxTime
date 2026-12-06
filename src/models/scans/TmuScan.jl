@@ -327,11 +327,7 @@ function run_tmu_scan(;
 
                     # 进度回调
                     if progress_cb !== nothing
-                        try
-                            progress_cb((T=T, mu=mu, xi=xi), result)
-                        catch
-                            # ignore callback errors
-                        end
+                        progress_cb((T=T, mu=mu, xi=xi), result)
                     end
                 end
             end

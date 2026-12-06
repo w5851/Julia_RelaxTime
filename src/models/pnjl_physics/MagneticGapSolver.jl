@@ -382,7 +382,8 @@ function _magnetic_stability(
         tol = 1e-7 * scale
         all(real(v) > tol for v in λ) && return :local_minimum
         return :saddle_or_maximum
-    catch
+    catch err
+        is_numerical_failure(err) || rethrow()
         return :unknown
     end
 end

@@ -1,7 +1,7 @@
 using Test
 
 if !isdefined(Main, :ParameterTypes)
-    Base.include(Main, joinpath(@__DIR__, "..", "..", "..", "src", "types", "ParameterTypes.jl"))
+    Base.include(Main, joinpath(@__DIR__, "..", "..", "..", "src", "ParameterTypes.jl"))
 end
 if !isdefined(Main, :ParameterAdapters)
     Base.include(Main, joinpath(@__DIR__, "..", "..", "..", "src", "utils", "ParameterAdapters.jl"))

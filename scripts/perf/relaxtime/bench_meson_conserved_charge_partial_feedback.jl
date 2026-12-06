@@ -8,7 +8,7 @@ outer Newton loop cannot obtain zero-cost hits from a previous sample.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 include(joinpath(PROJECT_ROOT, "scripts", "analysis", "relaxtime", "meson_conserved_charge_feedback_utils.jl"))
 include(joinpath(PROJECT_ROOT, "scripts", "analysis", "relaxtime", "meson_conserved_charge_feedback_runtime.jl"))

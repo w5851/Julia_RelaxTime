@@ -16,13 +16,13 @@ Phase E5: 剖面化输出 BU 相位与相位函数权重。
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(PROJECT_ROOT, "src", "models", "workflow_apps", "WorkflowParamAdapters.jl"))
+isdefined(Main, :ParameterAdapters) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "utils", "ParameterAdapters.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm, G_fm2, K_fm5
 using .Models: solve_gap_and_meson_point
-using .WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 using Main.MesonDensity: bose_distribution
 using Main.MesonMass: ensure_quark_params_has_A
 using Main.EffectiveCouplings: calculate_G_from_A, calculate_effective_couplings

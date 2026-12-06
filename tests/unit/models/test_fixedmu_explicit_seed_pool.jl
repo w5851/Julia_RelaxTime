@@ -11,7 +11,7 @@ end
         μ_fm=0.0,options...,iterations=0)
     @test_throws ArgumentError Main.Models.solve_gap(model,1.1,0.0;
         initial_guess=seed,p_num=12,t_num=6,iterations=0)
-    @test_throws ErrorException Main.Models.solve_gap(model,1.1,0.0;
+    @test_throws Main.NumericalErrors.ConvergenceError Main.Models.solve_gap(model,1.1,0.0;
         initial_guess=seed,p_num=12,t_num=6,iterations=1)
     limited=Main.Models.solve_constraint(model,Main.Models.FixedMu(),1.1;
         μ_fm=0.0,options...,iterations=1)

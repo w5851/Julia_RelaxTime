@@ -73,7 +73,8 @@ function _detect_crossover_peak(T_min::Float64, T_max::Float64,
 			probe = evaluate_point(T; order=1, var_idx=var_idx, need_rho=false)
 			push!(derivs, probe.d1)
 			push!(abs_derivs, abs(probe.d1))
-		catch
+		catch err
+		    is_numerical_failure(err) || rethrow()
 			push!(derivs, NaN)
 			push!(abs_derivs, NaN)
 		end
@@ -115,8 +116,8 @@ function _detect_crossover_peak(T_min::Float64, T_max::Float64,
 		c = b + ϕ * (a - b)
 		d = a - ϕ * (a - b)
 
-		fc = try abs(evaluate_point(c; order=1, var_idx=var_idx, need_rho=false).d1) catch; NaN end
-		fd = try abs(evaluate_point(d; order=1, var_idx=var_idx, need_rho=false).d1) catch; NaN end
+		fc = try abs(evaluate_point(c; order=1, var_idx=var_idx, need_rho=false).d1) catch err; is_numerical_failure(err) || rethrow(); NaN end
+		fd = try abs(evaluate_point(d; order=1, var_idx=var_idx, need_rho=false).d1) catch err; is_numerical_failure(err) || rethrow(); NaN end
 
 		(isnan(fc) || isnan(fd)) && break
 		if fc > fd
@@ -127,7 +128,7 @@ function _detect_crossover_peak(T_min::Float64, T_max::Float64,
 	end
 
 	T_crossover = (a + b) / 2
-	final_probe = try evaluate_point(T_crossover; order=1, var_idx=var_idx, need_rho=true) catch; nothing end
+	final_probe = try evaluate_point(T_crossover; order=1, var_idx=var_idx, need_rho=true) catch err; is_numerical_failure(err) || rethrow(); nothing end
 	final_deriv = final_probe === nothing ? NaN : final_probe.d1
 	final_rho = final_probe === nothing ? nothing : final_probe.rho
 
@@ -269,7 +270,8 @@ function _detect_crossover_inflection(T_min::Float64, T_max::Float64,
 			probe = evaluate_point(T; order=2, var_idx=var_idx, need_rho=false)
 			push!(d1_vals, probe.d1)
 			push!(d2_vals, probe.d2)
-		catch
+		catch err
+		    is_numerical_failure(err) || rethrow()
 			push!(d1_vals, NaN)
 			push!(d2_vals, NaN)
 		end
@@ -323,7 +325,7 @@ function _detect_crossover_inflection(T_min::Float64, T_max::Float64,
 	refine = _refine_inflection_brent(eval_d2, T1, T2, f1, f2, Float64(tol), max_iter)
 	T_crossover = refine.root
 	iterations = refine.iterations
-	final_probe = try evaluate_point(T_crossover; order=2, var_idx=var_idx, need_rho=true) catch; nothing end
+	final_probe = try evaluate_point(T_crossover; order=2, var_idx=var_idx, need_rho=true) catch err; is_numerical_failure(err) || rethrow(); nothing end
 	final_d1 = final_probe === nothing ? NaN : final_probe.d1
 	final_d2 = final_probe === nothing ? NaN : final_probe.d2
 	final_rho = final_probe === nothing ? nothing : final_probe.rho

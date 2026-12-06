@@ -32,7 +32,7 @@ stack_tool_environment!("benchmark")
 using BenchmarkTools
 using Printf
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm

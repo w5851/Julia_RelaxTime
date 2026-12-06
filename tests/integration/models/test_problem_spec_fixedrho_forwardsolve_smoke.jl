@@ -16,7 +16,7 @@ end
         mode,
         90.0 / 197.327;
         problem_spec=spec,
-        seed_guess=Models.pnjl_module().HADRON_SEED_8,
+        seed_guess=Models.HADRON_SEED_8,
         p_num=8,
         t_num=4,
         residual_norm_max=1e-6,

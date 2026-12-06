@@ -56,13 +56,13 @@ end
     cfg = joinpath(outdir, "orchestrator_smoke_cfg.toml")
     _write_lightweight_cfg(cfg)
 
-    cmd_transport = `julia --project=. $ORCH_PATH transport --config $cfg --outdir $outdir --resume`
+    cmd_transport = `$(Base.julia_cmd()) --project=. $ORCH_PATH transport --config $cfg --outdir $outdir --resume`
     run(cmd_transport)
     @test isfile(joinpath(outdir, "run_manifest.json"))
     @test isfile(joinpath(outdir, "effective_config.json"))
     @test isfile(joinpath(outdir, "consumption_report.json"))
 
-    cmd_xs = `julia --project=. $ORCH_PATH cross-section --config $cfg --outdir $outdir --processes udtoud`
+    cmd_xs = `$(Base.julia_cmd()) --project=. $ORCH_PATH cross-section --config $cfg --outdir $outdir --processes udtoud`
     run(cmd_xs)
     @test isfile(joinpath(outdir, "run_manifest.json"))
     @test isfile(joinpath(outdir, "effective_config.json"))
@@ -72,6 +72,6 @@ end
     open(fallback_file, "w") do io
         write(io, "[{\"event\":\"bulk_fallback\",\"point\":\"T=150,muB=0,xi=0.0\"}]")
     end
-    cmd_fail = `julia --project=. $ORCH_PATH transport --config $cfg --outdir $outdir --fail-on-fallback`
+    cmd_fail = `$(Base.julia_cmd()) --project=. $ORCH_PATH transport --config $cfg --outdir $outdir --fail-on-fallback`
     @test_throws Base.ProcessFailedException run(cmd_fail)
 end

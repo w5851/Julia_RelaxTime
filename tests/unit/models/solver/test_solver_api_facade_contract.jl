@@ -21,7 +21,7 @@ end
 
         raw = Models.solve_constraint(model, fixedmu, T_fm;
             μ_fm=μ_fm,
-            seed_guess=copy(Models.pnjl_module().HADRON_SEED_5),
+            seed_guess=copy(Models.HADRON_SEED_5),
             p_num=8,
             t_num=4,
             residual_norm_max=1e-6,

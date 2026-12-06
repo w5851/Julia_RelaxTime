@@ -16,7 +16,7 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 include(joinpath(@__DIR__, "combined_meson_density_scan_contract.jl"))
 using .CombinedMesonDensityScanContract: CombinedOptions, OUTPUT_COLUMNS, parse_args
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using Dates
@@ -150,8 +150,8 @@ function _solve_density_for_regime(regime::Symbol, meson_point, common_density, 
         )
     elseif regime === :strict_bw_stage1 || regime === :strict_bw_stage2
         stage = regime === :strict_bw_stage2 ? :stage2_qpole : opts.strict_bw_stage
-        return Models.solve_strict_bw_meson_density_from_meson_point(
-            meson_point;
+        return Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:strict_bw,
             common_density...,
             stage=stage,
             qmax=opts.qmax,
@@ -162,8 +162,8 @@ function _solve_density_for_regime(regime::Symbol, meson_point, common_density, 
             gamma_zero_tol=opts.gamma_zero_tol,
         )
     elseif regime === :phase_shift_current
-        return Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        return Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             common_density...,
             scheme=:current,
             qmax=opts.qmax,
@@ -181,8 +181,8 @@ function _solve_density_for_regime(regime::Symbol, meson_point, common_density, 
         )
     end
 
-    return Models.solve_phase_shift_meson_density_from_meson_point(
-        meson_point;
+    return Models.solve_meson_density_from_meson_point(
+        meson_point; formulation=:phase_shift,
         common_density...,
         scheme=:gbu_reference,
         qmax=opts.qmax,

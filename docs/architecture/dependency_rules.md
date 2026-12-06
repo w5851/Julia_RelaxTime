@@ -40,11 +40,12 @@
 - 机读规则位于 `config/ci/dependency_policy.toml`，门禁为 `scripts/dev/check_dependency_policy.jl`。
 - 决策背景和重新评估条件见 [ADR-0006](../decisions/0006-isolate-optional-numerical-oracles.md)。
 
-## Models 入口契约联动
+## Models public API
 
-- `Models` 统一求解接口契约见：`docs/architecture/models_solver_contract.md`。
-- 新增公开求解入口时，除依赖规则外，还应运行：
-  - `julia --project=. scripts/dev/check_models_entry_contract.jl`
+- `src/models/exports_public.jl` 是 `Models` 稳定导出的唯一声明来源。
+- 高层 workflow 与 scan 入口的实现归 `src/models/entrypoints.jl` 及相应领域模块所有。
+- 修改公开入口时同步更新 `docs/api/` 和生成的导出索引，并运行受影响的行为测试与文档一致性检查。
+- 不再维护基于源码文本匹配的 Models 入口契约脚本；入口行为由实际 API 和测试覆盖。
 
 ## world-age 动态调用边界
 

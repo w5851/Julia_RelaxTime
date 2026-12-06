@@ -33,7 +33,6 @@ end
     end
 
     @testset "PNJLModel 是 AbstractPNJLModel" begin
-        Models.pnjl_module()
         m = Models.create_model(:PNJL)
         @test m isa Models.AbstractPNJLModel
         @test m isa Models.AbstractNJLModel

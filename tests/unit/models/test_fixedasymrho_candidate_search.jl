@@ -11,11 +11,11 @@ end
     seeds = M.get_all_seeds(M.MultiSeed(), [T], mode)
     mu0 = [0.2, 0.2, 0.2]
     plan = [(; seed) for seed in vcat(seeds, seeds)]
-    flattened = M._fixedasymrho_single_pass_plan(mode, T, plan, mu0)
+    flattened = M._fixedasymrho_single_pass_plan(mode, T, plan, mu0, :trust_region)
     expected = Set(Tuple(s) for a in plan for s in M._fixedasymrho_inner_seeds(mode, T, a.seed, mu0))
     @test Set(Tuple(a.seed) for a in flattened) == expected
     @test length(flattened) == length(expected)
-    @test M._fixedasymrho_single_pass_plan(mode, T, reverse(plan), mu0) == flattened
+    @test M._fixedasymrho_single_pass_plan(mode, T, reverse(plan), mu0, :trust_region) == flattened
     @test all(a.method === :trust_region for a in flattened)
     for a in flattened
         @test M._fixedasymrho_inner_seeds(mode, T, a.seed, mu0; single_seed=true) == [a.seed]

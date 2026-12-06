@@ -1,8 +1,8 @@
 using Test
 using JSON3
 
-if !isdefined(Main, :Models)
-    include("../../../src/models/Models.jl")
+if !isdefined(@__MODULE__, :RelaxtimeOrchestrator)
+    include("../../../scripts/relaxtime/run_relaxtime_orchestrator.jl")
 end
 
 function _first_data_run_id(path::String)
@@ -63,11 +63,11 @@ sqrt_s_list_MeV = [500.0]
     return path
 end
 
-@testset "relaxtime orchestrator pipeline runner smoke" begin
+@testset "relaxtime orchestrator output contract" begin
     outdir = mktempdir()
     cfg_dir = mktempdir()
     cfg = _write_minimal_cross_section_config(joinpath(cfg_dir, "smoke_cfg.toml"))
-    result = Models.run_relaxtime_orchestrator_pipeline(
+    result = RelaxtimeOrchestrator.run_orchestrator(
         :cross_section;
         config_path=cfg,
         outdir=outdir,
@@ -99,10 +99,10 @@ end
     @test String(manifest.pipeline.run_id) == String(result.run_id)
 end
 
-@testset "relaxtime orchestrator pipeline default output dir" begin
+@testset "relaxtime orchestrator default output dir" begin
     cfg_dir = mktempdir()
     cfg = _write_minimal_cross_section_config(joinpath(cfg_dir, "default_cfg.toml"))
-    result = Models.run_relaxtime_orchestrator_pipeline(
+    result = RelaxtimeOrchestrator.run_orchestrator(
         :cross_section;
         config_path=cfg,
         processes=["ud_to_ud"],
@@ -129,12 +129,12 @@ end
     @test String(manifest.pipeline.run_id) == String(result.run_id)
 end
 
-@testset "relaxtime orchestrator pipeline strict cross-section keeps transport overrides isolated" begin
+@testset "relaxtime orchestrator strict cross-section keeps transport overrides isolated" begin
     outdir = mktempdir()
     cfg_dir = mktempdir()
     cfg = _write_strict_cross_section_config(joinpath(cfg_dir, "strict_cfg.toml"))
 
-    result = Models.run_relaxtime_orchestrator_pipeline(
+    result = RelaxtimeOrchestrator.run_orchestrator(
         :cross_section;
         config_path=cfg,
         outdir=outdir,

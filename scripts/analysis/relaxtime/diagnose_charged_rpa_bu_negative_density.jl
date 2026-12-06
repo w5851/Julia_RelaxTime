@@ -17,10 +17,10 @@ is changed.
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(PROJECT_ROOT, "src", "models", "workflow_apps", "WorkflowParamAdapters.jl"))
+isdefined(Main, :ParameterAdapters) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "utils", "ParameterAdapters.jl"))
 
 using .Models
-using .WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 using Printf: @sprintf
 using Main.Constants_PNJL: ħc_MeV_fm
 using Main.RelaxTime.GaussLegendre: gauleg

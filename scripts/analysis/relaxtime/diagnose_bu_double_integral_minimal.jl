@@ -16,14 +16,14 @@ Phase E3: 各向同性 (xi = 0) 下的最小 BU 双积分试探。
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(PROJECT_ROOT, "src", "models", "workflow_apps", "WorkflowParamAdapters.jl"))
+isdefined(Main, :ParameterAdapters) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "utils", "ParameterAdapters.jl"))
 include(joinpath(PROJECT_ROOT, "src", "integration", "GaussLegendre.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm, G_fm2, K_fm5
 using .Models: solve_gap_and_meson_point
-using .WorkflowParamAdapters: normalize_quark_params, normalize_thermo_params
+using Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params
 using .GaussLegendre: gauleg
 using Main.MesonMass: ensure_quark_params_has_A
 using Main.MesonDensity: phase_shift_meson_density_summary

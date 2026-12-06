@@ -7,7 +7,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const P = Models.pnjl_module()
+const P = Models
 
 @testset "solver dimension-agnostic contract" begin
     @testset "legacy compat APIs removed" begin

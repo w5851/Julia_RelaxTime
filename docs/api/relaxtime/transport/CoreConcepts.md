@@ -6,7 +6,7 @@
 
 ## 为什么 provider 不放在 Models 主题正文里
 
-`transport_provider`、`TransportProvider`、`prepare_transport_provider` 由 `Models` 导出，但它们解决的问题不是“如何从 `Models` 启动业务流程”，而是：
+`transport_provider`、`TransportProvider`、`prepare_transport_provider` 位于 `Models` 的实现层。它们解决的问题不是“如何从 `Models` 启动业务流程”，而是：
 
 - transport 积分层需要哪些最小物理函数
 - workflow 如何把平衡态结果注入这些函数

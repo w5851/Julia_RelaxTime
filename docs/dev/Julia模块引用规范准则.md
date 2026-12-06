@@ -48,7 +48,8 @@ using Main.ParameterTypes: QuarkParams, ThermoParams
 常用入口：
 
 ```sh
-julia --project=. scripts/dev/check_models_entry_contract.jl
+julia --project=. scripts/dev/check_script_entrypoints.jl
+julia --project=. scripts/dev/check_docs_consistency.jl
 ```
 
 具体测试选择见 [命令参考](agent_command_reference.md) 与 [测试治理](testing_governance.md)。

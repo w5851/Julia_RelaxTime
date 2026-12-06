@@ -13,7 +13,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # ============================================================================
 
@@ -33,7 +32,7 @@ Models.pnjl_module()
         m = Models.create_model(:PNJL)
         mode = Models.FixedMu()
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_5)
+        seed = copy(Models.HADRON_SEED_5)
 
         default_path = Models.solve_constraint(
             m,
@@ -64,7 +63,7 @@ Models.pnjl_module()
         m = Models.create_model(:PNJL)
         mode = Models.FixedMu()
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_5)
+        seed = copy(Models.HADRON_SEED_5)
 
         @test_throws ArgumentError Models.solve_constraint(
             m,
@@ -97,8 +96,8 @@ Models.pnjl_module()
         mode_fixedmu = Models.FixedMu()
         mode_entropy = Models.FixedEntropy(0.5)
         T_fm = 100.0 / 197.327
-        seed_mu = copy(Models.pnjl_module().HADRON_SEED_5)
-        seed_entropy = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed_mu = copy(Models.HADRON_SEED_5)
+        seed_entropy = copy(Models.HADRON_SEED_8)
 
         @test_throws ArgumentError Models.solve(m, mode_fixedmu, T_fm, 0.0;
             seed_guess=seed_mu,
@@ -270,7 +269,7 @@ Models.pnjl_module()
     @testset "non-FixedMu solve supports semantic bridge kwargs" begin
         mode = Models.FixedEntropy(0.5)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         result = Models.solve(mode, T_fm;
             seed_guess=seed,
@@ -289,7 +288,7 @@ Models.pnjl_module()
     @testset "non-FixedMu solve_multi supports semantic bridge kwargs" begin
         mode = Models.FixedAsymmetricRho(0.05, 1.0, 0.0)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         result = Models.solve_multi(mode, T_fm;
             seed_candidates=(seed,),
@@ -308,7 +307,7 @@ Models.pnjl_module()
     @testset "ThermoPostprocess unified helpers are available" begin
         model = Models.create_model(:PNJL)
         T_fm = 100.0 / 197.327
-        seed5 = copy(Models.pnjl_module().HADRON_SEED_5)
+        seed5 = copy(Models.HADRON_SEED_5)
         solution = Float64[seed5..., 0.0, 0.0, 0.0]
 
         thermo = Models.compute_thermo_from_solution(
@@ -318,7 +317,7 @@ Models.pnjl_module()
             xi=0.0,
             p_num=8,
             t_num=4,
-            rho0_scale=Models.pnjl_module().ρ0,
+            rho0_scale=Models.ρ0,
         )
         residual_norm = Models.compute_residual_norm_from_solution(
             model,
@@ -346,7 +345,7 @@ Models.pnjl_module()
     @testset "SolverRuntimeConfig typed parsers for FixedRho/FixedEntropy" begin
         model = Models.create_model(:PNJL)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         rho_mode = Models.FixedRho(1.0)
         rho_kwargs = Dict{Symbol,Any}(
@@ -362,7 +361,7 @@ Models.pnjl_module()
         entropy_kwargs = Dict{Symbol,Any}(
             :seed_guess => seed,
             :residual_norm_max => 1e-6,
-            :rho0 => Models.pnjl_module().ρ0,
+            :rho0 => Models.ρ0,
         )
         entropy_cfg = Models._fixedentropy_runtime_config_from_kwargs(entropy_mode, entropy_kwargs)
         @test entropy_cfg isa Models.FixedEntropyRuntimeConfig
@@ -410,7 +409,7 @@ Models.pnjl_module()
         model = Models.create_model(:PNJL)
         mode = Models.FixedEntropy(0.5)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         default_result = Models.solve(model, mode, T_fm;
             seed_strategy=Models.DefaultSeed(seed, seed, :hadron),
@@ -424,7 +423,7 @@ Models.pnjl_module()
             seed_guess=seed,
             seed_candidates=(seed,),
             semantic_mode=:ground_state,
-            rho0=Models.pnjl_module().ρ0,
+            rho0=Models.ρ0,
             p_num=16,
             t_num=6,
             residual_norm_max=1e-6,
@@ -444,7 +443,7 @@ Models.pnjl_module()
         model = Models.create_model(:PNJL)
         mode = Models.FixedSigma(10.0)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         default_result = Models.solve(model, mode, T_fm;
             seed_strategy=Models.DefaultSeed(seed, seed, :hadron),
@@ -458,7 +457,7 @@ Models.pnjl_module()
             seed_guess=seed,
             seed_candidates=(seed,),
             semantic_mode=:ground_state,
-            rho0=Models.pnjl_module().ρ0,
+            rho0=Models.ρ0,
             p_num=16,
             t_num=6,
             residual_norm_max=1e-6,
@@ -478,7 +477,7 @@ Models.pnjl_module()
         model = Models.create_model(:PNJL)
         mode = Models.FixedRho(1.0)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
         seed_strategy = Models.DefaultSeed(seed, seed, :hadron)
         bridge_seed = Models.get_seed(seed_strategy, [T_fm], mode)
 
@@ -513,7 +512,7 @@ Models.pnjl_module()
         model = Models.create_model(:PNJL)
         mode = Models.FixedAsymmetricRho(0.05, 1.0, 0.0)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         default_result = Models.solve(model, mode, T_fm;
             seed_strategy=Models.DefaultSeed(seed, seed, :hadron),
@@ -528,7 +527,7 @@ Models.pnjl_module()
             seed_guess=seed,
             seed_candidates=(seed,),
             semantic_mode=:ground_state,
-            rho0=Models.pnjl_module().ρ0,
+            rho0=Models.ρ0,
             p_num=8,
             t_num=4,
             iterations=120,

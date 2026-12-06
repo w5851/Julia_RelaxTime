@@ -8,12 +8,12 @@ const BASELINE_FILE = MAGNETIC_SCOPE == "nightly" ?
     "baseline_pnjl_magnetic_fixedpoints_smoke_v1.csv"
 const MAGNETIC_BASELINE_PATH = joinpath(PROJECT_ROOT, "tests", "baselines", "pnjl", BASELINE_FILE)
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function _load_rows(path::String)
     isfile(path) || error("baseline CSV not found: $path")

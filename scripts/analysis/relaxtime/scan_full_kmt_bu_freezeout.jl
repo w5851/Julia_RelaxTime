@@ -11,7 +11,7 @@ equations or the PNJL grand potential in this script.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 include(joinpath(@__DIR__, "meson_conserved_charge_feedback_utils.jl"))
 include(joinpath(@__DIR__, "meson_conserved_charge_feedback_runtime.jl"))

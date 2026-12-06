@@ -13,9 +13,8 @@ const PROJECT_ROOT_PI = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT_PI, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
-const PNJL_PI = Models.pnjl_module()
+const PNJL_PI = Models
 const cached_nodes_pi = Models.cached_nodes  # Models 导出的包装函数
 const calculate_log_sum_pi = Models.PNJLIntegrals.calculate_log_sum
 

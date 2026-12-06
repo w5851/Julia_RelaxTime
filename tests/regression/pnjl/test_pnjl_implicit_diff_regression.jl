@@ -33,7 +33,7 @@ end
 
 @testset "PNJL implicit diff regression" begin
     rows = _load_rows(IMPLICIT_BASELINE_PATH)
-    PNJL = Models.pnjl_module()
+    PNJL = Models
     p_num = 24
     t_num = 6
     xi = 0.0

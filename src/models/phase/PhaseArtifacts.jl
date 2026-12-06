@@ -324,7 +324,8 @@ function _load_summary(path::String)
     isfile(path) || return nothing
     try
         return JSON3.read(read(path, String))
-    catch
+    catch err
+        err isa ArgumentError || rethrow()
         return nothing
     end
 end

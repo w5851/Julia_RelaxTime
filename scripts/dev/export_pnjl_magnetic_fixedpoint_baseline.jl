@@ -7,9 +7,8 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const DEFAULT_SMOKE_OUTPUT = joinpath(PROJECT_ROOT, "tests", "baselines", "pnjl", "baseline_pnjl_magnetic_fixedpoints_smoke_v1.csv")
 const DEFAULT_NIGHTLY_OUTPUT = joinpath(PROJECT_ROOT, "tests", "baselines", "pnjl", "baseline_pnjl_magnetic_fixedpoints_nightly_v1.csv")
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
 using .Models: calculate_magnetic_number_densities,
                calculate_magnetic_omega_components,
@@ -17,7 +16,7 @@ using .Models: calculate_magnetic_number_densities,
                default_magnetic_config,
                magnetic_nmax_convergence_report
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function parse_args(args::Vector{String})
     scope = :smoke

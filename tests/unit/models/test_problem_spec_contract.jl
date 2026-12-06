@@ -3,7 +3,7 @@ using Test
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
 if !isdefined(Main, :Constants_PNJL)
-    include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+    isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 end
 
 if !isdefined(Main, :Models)
@@ -37,60 +37,6 @@ end
             @test spec.hard_rules isa AbstractVector
             @test spec.selector isa Function
         end
-    end
-
-    @testset "problem spec extra constraints shell contract" begin
-        @test isdefined(Models, :ExtraConstraints)
-        @test isdefined(Models, :default_extra_constraints)
-
-        mode = Models.FixedEntropy(0.5)
-        spec = Models.build_problem_spec(mode)
-        @test hasproperty(spec, :extra_constraints)
-
-        ec = spec.extra_constraints
-        @test ec isa Models.ExtraConstraints
-
-        seed = [-1.5, -1.5, -2.1, 0.2, 0.2, 1.5, 1.5, 1.5]
-        @test ec.seed_extend(seed, mode) == Float64.(seed)
-        @test ec.feasible((; converged=true), (;), mode)
-
-        residual_vec = zeros(Float64, 0)
-        ec.residual!(residual_vec, Float64[], Float64[], (;), mode)
-        @test isempty(residual_vec)
-    end
-
-    @testset "problem spec extra constraints hooks are wired in forward_solve" begin
-        model = Models.create_model(:PNJL)
-        mode = Models.FixedEntropy(0.5)
-        T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
-
-        seed_extend_calls = Ref(0)
-        ec = Models.ExtraConstraints(
-            (F, x, theta, cfg, mode) -> nothing,
-            (candidate, params, mode) -> false,
-            (seed_vec, mode) -> begin
-                seed_extend_calls[] += 1
-                return Float64.(seed_vec)
-            end,
-        )
-
-        spec = Models.build_problem_spec(mode)
-        solved = spec.forward_solve(
-            model,
-            T_fm;
-            extra_constraints=ec,
-            seed_guess=seed,
-            rho0=0.16,
-            p_num=8,
-            t_num=4,
-            residual_norm_max=1e-6,
-            iterations=120,
-        )
-
-        @test seed_extend_calls[] >= 1
-        @test solved.hard_constraint_ok == false
-        @test :extra_constraint_failed in solved.failed_constraints
     end
 
     @testset "fixedrho spec conditions and forward solve are wired" begin
@@ -163,7 +109,7 @@ end
         model = Models.create_model(:PNJL)
         mode = Models.FixedRho(0.0)
         spec = Models.build_problem_spec(mode)
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
         for xi in (-0.5, 0.0, 0.5)
             result = try
                 spec.forward_solve(
@@ -190,45 +136,12 @@ end
         end
     end
 
-    @testset "fixedrho forward_solve accepts extra_constraints hook" begin
-        model = Models.create_model(:PNJL)
-        mode = Models.FixedRho(0.2)
-        spec = Models.build_problem_spec(mode)
-        T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
-
-        seed_extend_calls = Ref(0)
-        ec = Models.ExtraConstraints(
-            (F, x, theta, cfg, mode) -> nothing,
-            (candidate, params, mode) -> false,
-            (seed_vec, mode) -> begin
-                seed_extend_calls[] += 1
-                return Float64.(seed_vec)
-            end,
-        )
-
-        solved = spec.forward_solve(
-            model,
-            T_fm;
-            extra_constraints=ec,
-            seed_guess=seed,
-            p_num=8,
-            t_num=4,
-            residual_norm_max=1e-6,
-            iterations=120,
-        )
-
-        @test seed_extend_calls[] >= 1
-        @test solved.hard_constraint_ok == false
-        @test :extra_constraint_failed in solved.failed_constraints
-    end
-
     @testset "fixedrho forward_solve accepts joint-solve flag" begin
         model = Models.create_model(:PNJL)
         mode = Models.FixedRho(0.2)
         spec = Models.build_problem_spec(mode)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         result = spec.forward_solve(
             model,
@@ -270,7 +183,7 @@ end
         mode = Models.FixedRho(0.2)
         spec = Models.build_problem_spec(mode)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         result = spec.forward_solve(
             model,
@@ -355,7 +268,7 @@ end
         model = Models.create_model(:PNJL)
         mode = Models.FixedEntropy(0.5)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         auto_spec = Models.solve_constraint(
             model,
@@ -432,7 +345,7 @@ end
     @testset "build_problem_spec non-rho forward_solve exposes governed metadata" begin
         model = Models.create_model(:PNJL)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         modes = (
             Models.FixedEntropy(0.5),
@@ -456,12 +369,10 @@ end
             @test solved isa NamedTuple
             @test haskey(solved, :selection_reason)
             @test haskey(solved, :candidate_count)
-            @test haskey(solved, :legacy_fallback_used)
             @test haskey(solved, :governed_selected_method)
             @test haskey(solved, :governed_selected_quality)
             @test haskey(solved, :governed_fallback_used)
             @test haskey(solved, :selection_score)
-            @test solved.legacy_fallback_used isa Bool
             @test solved.governed_selected_method isa Symbol
             @test solved.governed_selected_quality isa Symbol
             @test solved.governed_fallback_used isa Bool
@@ -471,45 +382,10 @@ end
         end
     end
 
-    @testset "non-rho forward_solve supports allow_legacy_fallback toggle" begin
-        model = Models.create_model(:PNJL)
-        T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
-
-        modes = (
-            Models.FixedEntropy(0.5),
-            Models.FixedSigma(10.0),
-            Models.FixedAsymmetricRho(0.05, 1.0, 0.0),
-        )
-
-        for mode in modes
-            spec = Models.build_problem_spec(mode)
-            solved = spec.forward_solve(
-                model,
-                T_fm;
-                seed_guess=seed,
-                rho0=0.16,
-                p_num=8,
-                t_num=4,
-                residual_norm_max=1e-6,
-                iterations=120,
-                nlsolve_method=:newton,
-                trust_region_fallback=false,
-                allow_legacy_fallback=false,
-            )
-
-            @test solved isa NamedTuple
-            @test haskey(solved, :legacy_fallback_used)
-            @test solved.legacy_fallback_used isa Bool
-            @test haskey(solved, :governed_fallback_used)
-            @test solved.governed_fallback_used == false
-        end
-    end
-
     @testset "non-rho forward_solve keeps trust_region method_rescue attempt" begin
         model = Models.create_model(:PNJL)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         modes = (
             Models.FixedEntropy(0.5),
@@ -564,7 +440,7 @@ end
         mode = Models.FixedEntropy(0.5)
         spec = Models.build_problem_spec(mode)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         ground = spec.forward_solve(
             model,
@@ -629,7 +505,7 @@ end
         model = Models.create_model(:PNJL)
         mode = Models.FixedEntropy(0.5)
         T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         selector_calls_spec = Ref(0)
         selector_spec = candidates -> begin
@@ -673,38 +549,29 @@ end
         @test selector_calls_solver[] == 1
     end
 
-    @testset "fixedasymrho forward_solve accepts extra_constraints hook" begin
+    @testset "joint options control NLsolve" begin
         model = Models.create_model(:PNJL)
-        mode = Models.FixedAsymmetricRho(0.05, 1.0, 0.0)
-        spec = Models.build_problem_spec(mode)
-        T_fm = 100.0 / 197.327
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
-
-        seed_extend_calls = Ref(0)
-        ec = Models.ExtraConstraints(
-            (F, x, theta, cfg, mode) -> nothing,
-            (candidate, params, mode) -> false,
-            (seed_vec, mode) -> begin
-                seed_extend_calls[] += 1
-                return Float64.(seed_vec)
-            end,
-        )
-
-        solved = spec.forward_solve(
-            model,
-            T_fm;
-            extra_constraints=ec,
-            seed_guess=seed,
-            rho0=0.16,
-            p_num=8,
-            t_num=4,
-            residual_norm_max=1e-6,
-            iterations=120,
-        )
-
-        @test seed_extend_calls[] >= 1
-        @test solved.hard_constraint_ok == false
-        @test :extra_constraint_failed in solved.failed_constraints
+        T = 150.0 / Main.Constants_PNJL.ħc_MeV_fm
+        seed = [0.02, 0.02, 0.03, 0.5, 0.5, 0.3, 0.3, 0.3]
+        for mode in (Models.FixedEntropy(1.0), Models.FixedSigma(16.0),
+                     Models.FixedAsymmetricRho(0.2, 1.0, 0.0),
+                     Models.FixedMuBConservedCharges(0.9), Models.FixedRho(0.2))
+            opts = (; seed_guess=seed, p_num=8, t_num=4, nlsolve_method=:newton,
+                trust_region_fallback=false, iterations=1)
+            result = Models.solve_constraint(model, mode, T; opts...)
+            @test 0 <= result.iterations <= 1
+            @test_throws ArgumentError Models.solve_constraint(model, mode, T; opts..., nlsolve_method=:bad)
+            @test_throws ArgumentError Models.solve_constraint(model, mode, T; opts..., iterations=-1)
+            @test_throws ArgumentError Models.solve_constraint(model, mode, T; opts..., enforce_physicality=false)
+            @test_throws ArgumentError Models.solve_constraint(model, mode, T; opts..., mass_positive_constraint=false)
+            @test_throws ArgumentError Models.solve_constraint(model, mode, T; opts..., solver_primary=Models.NLsolveGapSolver())
+        end
+        telemetry = Models.SolverWorkTelemetry()
+        result = Models.solve_constraint(model, Models.FixedAsymmetricRho(0.2, 1.0, 0.0), T;
+            seed_guess=seed, p_num=8, t_num=4, nlsolve_method=:newton, iterations=1,
+            fixedasymrho_seed_policy=:single_pass, evaluate_all_attempts=true, work_telemetry=telemetry)
+        @test result.governed_selected_method === :newton
+        @test 0 <= result.iterations <= 1
     end
 
     @testset "build_conditions schema path parity for non-rho modes" begin

@@ -9,7 +9,7 @@ const CEP_REFERENCE_PATH = joinpath(
     "accepted", "tables", "cep_boundary_accepted_phase_map_v1.csv",
 )
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using Main.Constants_PNJL: ħc_MeV_fm
@@ -77,7 +77,7 @@ function main(args::Vector{String})
     parsed = parse_args(args)
     output = parsed.output
     mkpath(dirname(output))
-    PNJL = Models.pnjl_module()
+    PNJL = Models
 
     open(output, "w") do io
         println(io, "label,T_fm,muB_fm,xi,p_num,t_num,order,chi_B_taylordiff")

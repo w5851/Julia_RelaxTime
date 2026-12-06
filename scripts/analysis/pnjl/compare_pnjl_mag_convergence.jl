@@ -23,10 +23,9 @@ const OUTPUT_DIR = joinpath(
 )
 const EXTERNAL_HC_MEV_FM = 197.33
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function _parse_float(value::AbstractString)
     return parse(Float64, strip(value))

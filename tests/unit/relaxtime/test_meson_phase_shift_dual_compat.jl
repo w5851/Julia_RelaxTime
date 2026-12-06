@@ -3,7 +3,7 @@ using ForwardDiff
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-const _CONSTANTS_PATH = normpath(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+const _CONSTANTS_PATH = normpath(joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 if !isdefined(Main, :Constants_PNJL)
     Base.include(Main, _CONSTANTS_PATH)
 end

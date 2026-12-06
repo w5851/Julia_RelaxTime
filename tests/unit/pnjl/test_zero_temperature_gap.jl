@@ -83,7 +83,7 @@ end
         finite = Models.solve_gap(model, 0.0, 0.0; initial_guess=seed, solver=finite_solver)
         @test maximum(abs, Models.gap_residual(model, finite, 0.0, 0.0)) < 1e-9
         convergence_ref = Ref{Union{Nothing,Bool}}(nothing)
-        @test_throws ErrorException Models.solve_gap(model, 0.0, 0.0;
+        @test_throws Main.NumericalErrors.ConvergenceError Models.solve_gap(model, 0.0, 0.0;
             initial_guess=[-0.1, -0.1, -0.1], solver, iterations=1, _convergence_ref=convergence_ref)
         @test convergence_ref[] === false
     end

@@ -12,7 +12,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const MagneticConfig = getproperty(PNJL, :MagneticConfig)
 const coupling_GB = getproperty(PNJL, :coupling_GB)
 const MAGNETIC_EB_MIN_FM2 = getproperty(PNJL, :MAGNETIC_EB_MIN_FM2)

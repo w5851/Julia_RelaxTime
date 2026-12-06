@@ -3,7 +3,7 @@ using Test
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
 if !isdefined(Main, :Constants_PNJL)
-    include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+    isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 end
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))

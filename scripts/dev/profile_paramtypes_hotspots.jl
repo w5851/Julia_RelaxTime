@@ -79,14 +79,13 @@ function main()
 
     tau_one = (u=1.0, d=1.0, s=1.0, ubar=1.0, dbar=1.0, sbar=1.0)
     tc_cfg = TransportCoefficients.TransportIntegrationConfig(p_nodes=8, p_max=8.0, cos_nodes=4)
-    tc_req = TransportCoefficients.TransportRequest(q_struct, t_struct; tau=tau_one, integration=tc_cfg)
 
-    TransportCoefficients.transport_coefficients(tc_req)
+    TransportCoefficients.transport_coefficients(q_struct, t_struct; tau=tau_one, config=tc_cfg)
     TransportCoefficients.transport_coefficients(
-        (m=tc_req.quark.m, μ=tc_req.quark.μ),
-        (T=tc_req.thermo.T, Φ=tc_req.thermo.Φ, Φbar=tc_req.thermo.Φbar, ξ=tc_req.thermo.ξ);
-        tau=tc_req.tau,
-        config=tc_req.integration,
+        q_nt,
+        t_nt;
+        tau=tau_one,
+        config=tc_cfg,
     )
 
     rt_rates_sample = (
@@ -167,20 +166,20 @@ function main()
         nothing
     end, n_solve)
 
-    tc_req_acc = Ref(0.0)
-    tc_req_us = avg_elapsed_us(() -> begin
-        out = TransportCoefficients.transport_coefficients(tc_req)
-        tc_req_acc[] += out.eta + out.sigma
+    tc_struct_acc = Ref(0.0)
+    tc_struct_us = avg_elapsed_us(() -> begin
+        out = TransportCoefficients.transport_coefficients(q_struct, t_struct; tau=tau_one, config=tc_cfg)
+        tc_struct_acc[] += out.eta + out.sigma
         nothing
     end, n_tc)
 
     tc_manual_nt_acc = Ref(0.0)
     tc_manual_nt_us = avg_elapsed_us(() -> begin
         out = TransportCoefficients.transport_coefficients(
-            (m=tc_req.quark.m, μ=tc_req.quark.μ),
-            (T=tc_req.thermo.T, Φ=tc_req.thermo.Φ, Φbar=tc_req.thermo.Φbar, ξ=tc_req.thermo.ξ);
-            tau=tc_req.tau,
-            config=tc_req.integration,
+            q_nt,
+            t_nt;
+            tau=tau_one,
+            config=tc_cfg,
         )
         tc_manual_nt_acc[] += out.eta + out.sigma
         nothing
@@ -223,7 +222,7 @@ function main()
     println("A_from_equilibrium(struct): ", round(A_struct_us; digits=4))
     println("A_from_equilibrium(nt):     ", round(A_nt_us; digits=4))
     println("equilibrium solve baseline: ", round(solve_us; digits=4))
-    println("transport_coeff(req struct): ", round(tc_req_us; digits=4))
+    println("transport_coeff(struct): ", round(tc_struct_us; digits=4))
     println("transport_coeff(explicit nt): ", round(tc_manual_nt_us; digits=4))
     println("relaxation_times(struct, existing): ", round(rt_struct_us; digits=4))
     println("relaxation_times(nt, existing):     ", round(rt_nt_us; digits=4))
@@ -233,7 +232,7 @@ function main()
     println("normalize(nt) / A(nt):         ", round(share_norm_nt_vs_A; digits=4))
     println("normalize(struct) / solve:     ", round(share_norm_struct_vs_solve; digits=4))
     println("normalize(nt) / solve:         ", round(share_norm_nt_vs_solve; digits=4))
-    println("transport(req)/transport(explicit nt): ", round(tc_req_us / tc_manual_nt_us; digits=4))
+    println("transport(struct)/transport(named tuple): ", round(tc_struct_us / tc_manual_nt_us; digits=4))
     println("relaxation(struct)/relaxation(nt): ", round(rt_struct_us / rt_nt_us; digits=4))
 
     println("\n=== Suggested Next Targets ===")

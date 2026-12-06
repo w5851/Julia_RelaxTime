@@ -5,7 +5,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 const _MDW = Models.MesonDensityWorkflow
 
@@ -13,17 +12,9 @@ const _MDW = Models.MesonDensityWorkflow
     @testset "接口存在" begin
         @test isdefined(_MDW, :solve_meson_density_from_meson_point)
         @test isdefined(_MDW, :solve_gap_and_meson_density_point)
-        @test isdefined(_MDW, :solve_strict_bw_meson_density_from_meson_point)
-        @test isdefined(_MDW, :solve_gap_and_strict_bw_meson_density_point)
-        @test isdefined(_MDW, :solve_phase_shift_meson_density_from_meson_point)
-        @test isdefined(_MDW, :solve_gap_and_phase_shift_meson_density_point)
         @test isdefined(_MDW, :solve_phase_shift_derivative_reference_from_meson_point)
         @test _MDW.solve_meson_density_from_meson_point isa Function
         @test _MDW.solve_gap_and_meson_density_point isa Function
-        @test _MDW.solve_strict_bw_meson_density_from_meson_point isa Function
-        @test _MDW.solve_gap_and_strict_bw_meson_density_point isa Function
-        @test _MDW.solve_phase_shift_meson_density_from_meson_point isa Function
-        @test _MDW.solve_gap_and_phase_shift_meson_density_point isa Function
         @test _MDW.solve_phase_shift_derivative_reference_from_meson_point isa Function
     end
 
@@ -52,6 +43,9 @@ const _MDW = Models.MesonDensityWorkflow
         @test density.n_pi > 0.0
         @test density.n_K > 0.0
         @test 0.0 < density.kpi_ratio < 1.0
+        @test_throws ArgumentError Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:unknown,
+        )
     end
 
     @testset "strict BW 入口复用 meson workflow 主链" begin
@@ -70,8 +64,8 @@ const _MDW = Models.MesonDensityWorkflow
             mass_kwargs=(iterations=20,),
         )
 
-        density = Models.solve_strict_bw_meson_density_from_meson_point(
-            meson_point;
+        density = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:strict_bw,
             qmax=12.0,
             q_nodes=16,
             omega_min=0.06,
@@ -79,9 +73,9 @@ const _MDW = Models.MesonDensityWorkflow
             omega_nodes=16,
         )
 
-        full = Models.solve_gap_and_strict_bw_meson_density_point(
+        full = Models.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:strict_bw,
             xi=0.0,
             mesons=(:pi, :K),
             mixed_branch_align=:strict_sign_binding,
@@ -127,8 +121,8 @@ const _MDW = Models.MesonDensityWorkflow
             mass_kwargs=(iterations=20,),
         )
 
-        density = Models.solve_strict_bw_meson_density_from_meson_point(
-            meson_point;
+        density = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:strict_bw,
             stage=:stage2_qpole,
             qmax=12.0,
             q_nodes=4,
@@ -256,17 +250,17 @@ const _MDW = Models.MesonDensityWorkflow
             mass_kwargs=(iterations=20,),
         )
 
-        density = Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        density = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             qmax=12.0,
             q_nodes=16,
             omega_max=10.0,
             omega_nodes=16,
         )
 
-        full = Models.solve_gap_and_phase_shift_meson_density_point(
+        full = Models.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:phase_shift,
             xi=0.0,
             mesons=(:pi, :K),
             mixed_branch_align=:strict_sign_binding,
@@ -310,16 +304,16 @@ const _MDW = Models.MesonDensityWorkflow
             mass_kwargs=(iterations=20,),
         )
 
-        current = Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        current = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             scheme=:current,
             qmax=12.0,
             q_nodes=12,
             omega_max=10.0,
             omega_nodes=12,
         )
-        gbu = Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        gbu = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             scheme=:gbu_reference,
             qmax=12.0,
             q_nodes=12,
@@ -327,9 +321,9 @@ const _MDW = Models.MesonDensityWorkflow
             omega_nodes=12,
         )
 
-        full = Models.solve_gap_and_phase_shift_meson_density_point(
+        full = Models.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:phase_shift,
             xi=0.0,
             mesons=(:pi, :K),
             mixed_branch_align=:strict_sign_binding,
@@ -405,8 +399,8 @@ const _MDW = Models.MesonDensityWorkflow
             mass_kwargs=(iterations=20,),
         )
 
-        mu0 = Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        mu0 = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             scheme=:gbu_reference,
             qmax=12.0,
             q_nodes=12,
@@ -417,8 +411,8 @@ const _MDW = Models.MesonDensityWorkflow
             d_pi=1,
             d_K=1,
         )
-        mu100 = Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        mu100 = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             scheme=:gbu_reference,
             qmax=12.0,
             q_nodes=12,
@@ -453,8 +447,8 @@ const _MDW = Models.MesonDensityWorkflow
             mass_kwargs=(iterations=20,),
         )
 
-        density = Models.solve_phase_shift_meson_density_from_meson_point(
-            meson_point;
+        density = Models.solve_meson_density_from_meson_point(
+            meson_point; formulation=:phase_shift,
             scheme=:gbu_reference,
             qmax=4.0,
             q_nodes=4,

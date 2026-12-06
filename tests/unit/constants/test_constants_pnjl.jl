@@ -10,7 +10,7 @@
 using Test
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+include(joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 # 不使用 using，避免导出符号污染 Main 作用域（会与后续测试文件冲突）
 const _CP = Constants_PNJL
 

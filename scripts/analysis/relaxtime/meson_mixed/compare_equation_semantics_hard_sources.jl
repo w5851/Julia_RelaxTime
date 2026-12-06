@@ -1,5 +1,5 @@
 if !isdefined(Main, :Constants_PNJL)
-    include(joinpath(@__DIR__, "..", "..", "..", "..", "src", "constants", "Constants_PNJL.jl"))
+    isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(@__DIR__, "..", "..", "..", "..", "src", "Constants_PNJL.jl"))
 end
 
 if !isdefined(Main, :Models)

@@ -220,7 +220,8 @@ end
 @inline function _normalize_seed_pool(seed_input, key::Symbol)::Vector{Vector{Float64}}
     raw = try
         collect(seed_input)
-    catch
+    catch err
+        err isa MethodError && err.f === iterate || rethrow()
         throw(ArgumentError("$(key) must be an iterable of AbstractVector, got $(typeof(seed_input))"))
     end
     seeds = Vector{Vector{Float64}}(undef, length(raw))
@@ -538,7 +539,8 @@ function solve(model::AbstractPNJLModel, mode::FixedMu, T_fm::Real, μ_fm::Real;
             residual_norm_max=opts.residual_norm_max,
             forwarded...,
         )
-    catch
+    catch err
+        is_numerical_failure(err) || rethrow()
         return single
     end
 end

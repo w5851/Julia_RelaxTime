@@ -57,7 +57,6 @@ Models.omega(model::OmegaFailureProbe, x, T, mu; kwargs...) = throw(model.except
     end
 
     @testset "gap_state_dim PNJL=5" begin
-        Models.pnjl_module()
         m = Models.create_model(:PNJL)
         @test Models.gap_state_dim(m) == 5
     end

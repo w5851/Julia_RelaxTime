@@ -99,7 +99,8 @@ function solve_weighted_block_fallback(mode::FixedAsymmetricRho, T_fm::Real;
                     method=cfg.method,
                     iterations=cfg.iterations,
                 )
-            catch
+            catch err
+                is_numerical_failure(err) || rethrow()
                 nothing
             end
             stage === nothing && continue
@@ -123,7 +124,8 @@ function solve_weighted_block_fallback(mode::FixedAsymmetricRho, T_fm::Real;
                         trust_region_fallback=true,
                         residual_norm_max=residual_norm_max,
                         nlsolve_kwargs...)
-                catch
+                catch err
+                    is_numerical_failure(err) || rethrow()
                     nothing
                 end
                 if early_result !== nothing && early_result.converged
@@ -151,7 +153,8 @@ function solve_weighted_block_fallback(mode::FixedAsymmetricRho, T_fm::Real;
             trust_region_fallback=true,
             residual_norm_max=residual_norm_max,
             nlsolve_kwargs...)
-    catch
+    catch err
+        is_numerical_failure(err) || rethrow()
         nothing
     end
 

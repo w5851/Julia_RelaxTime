@@ -5,7 +5,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 const Λ_INV_FM = Main.Constants_PNJL.Λ_inv_fm
 
 const _MTW = Models.MesonThermoWorkflow
@@ -14,10 +13,12 @@ const _MTW = Models.MesonThermoWorkflow
     @testset "接口存在" begin
         @test isdefined(_MTW, :solve_meson_thermo_from_meson_point)
         @test isdefined(_MTW, :solve_gap_and_meson_thermo_point)
-        @test isdefined(_MTW, :solve_strict_bw_meson_thermo_from_meson_point)
-        @test isdefined(_MTW, :solve_gap_and_strict_bw_meson_thermo_point)
-        @test isdefined(_MTW, :solve_phase_shift_meson_thermo_from_meson_point)
-        @test isdefined(_MTW, :solve_gap_and_phase_shift_meson_thermo_point)
+        @test !isdefined(_MTW, :solve_strict_bw_meson_thermo_from_meson_point)
+        @test !isdefined(_MTW, :solve_gap_and_strict_bw_meson_thermo_point)
+        @test !isdefined(_MTW, :solve_phase_shift_meson_thermo_from_meson_point)
+        @test !isdefined(_MTW, :solve_gap_and_phase_shift_meson_thermo_point)
+        @test isdefined(Models, :solve_gap_and_strict_bw_meson_thermo_point)
+        @test isdefined(Models, :solve_gap_and_phase_shift_meson_thermo_point)
         @test isdefined(_MTW, :build_meson_thermo_contract_row)
     end
 
@@ -49,6 +50,9 @@ const _MTW = Models.MesonThermoWorkflow
         @test row.channel_set == "pi,K"
         @test row.thermo_derivation_mode == "omega_total_ad"
         @test row.P_meson ≈ thermo.P_meson rtol=1e-12
+        @test_throws ArgumentError Models.solve_meson_thermo_from_meson_point(
+            point; formulation=:unknown,
+        )
     end
 
     @testset "strict BW meson thermo workflow uses omega_total AD" begin

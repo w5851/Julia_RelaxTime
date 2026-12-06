@@ -10,17 +10,10 @@
 
 - [../../../reference/formula/relaxtime/transport/Transport_EndToEnd_Pipeline.md](../../../reference/formula/relaxtime/transport/Transport_EndToEnd_Pipeline.md)
 
-## 与 `run_relaxtime_orchestrator_pipeline` 的关系（入口职责边界）
-
-- `solve_gap_and_transport`（本页）是 **单点 transport workflow** 入口：关注一个 `(T_fm, mu_fm, xi)` 点上的平衡态 + 输运系数求解与参数契约。
-- `Models.run_relaxtime_orchestrator_pipeline(:cross_section; ...)` 是 **任务级编排入口**：面向跨配置、跨流程的 orchestrator 执行（例如截面批处理、配置合并校验、产物与 manifest 归档）。
-- 二者边界：
-  - transport workflow 负责物理求解链路与输入优先级；
-  - orchestrator pipeline 负责命令编排、工件落盘、消费报告与运行治理元数据。
-
-因此，当目标是“算一个 transport 点并拿到 `(eta, zeta, sigma)`”，优先本页入口；当目标是“跑编排命令并管理成套产物/manifest”，优先 orchestrator pipeline 入口。
-
 ## 入口
+
+- `Models.solve_gap_and_transport` 是单点 transport workflow 入口，处理一个 `(T_fm, mu_fm, xi)` 点上的平衡态与输运系数。
+- RelaxTime 批处理由 `scripts/relaxtime/run_relaxtime_orchestrator.jl` 直接编排，不经 `src/` 回调脚本。
 
 ### `solve_gap_and_transport`
 
@@ -95,8 +88,8 @@ solve_gap_and_transport(T_fm, mu_fm; xi=0.0, compute_tau=false, K_coeffs=nothing
 ## 示例
 
 ```julia
-include("src/models/workflow_apps/TransportWorkflow.jl")
-using .TransportWorkflow
+include("src/models/Models.jl")
+using .Models
 
 T = 0.15
 mu = 0.0
@@ -105,7 +98,7 @@ xi = 0.2
 # 例：外部提供常数 τ（fm）
 tau0 = (u=1.0, d=1.0, s=1.0, ubar=1.0, dbar=1.0, sbar=1.0)
 
-res = solve_gap_and_transport(
+res = Models.solve_gap_and_transport(
     T,
     mu;
     xi=xi,
@@ -119,7 +112,7 @@ res = solve_gap_and_transport(
 )
 
 # 例：显式关闭能量直通（强制优先用 provider 的 *_distribution_aniso）
-res2 = solve_gap_and_transport(
+res2 = Models.solve_gap_and_transport(
   T,
   mu;
   xi=xi,

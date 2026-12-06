@@ -9,6 +9,7 @@
 """
 
 using StaticArrays
+using Main.PNJLQuarkDistributions: _pnjl_quark_distribution_core, _pnjl_antiquark_distribution_core
 
 if !isdefined(@__MODULE__, :ValidationUtils)
     include(joinpath(@__DIR__, "..", "..", "utils", "ValidationUtils.jl"))
@@ -23,7 +24,6 @@ const _pnjl_model_log_sum = PNJLCore.calculate_log_sum
 @inline _pnjl_default_thermal_policy(T) =
     iszero(PNJLCore.PNJLIntegrals._primal_float(T)) ? :rs_reduced_adaptive : :tensor_gauss
 
-export PNJLModel
 
 """采用 RS 各向异性分布自变量的 PNJL 模型（参数通过 `PNJLCore.PNJLParams` 注入）。
 

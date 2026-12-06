@@ -181,14 +181,9 @@ function load_completed_keys3(path::AbstractString; digits::Integer=6)
             isempty(strip(line)) && continue
             cols = split(line, ',')
             length(cols) < 3 && continue
-            try
-                a = parse(Float64, strip(cols[1]))
-                b = parse(Float64, strip(cols[2]))
-                c = parse(Float64, strip(cols[3]))
-                push!(completed, key3(a, b, c; digits=digits))
-            catch
-                # ignore malformed lines
-            end
+            a, b, c = (tryparse(Float64, strip(cols[i])) for i in 1:3)
+            any(isnothing, (a, b, c)) && continue
+            push!(completed, key3(a, b, c; digits=digits))
         end
     end
     return completed

@@ -2,14 +2,25 @@
 
 本文档从 `Models` 统一入口视角描述 meson density workflow。底层实现位于 `src/models/workflow_apps/MesonDensityWorkflow.jl`，领域细节页保留在 `docs/api/relaxtime/workflow/MesonDensityWorkflow.md`。
 
-## 首选入口
+## 统一入口
 
-- `Models.solve_meson_density_from_meson_point`
-- `Models.solve_gap_and_meson_density_point`
-- `Models.solve_strict_bw_meson_density_from_meson_point`
-- `Models.solve_gap_and_strict_bw_meson_density_point`
-- `Models.solve_phase_shift_meson_density_from_meson_point`
-- `Models.solve_gap_and_phase_shift_meson_density_point`
+后处理签名：
+
+`Models.solve_meson_density_from_meson_point(meson_point; formulation::Symbol=:stable, kwargs...)`
+
+完整 workflow 签名：
+
+`Models.solve_gap_and_meson_density_point(T_fm::Real, mu_fm::Real; formulation::Symbol=:stable, density_kwargs::NamedTuple=(;), kwargs...)`
+
+两者都通过 `formulation` 选择 `:stable`、`:strict_bw` 或 `:phase_shift`，默认
+`:stable`。后处理入口将 `kwargs` 传给所选密度核；完整入口将 `density_kwargs`
+传给密度核，并把其余 `kwargs` 传给 `Models.solve_gap_and_meson_point`。
+完整入口的 `T_fm`、`mu_fm` 使用 `fm^-1`。
+
+迁移期间，`Models.solve_strict_bw_meson_density_from_meson_point`、
+`Models.solve_gap_and_strict_bw_meson_density_point` 及对应的
+`solve_phase_shift_*_meson_density*` 限定名仍可调用；它们只转发到统一入口并选择相应
+`formulation`，不作为单独导出的入口。
 
 ## `solve_meson_density_from_meson_point`
 
@@ -26,22 +37,18 @@ FixedMu source 时，应先用 `Models.solve_meson_point_from_equilibrium` 构�
 
 ## `solve_gap_and_meson_density_point`
 
-这是完整闭环入口：先求平衡态与介子谱，再在其返回值上追加 `meson_density` 字段。
+这是完整闭环入口：先求平衡态与介子谱，再追加所选口径对应的密度字段。
 
 它适合：
 
 - 调用方只有 `(T_fm, mu_fm, xi)`，想直接得到介子质量与稳定粒子极限数密度
 - 希望脚本只走 `Models` 统一入口，而不是直接 include workflow 实现文件
 
-## `solve_strict_bw_meson_density_from_meson_point`
+## `formulation = :strict_bw`
 
-这是 strict BW workflow 的后处理入口。它继续只消费
-`Models.solve_gap_and_meson_point` 的返回值，但把稳定粒子极限替换为 reduced strict BW 双积分后处理。
-
-它适合：
-
-- 已经拿到 `meson_results`，想在同一点上继续算有限宽度极点近似下的 `n_pi`、`n_K`、`K/π`
-- 保持 workflow 唯一入口，不让 strict BW 又退回到脚本层私有实现
+传入 `formulation=:strict_bw` 后，后处理入口只消费已有 meson point；完整入口追加
+`strict_bw_meson_density` 字段。该口径用于在同一点上计算有限宽度近似下的
+`n_pi`、`n_K` 和 `K/π`。
 
 当前口径：
 
@@ -59,20 +66,11 @@ FixedMu source 时，应先用 `Models.solve_meson_point_from_equilibrium` 构�
 其中 `stage2_qpole` 会在 `q` 网格上逐点重解复极点 `z_p(q)`，并按严格口径对
 `\omega \in [0,\omega_{\max}]` 执行 BW 双积分。
 
-## `solve_gap_and_strict_bw_meson_density_point`
+## `formulation = :phase_shift`
 
-这是 reduced strict BW 版本的完整闭环入口：先求平衡态与介子谱，再追加
-`strict_bw_meson_density` 字段。
-
-## `solve_phase_shift_meson_density_from_meson_point`
-
-这是当前 Phase E3 最小 BU 相移双积分的后处理入口。它仍然只消费
-`Models.solve_gap_and_meson_point` 的返回值，但把稳定粒子极限替换为相移双积分后处理。
-
-它适合：
-
-- 已经拿到 `meson_results`，想在同一点上继续算当前最小口径下的 `n_pi`、`n_K`、`K/π`
-- 保持 workflow 唯一入口，不让分析脚本直接拼接 `quark_params` / `thermo_params` / 相移积分
+传入 `formulation=:phase_shift` 后，后处理入口执行当前 Phase E3 最小 BU 相移双积分；
+完整入口追加 `phase_shift_meson_density` 字段。它避免调用方直接拼接
+`quark_params`、`thermo_params` 与相移积分。
 
 当前默认口径：
 
@@ -130,33 +128,28 @@ BU2020/temp7 审计相关参数：
   - 按 temp7 审计通过的 reconstructed diagnostic 口径删除 `K_plus` 低能 anomalous 分支
   - 只影响相移 density kernel 的 no-anomalous 对照，不改变 FixedMu 默认分支选择
 
-## `solve_gap_and_phase_shift_meson_density_point`
-
-这是相移双积分版本的完整闭环入口：先求平衡态与介子谱，再追加
-`phase_shift_meson_density` 字段。
-
 ## 返回结构
 
-`solve_gap_and_meson_density_point` 返回值保留 `solve_gap_and_meson_point` 的核心字段：
+完整入口保留 `solve_gap_and_meson_point` 的核心字段，并仅追加所选口径的字段：
 
 - `equilibrium`
 - `quark_params`, `thermo_params`
 - `meson_results`
 
-并新增：
+口径到字段的映射为：
 
-- `meson_density`
+- `formulation=:stable` -> `meson_density`
   - `m_pi`, `m_K`
   - `n_pi`, `n_K`
   - `kpi_ratio`
   - 简并因子、化学势与积分节点配置
-- `strict_bw_meson_density`
+- `formulation=:strict_bw` -> `strict_bw_meson_density`
   - `m_pi`, `m_K`
   - `gamma_pi`, `gamma_K`
   - `n_pi`, `n_K`
   - `kpi_ratio`
   - `qmax`, `q_nodes`, `omega_min`, `omega_max`, `omega_nodes`
-- `phase_shift_meson_density`
+- `formulation=:phase_shift` -> `phase_shift_meson_density`
   - `m_pi`, `m_K`
   - `n_pi`, `n_K`
   - `kpi_ratio`
@@ -167,6 +160,8 @@ BU2020/temp7 审计相关参数：
   - `density_policy`, `unsafe_bose_count`, `min_E_minus_mu`, `bose_x_min`
   - `noanom_policy`, `noanom_removed_component_count`, `noanom_landau_omega_min`, `noanom_landau_omega_max`
   - `status`, `message`
+
+不支持的 `formulation` 会抛出 `ArgumentError`。
 
 ## 当前边界
 

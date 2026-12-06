@@ -1,9 +1,9 @@
 using Test, LinearAlgebra
 
 const _CSB_ROOT = normpath(joinpath(@__DIR__,"..","..",".."))
-for (name,path) in ((:Constants_PNJL,"constants/Constants_PNJL.jl"),
+for (name,path) in ((:Constants_PNJL,"Constants_PNJL.jl"),
                     (:GaussLegendre,"integration/GaussLegendre.jl"),
-                    (:PNJLQuarkDistributions,"models/pnjl_physics/QuarkDistribution.jl"),
+                    (:PNJLQuarkDistributions,"QuarkDistribution.jl"),
                     (:OneLoopIntegrals,"relaxtime/OneLoopIntegrals.jl"),
                     (:CausalSpectralBubble,"relaxtime/CausalSpectralBubble.jl"))
     isdefined(Main,name) || Base.include(Main,joinpath(_CSB_ROOT,"src",path))

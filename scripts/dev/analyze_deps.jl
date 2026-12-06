@@ -24,12 +24,6 @@ const SCRIPT_BRIDGES = Dict(
      "scripts/analysis/relaxtime/causal_gbu_infinite_qgate.jl") => "charged GBU 计算内核迁移待独立验证",
     ("src/models/workflow_apps/ChargedGBUResearchWorkflow.jl",
      "scripts/relaxtime/workflow/charged_gbu_plot.jl") => "现有 charged GBU 绘图桥接",
-    ("src/models/workflow_engine/adapters/RelaxtimeOrchestratorAdapter.jl",
-     "scripts/relaxtime/config/WorkflowConfig.jl") => "现有 orchestrator 配置适配",
-    ("src/models/workflow_engine/adapters/RelaxtimeOrchestratorAdapter.jl",
-     "scripts/relaxtime/config/WorkflowConfigAudit.jl") => "现有 orchestrator 配置审计适配",
-    ("src/models/workflow_engine/adapters/RelaxtimeOrchestratorAdapter.jl",
-     "scripts/relaxtime/workflow/cross_section_orchestrated.jl") => "现有 orchestrator 工作流适配",
 )
 
 function dependency_group(path::String)

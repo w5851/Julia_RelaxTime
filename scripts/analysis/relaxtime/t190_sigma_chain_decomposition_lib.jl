@@ -1,7 +1,7 @@
 using StaticArrays
 
 if !isdefined(Main, :Constants_PNJL)
-    include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+    isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 end
 if !isdefined(Main, :GaussLegendre)
     include(joinpath(PROJECT_ROOT, "src", "integration", "GaussLegendre.jl"))
@@ -9,7 +9,6 @@ end
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 if !isdefined(Main, :OneLoopIntegrals)
     include(joinpath(PROJECT_ROOT, "src", "relaxtime", "OneLoopIntegrals.jl"))
 end
@@ -34,7 +33,7 @@ using .OneLoopIntegrals: A
 using .EffectiveCouplings: calculate_G_from_A, calculate_effective_couplings
 using .ScatteringAmplitude: calculate_mandelstam_variables
 
-const PNJL_LIB = Models.pnjl_module()
+const PNJL_LIB = Models
 const solve_lib = getproperty(PNJL_LIB, :solve)
 const FixedMu_lib = getproperty(PNJL_LIB, :FixedMu)
 const Integrals_lib = getproperty(PNJL_LIB, :Integrals)

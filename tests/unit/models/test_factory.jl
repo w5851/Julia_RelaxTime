@@ -15,7 +15,6 @@ if !isdefined(Main, :Models)
 end
 
 # 确保 PNJL 模块已加载
-Models.pnjl_module()
 
 # ============================================================================
 # create_model(::Symbol) 各种类
@@ -23,28 +22,9 @@ Models.pnjl_module()
 
 @testset "factory create_model" begin
 
-    @testset "model registry API" begin
-        @test isdefined(Models, :register_model!)
-        @test isdefined(Models, :unregister_model!)
-        @test isdefined(Models, :registered_model_kinds)
-
-        local marker = Ref(0)
-        Models.register_model!(:FakeModel, (; kwargs...) -> begin
-            _ = kwargs
-            marker[] += 1
-            return Models.NJLModel()
-        end)
-        @test :FakeModel in Models.registered_model_kinds()
-
-        fake = Models.create_model(:FakeModel)
-        @test fake isa Models.NJLModel
-        @test marker[] == 1
-
-        Models.unregister_model!(:FakeModel)
-        @test !(:FakeModel in Models.registered_model_kinds())
-        @test_throws ErrorException Models.create_model(:FakeModel)
+    @testset "built-in model kinds" begin
+        @test Set(Models.registered_model_kinds()) == Set((:NJL, :NJL2, :PNJL, :PNJLMagnetic, :RPNJL, :Rotation, :GasLiquid))
     end
-
     @testset "cached model accessor" begin
         @test isdefined(Models, :get_cached_model)
         @test isdefined(Models, :clear_model_cache!)
@@ -100,7 +80,7 @@ Models.pnjl_module()
     # ============================================================================
 
     @testset "未知 Symbol 抛异常" begin
-        @test_throws ErrorException Models.create_model(:FooBar)
+        @test_throws ArgumentError Models.create_model(:FooBar)
     end
 
     # ============================================================================

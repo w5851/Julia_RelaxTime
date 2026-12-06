@@ -9,12 +9,11 @@ const PROJECT_ROOT_SRF = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT_SRF, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # ScanResultFinalize 通过 Models 公共接口访问 SolverResult
 using Main.Models.ScanResultFinalize: is_success, promote_near_converged, scan_acceptance_diagnostics
 
-const PNJL_SRF = Models.pnjl_module()
+const PNJL_SRF = Models
 const SolverResult_srf = getproperty(PNJL_SRF, :SolverResult)
 const FixedMu_srf = getproperty(PNJL_SRF, :FixedMu)
 

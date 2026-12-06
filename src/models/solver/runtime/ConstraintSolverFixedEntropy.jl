@@ -4,8 +4,6 @@ function _solve_constraint_fixedentropy(
     s_target::Real;
     seed_guess::AbstractVector,
     mu0::Real=0.2,
-    solver_primary::AbstractGapSolver=NLsolveGapSolver(method=:newton, jacobian=:forward, xtol=1e-9, ftol=1e-9),
-    solver_secondary::Union{Nothing, AbstractGapSolver}=nothing,
     xi::Real=0.0,
     p_num::Int=24,
     t_num::Int=8,
@@ -13,10 +11,9 @@ function _solve_constraint_fixedentropy(
     nlsolve_method::Symbol=:trust_region,
     rho0::Real,
     physicality_check::Function=((_, _) -> true),
-    mass_positive_constraint::Bool=true,
+    iterations::Int=600,
     nlsolve_kwargs...,
 )
-    _ = solver_primary, solver_secondary, nlsolve_method, mass_positive_constraint
 
     mode = FixedEntropy(Float64(s_target))
     model_kind = _model_kind_for_shared_core(model)
@@ -51,8 +48,6 @@ function _solve_constraint_fixedentropy(
         haskey(uniq, key) || (uniq[key] = s)
     end
 
-    nls_kwargs = Dict{Symbol,Any}(pairs(nlsolve_kwargs))
-    joint_iterations = Int(get(nls_kwargs, :iterations, 600))
     best_joint = nothing
 
     for x0 in values(uniq)
@@ -61,13 +56,14 @@ function _solve_constraint_fixedentropy(
                 joint_residual!,
                 x0;
                 autodiff=:forward,
-                method=:trust_region,
+                method=nlsolve_method,
                 xtol=1e-9,
                 ftol=1e-9,
-                iterations=max(joint_iterations, 300),
+                iterations=iterations,
+                nlsolve_kwargs...,
             )
         catch err
-            err isa InterruptException && rethrow()
+            is_numerical_failure(err) || rethrow()
             nothing
         end
         joint === nothing && continue
@@ -117,7 +113,6 @@ function _solve_constraint_fixedentropy(
             converged=joint_converged,
             solver_converged=Bool(joint.f_converged),
             residual_norm_max=residual_norm_max,
-            legacy_fallback_used=false,
         )
 
         if best_joint === nothing ||

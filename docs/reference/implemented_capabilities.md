@@ -917,14 +917,14 @@ $$
 
 ## 17. 路线 O：声明式工作流、manifest 与 HTTP/API
 
-### 17.1 声明式 pipeline
+### 17.1 直接计算入口
 
-- `Models.run_workflow_pipeline(:transport; ...)`：transport workflow facade。
-- `Models.run_scan_pipeline(:tmu|:trho; ...)`：扫描 facade。
-- `Models.run_relaxtime_orchestrator_pipeline(...)`：relaxtime 子命令编排。
-- phase、meson density/thermo、rotation、gas-liquid 也有各自的 `Models` 入口或模块访问器。
+- `Models.run_scan_pipeline(:tmu|:trho|:magnetic; ...)`：运行内置扫描并记录 run manifest。
+- `Models.run_phase_pipeline(...)`：选择 phase research 或 production 路径；production 扫描也可通过 `Models.run_production_phase_pipeline(...)` 直接调用。
+- `Models.solve_gap_and_transport(...)`、`Models.solve_gap_and_meson_point(...)`、`Models.solve_gap_and_meson_density_point(...; formulation=...)` 与 `Models.solve_gap_and_meson_thermo_point(...; formulation=...)`：直接进入各自的领域 workflow。
+- `scripts/relaxtime/run_relaxtime_orchestrator.jl`：直接编排 RelaxTime 子命令。
 
-pipeline 层负责参数适配、统计、manifest 和工件定位；物理公式仍由底层模型/领域模块定义。职责说明见 [`workflows/CoreConcepts.md`](../api/models/workflows/CoreConcepts.md)。
+这些入口负责参数校验和结果结构；物理公式由模型与领域模块定义。扫描、phase 和 workflow 的实现位置见 [`workflows/Overview.md`](../api/models/workflows/Overview.md)。
 
 ### 17.2 可复现性产物
 

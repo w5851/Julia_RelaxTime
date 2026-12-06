@@ -6,10 +6,9 @@ using Statistics: mean
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "integration", "GaussLegendre.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "OneLoopIntegrals.jl"))
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "EffectiveCouplings.jl"))
 include(joinpath(PROJECT_ROOT, "src", "relaxtime", "ScatteringAmplitude.jl"))
@@ -23,7 +22,7 @@ using .EffectiveCouplings: calculate_G_from_A, calculate_effective_couplings
 using .ScatteringAmplitude: prepare_scattering_context, scattering_amplitude_squared_prepared
 using .TotalCrossSection: total_cross_section, calculate_t_bounds, calculate_final_state_energies, combined_final_state_factor
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const solve = getproperty(PNJL, :solve)
 const FixedMu = getproperty(PNJL, :FixedMu)
 const Integrals = getproperty(PNJL, :Integrals)

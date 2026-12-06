@@ -26,11 +26,11 @@ using Printf
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using .Constants_PNJL: ħc_MeV_fm
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 @inline function env_int(key::String, default::Int)
     return parse(Int, get(ENV, key, string(default)))

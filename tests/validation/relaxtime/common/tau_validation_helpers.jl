@@ -17,7 +17,7 @@ end
 using .Models
 
 const RELAXTIME_TAU_VALIDATION_TRANSPORT_WORKFLOW = Models.transport_workflow_module()
-const RELAXTIME_TAU_VALIDATION_PNJL = Models.pnjl_module()
+const RELAXTIME_TAU_VALIDATION_PNJL = Models
 const RELAXTIME_TAU_VALIDATION_DEFAULT_MOMENTUM_NODES = getproperty(
     getproperty(RELAXTIME_TAU_VALIDATION_PNJL, :Integrals),
     :DEFAULT_MOMENTUM_NODES,

@@ -11,16 +11,10 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # ============================================================================
 
 @testset "entrypoints" begin
-
-    @testset "pnjl_module 返回 Models" begin
-        mod = Models.pnjl_module()
-        @test mod === Models
-    end
 
     @testset "transport_workflow_module" begin
         mod = Models.transport_workflow_module()
@@ -78,7 +72,7 @@ Models.pnjl_module()
         @test isdefined(Models, :build_phase_artifacts)
         @test isdefined(Models, :resolve_phase_output_target)
         @test isdefined(Models, :promote_phase_artifacts)
-        @test isdefined(Models, :auto_phase_hint)
+        @test all(name -> isdefined(Models, name), names(Models))
     end
 
     @testset "同步/异步入口默认数值参数对齐" begin

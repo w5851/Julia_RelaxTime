@@ -172,9 +172,9 @@ function _solve_density_point(
             density_kwargs=(; common_density..., num_q_nodes=stable_num_q_nodes),
         )
     elseif regime === :strict_bw_stage1
-        result = MesonDensityWorkflow.solve_gap_and_strict_bw_meson_density_point(
+        result = MesonDensityWorkflow.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:strict_bw,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,
@@ -186,9 +186,9 @@ function _solve_density_point(
             ),
         )
     elseif regime === :strict_bw_stage2
-        result = MesonDensityWorkflow.solve_gap_and_strict_bw_meson_density_point(
+        result = MesonDensityWorkflow.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:strict_bw,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,
@@ -200,9 +200,9 @@ function _solve_density_point(
             ),
         )
     elseif regime === :phase_shift_current
-        result = MesonDensityWorkflow.solve_gap_and_phase_shift_meson_density_point(
+        result = MesonDensityWorkflow.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:phase_shift,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,
@@ -216,9 +216,9 @@ function _solve_density_point(
             ),
         )
     else
-        result = MesonDensityWorkflow.solve_gap_and_phase_shift_meson_density_point(
+        result = MesonDensityWorkflow.solve_gap_and_meson_density_point(
             T_fm,
-            muq_fm;
+            muq_fm; formulation=:phase_shift,
             common_kwargs...,
             density_kwargs=(;
                 common_density...,

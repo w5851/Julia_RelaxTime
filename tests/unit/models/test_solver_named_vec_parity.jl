@@ -37,7 +37,7 @@ end
         theta_vec = [100.0 / 197.327]
         theta_named = (T_fm=theta_vec[1],)
 
-        seed = copy(Models.pnjl_module().HADRON_SEED_8)
+        seed = copy(Models.HADRON_SEED_8)
 
         r_vec = Models.solve_vec(model, mode, theta_vec;
             seed_guess=seed,

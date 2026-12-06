@@ -12,7 +12,6 @@ const PROJECT_ROOT_EF = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT_EF, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # EquilibriumFacade 位于 pnjl_physics/core/ 下，通过 Models 间接加载
 const _EQ_FACADE_PATH = normpath(joinpath(PROJECT_ROOT_EF, "src", "models", "pnjl_physics", "core", "EquilibriumFacade.jl"))

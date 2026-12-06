@@ -5,8 +5,7 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 @testset "Scan input contract validation smoke" begin
     @test_throws ArgumentError Models.run_tmu_scan(

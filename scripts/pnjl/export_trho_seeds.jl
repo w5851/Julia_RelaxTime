@@ -3,11 +3,10 @@
 using Printf
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+include(joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const TrhoSeedChain = getproperty(PNJL, :TrhoSeedChain)
 const ħc_MeV_fm = Main.Constants_PNJL.ħc_MeV_fm
 

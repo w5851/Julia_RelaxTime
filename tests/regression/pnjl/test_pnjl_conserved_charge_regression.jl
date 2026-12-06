@@ -56,7 +56,7 @@ end
 
 @testset "PNJL conserved-charge regression" begin
     rows = _load_rows(CONSERVED_CHARGE_BASELINE_PATH)
-    PNJL = Models.pnjl_module()
+    PNJL = Models
     p_num = 16
     t_num = 6
     xi = 0.0

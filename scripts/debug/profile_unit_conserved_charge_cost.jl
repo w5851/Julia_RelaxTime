@@ -8,11 +8,11 @@ using StaticArrays
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using Main.Constants_PNJL: ħc_MeV_fm
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function _time_block(f::Function, name::String)
     t = @elapsed f()

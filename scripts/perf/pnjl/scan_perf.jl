@@ -26,12 +26,11 @@ const MARKDOWN_OUTPUT = joinpath(PERF_OUTPUT_DIR, "scan_benchmark.md")
 include(joinpath(PROJECT_ROOT, "benchmark", "pnjl", "benchmark_metadata.jl"))
 
 # 加载 PNJL 模块
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
 using .Constants_PNJL: ħc_MeV_fm
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const solve = getproperty(PNJL, :solve)
 const FixedMu = getproperty(PNJL, :FixedMu)
 const FixedRho = getproperty(PNJL, :FixedRho)

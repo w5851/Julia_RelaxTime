@@ -38,7 +38,6 @@ julia --project=. -e 'include("tests/unit/pnjl/test_solver_seed_strategies.jl")'
 ```powershell
 julia --project=. scripts/dev/check_docs_consistency.jl
 julia --project=. scripts/dev/check_script_entrypoints.jl
-julia --project=. scripts/dev/check_models_entry_contract.jl
 ```
 
 - 全量 package test 仍可作为更宽的补充验证：

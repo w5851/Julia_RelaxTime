@@ -11,46 +11,11 @@ using .Models
 model = Models.create_model(:NJL)
 ```
 
-该模块暴露面向模型对象的多重派发接口，以及少量显式模块访问器。
+该模块通过稳定的模型与工作流入口暴露计算能力；实现模块保持内部组织。
 """
 module Models
 
 include(joinpath(@__DIR__, "exports_public.jl"))
-
-# Keep key entrypoint exports explicitly in this file for governance checks.
-export run_tmu_scan, run_trho_scan, run_magnetic_scan, build_default_rho_grid
-export run_freezeout_fixedmu_scan
-export run_meson_mass_path_scan
-export run_freezeout_meson_mass_scan
-export run_isentropic_meson_mass_scan
-export run_freezeout_meson_density_scan
-export run_charged_gbu_freezeout_scan
-export run_crossover_meson_density_scan
-export run_external_path_meson_density_scan
-export default_scan_numeric_options, solve_pnjl_point
-export auto_phase_hint
-export solve_gap_and_transport, solve_transport_from_equilibrium
-export solve_gap_and_meson_point, solve_meson_point_from_equilibrium, solve_meson_density_from_meson_point, solve_gap_and_meson_density_point
-export solve_strict_bw_meson_density_from_meson_point, solve_gap_and_strict_bw_meson_density_point
-export solve_phase_shift_meson_density_from_meson_point, solve_gap_and_phase_shift_meson_density_point
-export solve_phase_shift_point_diagnostic_from_meson_point
-export solve_phase_shift_derivative_reference_from_meson_point
-export solve_meson_thermo_from_meson_point, solve_gap_and_meson_thermo_point
-export solve_strict_bw_meson_thermo_from_meson_point, solve_gap_and_strict_bw_meson_thermo_point
-export solve_phase_shift_meson_thermo_from_meson_point, solve_gap_and_phase_shift_meson_thermo_point
-export build_meson_thermo_contract_row
-export solve_gas_liquid_point, solve_rotation_point
-export GasLiquidModel
-export solve_gas_liquid_rmf_point, run_gas_liquid_tmu_scan, run_gas_liquid_trho_scan
-export build_gas_liquid_result_row, build_gas_liquid_manifest
-export transport_workflow_module, meson_workflow_module, meson_density_workflow_module, meson_thermo_workflow_module
-export rotation_workflow_module, gas_liquid_workflow_module
-export workflow_param_adapters_module, workflow_module_for
-export run_workflow_pipeline, run_scan_pipeline, run_relaxtime_orchestrator_pipeline
-export pnjl_module, magnetic_thermodynamics_module
-export run_phase_pipeline, run_production_phase_pipeline, find_cep, build_phase_artifacts
-export resolve_phase_output_target, promote_phase_artifacts
-export normalize_pm_seed_pair, pm_next_seed_source, derive_pm_seed_pair, analyze_pm_branch_competition
 
 include(joinpath(@__DIR__, "abstract_model.jl"))
 
@@ -60,7 +25,12 @@ include(joinpath(@__DIR__, "state.jl"))
 # Concrete models
 include(joinpath(@__DIR__, "njl", "NJLModel.jl"))
 include(joinpath(@__DIR__, "njl", "NJL2Model.jl"))
-include(joinpath(@__DIR__, "pnjl_physics", "PNJLDistributions.jl"))
+if !isdefined(Main, :PNJLQuarkDistributions)
+    Base.include(Main, joinpath(@__DIR__, "..", "QuarkDistribution.jl"))
+end
+using Main.PNJLQuarkDistributions: quark_distribution as pnjl_quark_distribution,
+    antiquark_distribution as pnjl_antiquark_distribution,
+    pnjl_quark_distribution_aniso, pnjl_antiquark_distribution_aniso
 include(joinpath(@__DIR__, "pnjl_physics", "PNJLCore.jl"))
 include(joinpath(@__DIR__, "pnjl_physics", "PNJLModel.jl"))
 # Magnetic core must be defined inside Models before its adapter is loaded;
@@ -99,6 +69,15 @@ end
 
 # Factory
 include(joinpath(@__DIR__, "factory.jl"))
+
+if !isdefined(Main, :RunManifest)
+    Base.include(Main, joinpath(@__DIR__, "..", "utils", "RunManifest.jl"))
+end
+import Main.RunManifest
+if !isdefined(Main, :NumericalErrors)
+    Base.include(Main, joinpath(@__DIR__, "..", "utils", "NumericalErrors.jl"))
+end
+using Main.NumericalErrors: ConvergenceError, is_numerical_failure
 
 # Ω assembly
 include(joinpath(@__DIR__, "omega.jl"))
@@ -164,18 +143,9 @@ include(joinpath(@__DIR__, "phase", "CrossoverLine.jl"))
 include(joinpath(@__DIR__, "phase", "PhaseArtifacts.jl"))
 include(joinpath(@__DIR__, "phase", "PhasePipeline.jl"))
 include(joinpath(@__DIR__, "phase", "ProductionPhasePipeline.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "PipelineTypes.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "io", "ManifestExtensions.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "PipelineRunner.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "adapters", "CommonAdapterUtils.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "adapters", "WorkflowAdapter.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "adapters", "ScanAdapter.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "adapters", "RelaxtimeOrchestratorAdapter.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "StageCatalog.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "catalog", "WorkflowCatalog.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "catalog", "ScanCatalog.jl"))
-include(joinpath(@__DIR__, "workflow_engine", "catalog", "RelaxtimeOrchestratorCatalog.jl"))
-include(joinpath(@__DIR__, "workflow_apps", "WorkflowParamAdapters.jl"))
+if !isdefined(Main, :ParameterAdapters)
+    Base.include(Main, joinpath(@__DIR__, "..", "utils", "ParameterAdapters.jl"))
+end
 include(joinpath(@__DIR__, "workflow_apps", "TransportWorkflow.jl"))
 include(joinpath(@__DIR__, "workflow_apps", "TransportSamplingProfiles.jl"))
 include(joinpath(@__DIR__, "workflow_apps", "MesonMassWorkflow.jl"))
@@ -186,6 +156,7 @@ include(joinpath(@__DIR__, "scans", "MesonMassPathScan.jl"))
 include(joinpath(@__DIR__, "scans", "CrossoverMesonDensityScan.jl"))
 include(joinpath(@__DIR__, "scans", "ExternalPathMesonDensityScan.jl"))
 
+include(joinpath(@__DIR__, "scans", "ScanPipeline.jl"))
 include(joinpath(@__DIR__, "entrypoints.jl"))
 include(joinpath(@__DIR__, "precompile", "registry.jl"))
 include(joinpath(@__DIR__, "precompile_workload.jl"))

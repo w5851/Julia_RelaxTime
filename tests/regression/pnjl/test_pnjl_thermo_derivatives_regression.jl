@@ -47,7 +47,7 @@ end
 
 @testset "PNJL thermo derivatives regression" begin
     rows = _load_rows(THERMO_BASELINE_PATH)
-    PNJL = Models.pnjl_module()
+    PNJL = Models
     p_num = 24
     t_num = 6
     xi = 0.0

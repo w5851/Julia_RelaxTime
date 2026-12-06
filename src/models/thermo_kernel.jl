@@ -11,7 +11,6 @@
 using StaticArrays
 using ForwardDiff
 
-export model_pressure, model_rho, model_thermo
 
 @inline function _apply_pressure_shift(
     pressure::T,

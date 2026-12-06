@@ -62,7 +62,6 @@ end
     end
 
     @testset "PNJL 5维状态" begin
-        Models.pnjl_module()
         m = Models.create_model(:PNJL)
         x = SVector{5}(-1.84, -1.84, -2.23, 0.5, 0.5)
         T = 0.8

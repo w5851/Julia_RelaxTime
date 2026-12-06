@@ -9,7 +9,7 @@ const HBARC_MEV_FM = 197.327
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 using .Models
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function parse_args(args::Vector{String})
     output = DEFAULT_OUTPUT

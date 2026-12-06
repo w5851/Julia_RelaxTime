@@ -9,7 +9,7 @@ mean-field stationarity equations, so every result remains diagnostic.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 include(joinpath(@__DIR__, "meson_conserved_charge_feedback_utils.jl"))
 include(joinpath(@__DIR__, "meson_conserved_charge_feedback_runtime.jl"))
@@ -281,7 +281,7 @@ function main()
         iterations=_env_int("MESON_FEEDBACK_QUARK_ITERATIONS", 200),
     )
     baseline.converged || error("quark-only baseline did not converge: $(baseline.residual_norm)")
-    conserved_mu = conserved_mu_from_flavor(baseline.mu_vec...)
+    conserved_mu = Models.conserved_mu_from_flavor(baseline.mu_vec...)
     initial_muQ_MeV = _env_optional_float("MESON_FEEDBACK_INITIAL_MUQ_MEV")
     initial_muS_MeV = _env_optional_float("MESON_FEEDBACK_INITIAL_MUS_MEV")
     outer_initial_mu_Q = initial_muQ_MeV === nothing ? conserved_mu.mu_Q : initial_muQ_MeV / ħc_MeV_fm

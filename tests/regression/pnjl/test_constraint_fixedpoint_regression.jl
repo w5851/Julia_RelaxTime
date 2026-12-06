@@ -8,7 +8,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 
 function _to_fm_inv(x_mev::Real)
     return Float64(x_mev) / HBARC_MEV_FM

@@ -17,7 +17,6 @@ using .GasLiquidEquationSet: density_bundle, physical_mu_pair
 using .GasLiquidThermodynamics: pressure_density_entropy_energy, omega_components as gasliquid_omega_components
 using .GasLiquidThermodynamics: scalar_field_contribution
 
-export GasLiquidModel
 
 struct GasLiquidModel <: AbstractQCDModel
     params::GasLiquidCoreParams

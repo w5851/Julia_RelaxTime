@@ -16,11 +16,11 @@ Pkg.activate(joinpath(@__DIR__, "..", ".."))
 
 using Printf
 
-include(joinpath(@__DIR__, "..", "..", "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(@__DIR__, "..", "..", "src", "Constants_PNJL.jl"))
 include(joinpath(@__DIR__, "..", "..", "src", "models", "Models.jl"))
 
 const PNJL_MODEL = Models.create_model(:PNJL)
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 using StaticArrays
 using NLsolve
 

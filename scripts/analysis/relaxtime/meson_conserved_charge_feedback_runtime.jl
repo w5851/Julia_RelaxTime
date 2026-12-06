@@ -121,7 +121,7 @@ function build_candidate_evaluator(
         key = (round(Float64(mu_Q); digits=12), round(Float64(mu_S); digits=12))
         return get!(cache, key) do
             candidate_start = time_ns()
-            flavor = flavor_mu_from_bqs(muB_fm, key[1], key[2])
+            flavor = Models.flavor_mu_from_bqs(muB_fm, key[1], key[2])
             mu_vec = Float64[flavor.mu_u, flavor.mu_d, flavor.mu_s]
 
             gap_start = time_ns()
@@ -138,7 +138,7 @@ function build_candidate_evaluator(
             )
             gap_elapsed_s = (time_ns() - gap_start) / 1.0e9
             x_state = collect(state_vector(state))
-            gap_norm = norm(gap_residual(
+            gap_norm = norm(Models.gap_residual(
                 model,
                 x_state,
                 T_fm,
@@ -151,7 +151,7 @@ function build_candidate_evaluator(
                 "candidate gap residual $(gap_norm) exceeds $(gap_residual_norm_max)",
             ))
 
-            masses = calculate_mass_vec(model, meanfield_state(x_state).phi)
+            masses = Models.calculate_mass_vec(model, meanfield_state(x_state).phi)
             qp = (
                 m=(u=Float64(masses[1]), d=Float64(masses[2]), s=Float64(masses[3])),
                 μ=(u=mu_vec[1], d=mu_vec[2], s=mu_vec[3]),
@@ -175,7 +175,7 @@ function build_candidate_evaluator(
                 p_num=p_num,
                 t_num=t_num,
             )
-            quark_bqs = conserved_densities_from_flavor(quark_rho)
+            quark_bqs = Models.conserved_densities_from_flavor(quark_rho)
             meson_mu = charged_meson_chemical_potentials(key[1], key[2])
 
             density_start = time_ns()
@@ -348,7 +348,7 @@ function solve_partial_feedback_point(
         total_elapsed_s=baseline_elapsed_s,
     )
 
-    conserved_mu = conserved_mu_from_flavor(baseline.mu_vec...)
+    conserved_mu = Models.conserved_mu_from_flavor(baseline.mu_vec...)
     baseline_rho = model_rho(
         model,
         baseline.x_state,
@@ -358,7 +358,7 @@ function solve_partial_feedback_point(
         p_num=p_num,
         t_num=t_num,
     )
-    baseline_bqs = conserved_densities_from_flavor(baseline_rho)
+    baseline_bqs = Models.conserved_densities_from_flavor(baseline_rho)
     start_Q = initial_mu_Q === nothing ? conserved_mu.mu_Q : Float64(initial_mu_Q)
     start_S = initial_mu_S === nothing ? conserved_mu.mu_S : Float64(initial_mu_S)
     feedback = solve_feedback_level(
@@ -453,7 +453,7 @@ function solve_quark_only_bu_ab_point(
         )
     end
 
-    conserved_mu = conserved_mu_from_flavor(baseline.mu_vec...)
+    conserved_mu = Models.conserved_mu_from_flavor(baseline.mu_vec...)
     baseline_rho = model_rho(
         model,
         baseline.x_state,
@@ -463,8 +463,8 @@ function solve_quark_only_bu_ab_point(
         p_num=p_num,
         t_num=t_num,
     )
-    baseline_bqs = conserved_densities_from_flavor(baseline_rho)
-    masses = calculate_mass_vec(model, meanfield_state(baseline.x_state).phi)
+    baseline_bqs = Models.conserved_densities_from_flavor(baseline_rho)
+    masses = Models.calculate_mass_vec(model, meanfield_state(baseline.x_state).phi)
     qp = (
         m=(u=Float64(masses[1]), d=Float64(masses[2]), s=Float64(masses[3])),
         μ=(u=Float64(baseline.mu_vec[1]), d=Float64(baseline.mu_vec[2]), s=Float64(baseline.mu_vec[3])),

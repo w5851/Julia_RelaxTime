@@ -22,7 +22,7 @@ using Statistics
 using Dates
 
 # 加载模块
-include("../../src/constants/Constants_PNJL.jl")
+isdefined(Main, :Constants_PNJL) || Base.include(Main, "../../src/Constants_PNJL.jl")
 include("../../src/integration/GaussLegendre.jl")
 include("../../src/relaxtime/EffectiveCouplings.jl")
 include("../../src/relaxtime/OneLoopIntegrals.jl")

@@ -13,7 +13,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 @testset "implicit_gap flavor mu" begin
     @testset "legacy flavor factory is removed" begin

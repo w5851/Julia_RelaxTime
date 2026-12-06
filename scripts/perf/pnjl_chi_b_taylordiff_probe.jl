@@ -3,7 +3,7 @@ using Statistics
 const SCRIPT_START = time()
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const MODELS_PATH = joinpath(PROJECT_ROOT, "src", "models", "Models.jl")
-const CONSTANTS_PNJL_PATH = joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl")
+const CONSTANTS_PNJL_PATH = joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl")
 const CEP_REFERENCE_PATH = joinpath(
     PROJECT_ROOT, "data", "reference", "pnjl", "issue130_phase_reference_v2",
     "accepted", "tables", "cep_boundary_accepted_phase_map_v1.csv",

@@ -163,7 +163,7 @@ end
 
 if RUN_COMBINED_MESON_DENSITY_BRANCH_NUMERIC
     if !isdefined(Main, :Constants_PNJL)
-        include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+        isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
     end
     if !isdefined(Main, :Models)
         include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))

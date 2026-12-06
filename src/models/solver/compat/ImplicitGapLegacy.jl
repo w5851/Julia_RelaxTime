@@ -16,9 +16,6 @@ x(T, μ) 的导数，同时保留 residual adapter builder 所需的
 
 using StaticArrays
 
-export solve_pnjl_with_derivatives
-export solve_pnjl_with_flavor_mu_derivatives
-export derive_vec, derive_named
 
 # Compat-only guard:
 # This file contains migration adapters and must not become a new primary
@@ -346,43 +343,6 @@ function solve_pnjl_with_derivatives(
         series_residual_tol=series_residual_tol,
         thermo_quadrature_kwargs=thermo_quadrature_kwargs,
     )
-end
-
-function derive_vec(
-    model::AbstractPNJLModel,
-    theta_vec::AbstractVector{<:Real};
-    order::Int=1,
-    xi::Real=0.0,
-    p_num::Int=64,
-    t_num::Int=8,
-    thermo_backend::Symbol=:models,
-    solver_backend::Symbol=:models,
-    kwargs...
-)
-    length(theta_vec) == 2 || throw(ArgumentError("derive_vec expects theta_vec length 2 ([T_fm, μ_fm]), got $(length(theta_vec))"))
-    _ = model
-    return solve_pnjl_with_derivatives(
-        theta_vec[1],
-        theta_vec[2];
-        order=order,
-        xi=xi,
-        p_num=p_num,
-        t_num=t_num,
-        thermo_backend=thermo_backend,
-        solver_backend=solver_backend,
-        kwargs...,
-    )
-end
-
-function derive_named(
-    model::AbstractPNJLModel,
-    theta_named::NamedTuple;
-    kwargs...
-)
-    haskey(theta_named, :T_fm) || throw(ArgumentError("derive_named requires :T_fm"))
-    haskey(theta_named, :μ_fm) || throw(ArgumentError("derive_named requires :μ_fm"))
-    theta_vec = [theta_named[:T_fm], theta_named[:μ_fm]]
-    return derive_vec(model, theta_vec; kwargs...)
 end
 
 """solve_pnjl_with_flavor_mu_derivatives(T_fm, mu_vec; order=1, kwargs...) -> NamedTuple

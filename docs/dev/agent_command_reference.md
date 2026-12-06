@@ -161,7 +161,6 @@ julia --project=. scripts/dev/check_docs_consistency.jl
 julia --project=. scripts/dev/check_active_docs_governance.jl
 julia --project=. scripts/dev/check_sop_governance.jl
 julia --project=. scripts/dev/check_script_entrypoints.jl
-julia --project=. scripts/dev/check_models_entry_contract.jl
 julia --project=. scripts/dev/analyze_deps.jl
 julia --project=. scripts/dev/check_dependency_policy.jl
 julia --project=. scripts/dev/check_agent_instructions.jl

@@ -165,16 +165,9 @@ function _load_completed_keys(path::AbstractString)
         line_number == 1 && continue
         fields = split(line, ','; limit=5)
         length(fields) >= 4 || continue
-        try
-            push!(completed, _scan_key(
-                parse(Float64, fields[1]),
-                parse(Float64, fields[2]),
-                parse(Float64, fields[3]),
-                parse(Float64, fields[4]),
-            ))
-        catch
-            # Leave malformed historical rows for the normal output validator.
-        end
+        key = ntuple(i -> tryparse(Float64, fields[i]), 4)
+        any(isnothing, key) && continue
+        push!(completed, _scan_key(key...))
     end
     return completed
 end
@@ -421,11 +414,7 @@ function run_magnetic_scan(
                             end
                             push!(completed, key)
                             if progress_cb !== nothing
-                                try
-                                    progress_cb((T=T, mu=mu, eB=eB, xi=xi), result)
-                                catch
-                                    # Progress reporting must not alter scan semantics.
-                                end
+                                progress_cb((T=T, mu=mu, eB=eB, xi=xi), result)
                             end
                         end
                     end

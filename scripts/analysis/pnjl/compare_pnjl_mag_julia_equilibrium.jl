@@ -33,11 +33,10 @@ const OUTPUT_DIR = joinpath(
     "pnjl_mag_cross_solver_replay_v1",
 )
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-Models.pnjl_module()
 
-const PNJL = Models.pnjl_module()
+const PNJL = Models
 const EXTERNAL_HC_MEV_FM = 197.33
 
 function _external_parity_params()

@@ -10,7 +10,7 @@ using StaticArrays
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
 if !isdefined(Main, :Constants_PNJL)
-    include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+    isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 end
 if !isdefined(Main, :GaussLegendre)
     include(joinpath(PROJECT_ROOT, "src", "integration", "GaussLegendre.jl"))
@@ -19,10 +19,9 @@ if !isdefined(Main, :PNJL)
     if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-    Models.pnjl_module()
 end
 
-const P = Models.pnjl_module()
+const P = Models
 
 const ħc = 197.327  # MeV·fm
 

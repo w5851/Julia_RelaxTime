@@ -8,7 +8,7 @@ real-axis mode, charged chemical potentials, and Bose-domain policy metadata.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "constants", "Constants_PNJL.jl"))
+isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using Dates
@@ -347,8 +347,8 @@ function main()
             Models.solve_meson_density_from_meson_point(meson_point; common_density..., num_q_nodes=opts.q_nodes)
         end
         append_density!(rows, base, :strict_bw_stage1_reduced) do
-            Models.solve_strict_bw_meson_density_from_meson_point(
-                meson_point;
+            Models.solve_meson_density_from_meson_point(
+                meson_point; formulation=:strict_bw,
                 common_density...,
                 stage=:stage1_reduced,
                 qmax=opts.qmax,
@@ -358,8 +358,8 @@ function main()
             )
         end
         append_density!(rows, base, :phase_shift_current_strict_pv) do
-            Models.solve_phase_shift_meson_density_from_meson_point(
-                meson_point;
+            Models.solve_meson_density_from_meson_point(
+                meson_point; formulation=:phase_shift,
                 common_density...,
                 scheme=:current,
                 qmax=opts.qmax,
@@ -373,8 +373,8 @@ function main()
             )
         end
         append_density!(rows, base, :phase_shift_gbu_strict_pv) do
-            Models.solve_phase_shift_meson_density_from_meson_point(
-                meson_point;
+            Models.solve_meson_density_from_meson_point(
+                meson_point; formulation=:phase_shift,
                 common_density...,
                 scheme=:gbu_reference,
                 qmax=opts.qmax,
@@ -388,8 +388,8 @@ function main()
             )
         end
         append_density!(rows, base, :phase_shift_gbu_excitation_only_pv) do
-            Models.solve_phase_shift_meson_density_from_meson_point(
-                meson_point;
+            Models.solve_meson_density_from_meson_point(
+                meson_point; formulation=:phase_shift,
                 common_density...,
                 scheme=:gbu_reference,
                 qmax=opts.qmax,
@@ -403,8 +403,8 @@ function main()
             )
         end
         append_density!(rows, base, :phase_shift_gbu_noanom_excitation_only_pv) do
-            Models.solve_phase_shift_meson_density_from_meson_point(
-                meson_point;
+            Models.solve_meson_density_from_meson_point(
+                meson_point; formulation=:phase_shift,
                 common_density...,
                 scheme=:gbu_reference,
                 qmax=opts.qmax,

@@ -11,7 +11,7 @@ const HBARC_MEV_FM = 197.327
 @testset "problem spec forward_solve smoke for representative non-mu mode" begin
     model = Models.create_model(:PNJL)
     T_fm = 100.0 / HBARC_MEV_FM
-    seed = copy(Models.pnjl_module().HADRON_SEED_8)
+    seed = copy(Models.HADRON_SEED_8)
 
     mode = Models.FixedAsymmetricRho(0.05, 1.0, 0.0)
     spec = Models.build_problem_spec(mode)

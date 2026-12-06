@@ -13,7 +13,6 @@ const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
-Models.pnjl_module()
 
 # 分布函数在 Models 模块作用域（不在 PNJLCore 中）
 const _PD = Models

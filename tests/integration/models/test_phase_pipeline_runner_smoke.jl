@@ -1,5 +1,6 @@
 using Test
 using JSON3
+using SHA: sha256
 
 _models_entry = joinpath(@__DIR__, "..", "..", "..", "src", "models", "Models.jl")
 if !isdefined(Main, :Models)
@@ -7,17 +8,7 @@ if !isdefined(Main, :Models)
 end
 using .Models
 
-const EXPECTED_STAGE_SEQUENCE = [
-    "build_model",
-    "prepare_grid",
-    "solve_points",
-    "collect_diagnostics",
-    "analyze_phase",
-    "export_artifacts",
-    "emit_repro_manifest",
-]
-
-@testset "Phase pipeline runner smoke" begin
+@testset "Phase pipeline artifacts and manifest" begin
     tmp = mktempdir()
 
     result = Models.run_phase_pipeline(
@@ -43,8 +34,12 @@ const EXPECTED_STAGE_SEQUENCE = [
     @test isfile(manifest_path)
 
     manifest = JSON3.read(read(manifest_path, String))
-    @test haskey(manifest, :completed_stages)
-    @test collect(String.(manifest.completed_stages)) == EXPECTED_STAGE_SEQUENCE
+    @test manifest.pipeline.manifest_schema_version == "phase_manifest_v1"
+    @test manifest.pipeline.run_id == result.run_id
+    @test manifest.pipeline.config_hash == result.config_snapshot["config_hash"]
+    @test normpath(String(manifest.artifact_paths.phase_summary)) == normpath(result.artifact_paths["phase_summary"])
+    checksums = sort!([String(key) * "=" * open(io -> bytes2hex(sha256(io)), path) for (key, path) in result.artifact_paths])
+    @test manifest.pipeline.artifact_hash == bytes2hex(sha256(join(checksums, "|")))
     @test haskey(manifest, :pipeline)
     @test String(manifest.pipeline.run_id) == basename(normpath(tmp))
     @test !isempty(String(manifest.pipeline.git_commit))

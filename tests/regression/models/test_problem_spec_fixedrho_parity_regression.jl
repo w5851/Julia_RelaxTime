@@ -11,7 +11,7 @@ to_fm_inv(x_mev::Real) = Float64(x_mev) / HBARC_MEV_FM
 
 @testset "problem spec fixedrho continuity-like seeds with joint only" begin
     model = Models.create_model(:PNJL)
-    base_seed = copy(Models.pnjl_module().HADRON_SEED_8)
+    base_seed = copy(Models.HADRON_SEED_8)
     points = [
         (T_MeV=90.0, rho_target=0.2),
         (T_MeV=100.0, rho_target=0.4),
@@ -58,7 +58,7 @@ end
         (T_MeV=130.0, rho_target=1.0),
     ]
 
-    rolling_seed = copy(Models.pnjl_module().HADRON_SEED_8)
+    rolling_seed = copy(Models.HADRON_SEED_8)
 
     for point in points
         mode = Models.FixedRho(point.rho_target)
@@ -128,7 +128,7 @@ end
     T_fm = to_fm_inv(100.0)
     mode = Models.FixedRho(0.2)
     spec = Models.build_problem_spec(mode)
-    seed = copy(Models.pnjl_module().HADRON_SEED_8)
+    seed = copy(Models.HADRON_SEED_8)
 
     via_joint_no_fallback = Models.solve_constraint(
         model,

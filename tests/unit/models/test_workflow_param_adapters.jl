@@ -1,4 +1,4 @@
-# WorkflowParamAdapters 模块单元测试
+# ParameterAdapters 模块单元测试
 
 using Test
 
@@ -13,12 +13,11 @@ if !isdefined(Main, :Models)
     Base.include(Main, _MODELS_PATH_WPA)
 end
 
-const WorkflowParamAdaptersModule = Models.workflow_param_adapters_module()
 
-using .WorkflowParamAdaptersModule: normalize_quark_params, normalize_thermo_params, as_relaxtime_inputs
+import Main.ParameterAdapters: normalize_quark_params, normalize_thermo_params, as_relaxtime_inputs
 using Main.ParameterTypes: QuarkParams, ThermoParams
 
-@testset "WorkflowParamAdapters" begin
+@testset "ParameterAdapters" begin
     @testset "normalize_quark_params QuarkParams 输入" begin
         qp = QuarkParams((m=(u=0.3, d=0.31, s=0.5), μ=(u=0.0, d=0.0, s=0.0)))
         result = normalize_quark_params(qp)

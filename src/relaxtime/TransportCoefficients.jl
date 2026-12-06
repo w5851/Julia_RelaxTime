@@ -49,7 +49,7 @@ using ..TransportCoefficientsValidation: _validate_tau_namedtuple,
     _validate_quark_thermo_inputs,
     _validate_bulk_coeffs_isentropic,
     _validate_transport_inputs,
-    _validate_transport_request_contract,
+    _validate_diffusion_inputs,
     _validate_conserved_charge_symbol,
     _validate_diffusion_background
 
@@ -59,7 +59,7 @@ export kappa_BB, kappa_BQ, kappa_BS, kappa_QQ, kappa_QS, kappa_SS, lambda_from_k
 export conserved_charge_value, conserved_charge_densities, enthalpy_density, rho_mass_from_densities
 export lorenz_number, lorentz_legacy, viscous_conductive_coupling_ratio, prandtl_number, bulk_to_shear_viscosity_ratio
 
-export TransportIntegrationConfig, QuarkParams, ThermoParams, TransportPhysicsConfig, TransportRequest
+export TransportIntegrationConfig, QuarkParams, ThermoParams
 export default_transport_provider
 
 const TWO_PI = 2.0 * π
@@ -171,111 +171,10 @@ end
     return (u = (2.0 / 3.0) * e_natural, d = (-1.0 / 3.0) * e_natural, s = (-1.0 / 3.0) * e_natural)
 end
 
-struct TransportPhysicsConfig
-    charges::NamedTuple
-    degeneracy::Float64
-end
-
-function TransportPhysicsConfig(;
-    charges::NamedTuple=default_charges(),
-    degeneracy::Float64=degeneracy_default(),
-)
-    return TransportPhysicsConfig(charges, degeneracy)
-end
-
-struct TransportRequest
-    quark::QuarkParams
-    thermo::ThermoParams
-    tau::NamedTuple
-    physics::TransportPhysicsConfig
-    integration::TransportIntegrationConfig
-end
-
-function TransportRequest(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
-    tau::NamedTuple,
-    charges::NamedTuple=default_charges(),
-    degeneracy::Float64=degeneracy_default(),
-    integration::TransportIntegrationConfig=DEFAULT_TRANSPORT_CONFIG,
-)
-    return TransportRequest(
-        QuarkParams(quark_params),
-        ThermoParams(thermo_params),
-        tau,
-        TransportPhysicsConfig(charges=charges, degeneracy=degeneracy),
-        integration,
-    )
-end
-
-function TransportRequest(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    tau::NamedTuple,
-    physics::TransportPhysicsConfig=TransportPhysicsConfig(),
-    integration::TransportIntegrationConfig=DEFAULT_TRANSPORT_CONFIG,
-)
-    return TransportRequest(quark, thermo, tau, physics, integration)
-end
-
-@inline _qp_view(q::QuarkParams) = normalize_quark_input(q)
-@inline _tp_view(t::ThermoParams) = normalize_thermo_input(t)
-
-function shear_viscosity(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::Float64
-    return shear_viscosity(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function shear_viscosity(
-    quark::QuarkParams,
-    thermo::ThermoParams,
-    config::TransportIntegrationConfig;
-    kwargs...
-)::Float64
-    return shear_viscosity(_qp_view(quark), _tp_view(thermo), config; kwargs...)
-end
-
-function electric_conductivity(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::Float64
-    return electric_conductivity(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function electric_conductivity(
-    quark::QuarkParams,
-    thermo::ThermoParams,
-    config::TransportIntegrationConfig;
-    kwargs...
-)::Float64
-    return electric_conductivity(_qp_view(quark), _tp_view(thermo), config; kwargs...)
-end
-
-function bulk_viscosity_isentropic(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::Float64
-    return bulk_viscosity_isentropic(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function bulk_viscosity_isentropic(
-    quark::QuarkParams,
-    thermo::ThermoParams,
-    config::TransportIntegrationConfig;
-    kwargs...
-)::Float64
-    return bulk_viscosity_isentropic(_qp_view(quark), _tp_view(thermo), config; kwargs...)
-end
-
 """Unified bulk viscosity entry. Currently supports `formula=:isentropic`."""
 function bulk_viscosity(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     formula::Symbol=:isentropic,
     bulk_coeffs_isentropic::Union{Nothing,NamedTuple}=nothing,
     bulk_coeffs::Union{Nothing,NamedTuple}=nothing,
@@ -285,147 +184,6 @@ function bulk_viscosity(
     coeffs = something(bulk_coeffs_isentropic, bulk_coeffs)
     coeffs === nothing && error("bulk_viscosity requires bulk_coeffs_isentropic (or legacy alias bulk_coeffs) when formula=:isentropic")
     return bulk_viscosity_isentropic(quark_params, thermo_params; bulk_coeffs_isentropic=coeffs, kwargs...)
-end
-
-function bulk_viscosity(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::Float64
-    return bulk_viscosity(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function bulk_viscosity(
-    req::TransportRequest;
-    formula::Symbol=:isentropic,
-    kwargs...
-)::Float64
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return bulk_viscosity(quark_params, thermo_params; formula=formula, tau=req.tau, kwargs...)
-end
-
-function transport_coefficients(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::NamedTuple
-    return transport_coefficients(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function transport_coefficients(
-    quark::QuarkParams,
-    thermo::ThermoParams,
-    config::TransportIntegrationConfig;
-    kwargs...
-)::NamedTuple
-    return transport_coefficients(_qp_view(quark), _tp_view(thermo), config; kwargs...)
-end
-
-"""Recommended entry: pass a `TransportRequest` and optionally override integration fields by keywords."""
-function shear_viscosity(
-    req::TransportRequest;
-    tau::NamedTuple=req.tau,
-    degeneracy::Float64=req.physics.degeneracy,
-    integration::TransportIntegrationConfig=req.integration,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return shear_viscosity(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        degeneracy=degeneracy,
-        config=integration,
-        provider=provider,
-        kwargs...
-    )
-end
-
-"""Recommended entry: pass a `TransportRequest` and optionally override integration fields by keywords."""
-function electric_conductivity(
-    req::TransportRequest;
-    tau::NamedTuple=req.tau,
-    charges::NamedTuple=req.physics.charges,
-    degeneracy::Float64=req.physics.degeneracy,
-    integration::TransportIntegrationConfig=req.integration,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return electric_conductivity(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        charges=charges,
-        degeneracy=degeneracy,
-        config=integration,
-        provider=provider,
-        kwargs...
-    )
-end
-
-"""Recommended entry: pass a `TransportRequest` and optionally override integration fields by keywords."""
-function bulk_viscosity_isentropic(
-    req::TransportRequest;
-    tau::NamedTuple=req.tau,
-    bulk_coeffs_isentropic::NamedTuple,
-    integration::TransportIntegrationConfig=req.integration,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return bulk_viscosity_isentropic(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        bulk_coeffs_isentropic=bulk_coeffs_isentropic,
-        config=integration,
-        provider=provider,
-        kwargs...
-    )
-end
-
-"""Recommended entry: pass a `TransportRequest` and optionally override integration fields by keywords."""
-function transport_coefficients(
-    req::TransportRequest;
-    tau::NamedTuple=req.tau,
-    bulk_coeffs::Union{Nothing,NamedTuple}=nothing,
-    densities::Union{Nothing,NamedTuple}=nothing,
-    pressure::Union{Nothing,Real}=nothing,
-    energy::Union{Nothing,Real}=nothing,
-    entropy::Union{Nothing,Real}=nothing,
-    c_p::Union{Nothing,Real}=nothing,
-    rho_mass::Union{Nothing,Real}=nothing,
-    charges::NamedTuple=req.physics.charges,
-    degeneracy::Float64=req.physics.degeneracy,
-    integration::TransportIntegrationConfig=req.integration,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::NamedTuple
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return transport_coefficients(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        bulk_coeffs=bulk_coeffs,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        entropy=entropy,
-        c_p=c_p,
-        rho_mass=rho_mass,
-        charges=charges,
-        degeneracy=degeneracy,
-        config=integration,
-        provider=provider,
-        kwargs...
-    )
 end
 
 @inline function fermi_factor(f::Float64)
@@ -736,10 +494,7 @@ end
     return mu_for_species(species, quark_params)
 end
 
-@inline function tau_for_species(species::Symbol, tau::NamedTuple)::Float64
-    hasproperty(tau, species) || error("tau is missing :$species")
-    return getproperty(tau, species)
-end
+@inline tau_for_species(species::Symbol, tau::NamedTuple)::Float64 = getproperty(tau, species)
 
 @inline function _species_transport_state(
     provider,
@@ -776,7 +531,6 @@ end
     base_config = something(config, DEFAULT_TRANSPORT_CONFIG)
     return _merge_transport_integration_config(base_config, kwargs)
 end
-
 
 @inline function _integrate_species_sum(
     term_for_species,
@@ -855,14 +609,16 @@ end
 - 各向异性 (ξ≠0): η = (1/15T) × (1/4π²) × ∫ dp ∫ d(cosθ) p⁶/E_kin² × g × τ × f_ξ(1-f_ξ)
 """
 function shear_viscosity(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     tau::NamedTuple,
     degeneracy::Float64=degeneracy_default(),
     provider=DEFAULT_TRANSPORT_PROVIDER,
     config::Union{Nothing,TransportIntegrationConfig}=nothing,
     kwargs...
 )::Float64
+    quark_params = normalize_quark_input(quark_params)
+    thermo_params = normalize_thermo_input(thermo_params)
     T = thermo_params.T
 
     effective_config = _effective_transport_config(config, kwargs)
@@ -877,27 +633,6 @@ function shear_viscosity(
     return (1.0 / (15.0 * T)) * integral
 end
 
-"""Convenience overload: pass `config` as a positional argument."""
-function shear_viscosity(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    config::TransportIntegrationConfig;
-    tau::NamedTuple,
-    degeneracy::Float64=degeneracy_default(),
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    return shear_viscosity(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        config=config,
-        degeneracy=degeneracy,
-        provider=provider,
-        kwargs...
-    )
-end
-
 """
     electric_conductivity(quark_params, thermo_params; tau, charges, ...)
 
@@ -908,8 +643,8 @@ end
 - 各向异性 (ξ≠0): σ = (1/3T) × (1/4π²) × ∫ dp ∫ d(cosθ) p⁴q²/E_kin² × g × τ × f_ξ(1-f_ξ)
 """
 function electric_conductivity(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     tau::NamedTuple,
     charges::NamedTuple=default_charges(),
     degeneracy::Float64=degeneracy_default(),
@@ -917,6 +652,8 @@ function electric_conductivity(
     config::Union{Nothing,TransportIntegrationConfig}=nothing,
     kwargs...
 )::Float64
+    quark_params = normalize_quark_input(quark_params)
+    thermo_params = normalize_thermo_input(thermo_params)
     T = thermo_params.T
 
     effective_config = _effective_transport_config(config, kwargs)
@@ -929,29 +666,6 @@ function electric_conductivity(
     end
 
     return (1.0 / (3.0 * T)) * integral
-end
-
-"""Convenience overload: pass `config` as a positional argument."""
-function electric_conductivity(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    config::TransportIntegrationConfig;
-    tau::NamedTuple,
-    charges::NamedTuple=default_charges(),
-    degeneracy::Float64=degeneracy_default(),
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    return electric_conductivity(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        config=config,
-        charges=charges,
-        degeneracy=degeneracy,
-        provider=provider,
-        kwargs...
-    )
 end
 
 @inline function _bulk_isentropic_B(
@@ -995,14 +709,16 @@ end
 输入 `bulk_coeffs_isentropic` 应使用 `Models.bulk_viscosity_coefficients` 的返回值。
 """
 function bulk_viscosity_isentropic(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     tau::NamedTuple,
     bulk_coeffs_isentropic::NamedTuple,
     provider=DEFAULT_TRANSPORT_PROVIDER,
     config::Union{Nothing,TransportIntegrationConfig}=nothing,
     kwargs...
 )::Float64
+    quark_params = normalize_quark_input(quark_params)
+    thermo_params = normalize_thermo_input(thermo_params)
     T = thermo_params.T
     Φ = thermo_params.Φ
     Φbar = thermo_params.Φbar
@@ -1086,27 +802,6 @@ function bulk_viscosity_isentropic(
     end
 end
 
-"""Convenience overload: pass `config` as a positional argument."""
-function bulk_viscosity_isentropic(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    config::TransportIntegrationConfig;
-    tau::NamedTuple,
-    bulk_coeffs_isentropic::NamedTuple,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    return bulk_viscosity_isentropic(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        bulk_coeffs_isentropic=bulk_coeffs_isentropic,
-        config=config,
-        provider=provider,
-        kwargs...
-    )
-end
-
 @inline function _kappa_projection(species::Symbol, charge::Symbol, charge_densities::NamedTuple, enthalpy::Float64, E::Float64)::Float64
     q = conserved_charge_value(species, charge)
     n = getproperty(charge_densities, charge)
@@ -1127,8 +822,8 @@ end
 end
 
 function diffusion_coefficient(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     tau::NamedTuple,
     charge_left::Symbol,
     charge_right::Symbol,
@@ -1140,7 +835,8 @@ function diffusion_coefficient(
     config::Union{Nothing,TransportIntegrationConfig}=nothing,
     kwargs...
 )::Float64
-    T = thermo_params.T
+    quark_params = normalize_quark_input(quark_params)
+    thermo_params = normalize_thermo_input(thermo_params)
     charge_left = _validate_conserved_charge_symbol(charge_left)
     charge_right = _validate_conserved_charge_symbol(charge_right)
 
@@ -1148,6 +844,13 @@ function diffusion_coefficient(
     _validate_transport_inputs(quark_params, thermo_params, tau, effective_config; provider=provider)
     charge_densities, h = _validate_diffusion_background(densities, pressure, energy)
 
+    return _diffusion_coefficient(quark_params, thermo_params, tau, charge_left, charge_right,
+        charge_densities, h, degeneracy, provider, effective_config)
+end
+
+function _diffusion_coefficient(quark_params, thermo_params, tau, charge_left, charge_right,
+    charge_densities, h, degeneracy, provider, effective_config)::Float64
+    T = thermo_params.T
     integral = _integrate_species_sum(quark_params, thermo_params, tau, provider, effective_config) do p, sp, E_kin, E_dist, f, ff, τ
         p2 = p * p
         p4 = p2 * p2
@@ -1158,135 +861,33 @@ function diffusion_coefficient(
     return integral / (3.0 * T * T)
 end
 
-function diffusion_coefficient(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    config::TransportIntegrationConfig;
-    tau::NamedTuple,
-    charge_left::Symbol,
-    charge_right::Symbol,
-    densities::NamedTuple,
-    pressure::Real,
-    energy::Real,
-    degeneracy::Float64=degeneracy_default(),
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    return diffusion_coefficient(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        charge_left=charge_left,
-        charge_right=charge_right,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-end
-
-function diffusion_coefficient(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::Float64
-    return diffusion_coefficient(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function diffusion_coefficient(
-    quark::QuarkParams,
-    thermo::ThermoParams,
-    config::TransportIntegrationConfig;
-    kwargs...
-)::Float64
-    return diffusion_coefficient(_qp_view(quark), _tp_view(thermo), config; kwargs...)
-end
-
-function diffusion_coefficient(
-    req::TransportRequest;
-    tau::NamedTuple=req.tau,
-    charge_left::Symbol,
-    charge_right::Symbol,
-    densities::NamedTuple,
-    pressure::Real,
-    energy::Real,
-    degeneracy::Float64=req.physics.degeneracy,
-    integration::TransportIntegrationConfig=req.integration,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::Float64
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return diffusion_coefficient(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        charge_left=charge_left,
-        charge_right=charge_right,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        config=integration,
-        provider=provider,
-        kwargs...
-    )
-end
-
-@inline function kappa_BB(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+@inline function kappa_BB(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     return diffusion_coefficient(quark_params, thermo_params; charge_left=:B, charge_right=:B, kwargs...)
 end
 
-@inline function kappa_BB(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return kappa_BB(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-@inline function kappa_BQ(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+@inline function kappa_BQ(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     return diffusion_coefficient(quark_params, thermo_params; charge_left=:B, charge_right=:Q, kwargs...)
 end
 
-@inline function kappa_BQ(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return kappa_BQ(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-@inline function kappa_BS(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+@inline function kappa_BS(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     return diffusion_coefficient(quark_params, thermo_params; charge_left=:B, charge_right=:S, kwargs...)
 end
 
-@inline function kappa_BS(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return kappa_BS(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-@inline function kappa_QQ(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+@inline function kappa_QQ(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     return diffusion_coefficient(quark_params, thermo_params; charge_left=:Q, charge_right=:Q, kwargs...)
 end
 
-@inline function kappa_QQ(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return kappa_QQ(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-@inline function kappa_QS(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+@inline function kappa_QS(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     return diffusion_coefficient(quark_params, thermo_params; charge_left=:Q, charge_right=:S, kwargs...)
 end
 
-@inline function kappa_QS(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return kappa_QS(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-@inline function kappa_SS(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+@inline function kappa_SS(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     return diffusion_coefficient(quark_params, thermo_params; charge_left=:S, charge_right=:S, kwargs...)
 end
 
-@inline function kappa_SS(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return kappa_SS(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
 function diffusion_matrix(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     tau::NamedTuple,
     densities::NamedTuple,
     pressure::Real,
@@ -1296,78 +897,15 @@ function diffusion_matrix(
     config::Union{Nothing,TransportIntegrationConfig}=nothing,
     kwargs...
 )::NamedTuple
-    κBB = kappa_BB(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-    κBQ = kappa_BQ(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-    κBS = kappa_BS(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-    κQQ = kappa_QQ(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-    κQS = kappa_QS(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-    κSS = kappa_SS(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
+    quark_params = normalize_quark_input(quark_params)
+    thermo_params = normalize_thermo_input(thermo_params)
+    effective_config = _effective_transport_config(config, kwargs)
+    _validate_transport_inputs(quark_params, thermo_params, tau, effective_config; provider)
+    charge_densities, h = _validate_diffusion_background(densities, pressure, energy)
+    pair(left, right) = _diffusion_coefficient(quark_params, thermo_params, tau, left, right,
+        charge_densities, h, degeneracy, provider, effective_config)
+    κBB, κBQ, κBS = pair(:B, :B), pair(:B, :Q), pair(:B, :S)
+    κQQ, κQS, κSS = pair(:Q, :Q), pair(:Q, :S), pair(:S, :S)
 
     return (
         charges=_CONSERVED_CHARGES,
@@ -1384,100 +922,6 @@ function diffusion_matrix(
     )
 end
 
-function diffusion_matrix(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    config::TransportIntegrationConfig;
-    tau::NamedTuple,
-    densities::NamedTuple,
-    pressure::Real,
-    energy::Real,
-    degeneracy::Float64=degeneracy_default(),
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::NamedTuple
-    return diffusion_matrix(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        provider=provider,
-        config=config,
-        kwargs...
-    )
-end
-
-function diffusion_matrix(
-    quark::QuarkParams,
-    thermo::ThermoParams;
-    kwargs...
-)::NamedTuple
-    return diffusion_matrix(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function diffusion_matrix(
-    quark::QuarkParams,
-    thermo::ThermoParams,
-    config::TransportIntegrationConfig;
-    kwargs...
-)::NamedTuple
-    return diffusion_matrix(_qp_view(quark), _tp_view(thermo), config; kwargs...)
-end
-
-function diffusion_matrix(
-    req::TransportRequest;
-    tau::NamedTuple=req.tau,
-    densities::NamedTuple,
-    pressure::Real,
-    energy::Real,
-    degeneracy::Float64=req.physics.degeneracy,
-    integration::TransportIntegrationConfig=req.integration,
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::NamedTuple
-    quark_params = (m=req.quark.m, μ=req.quark.μ)
-    thermo_params = (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ)
-    return diffusion_matrix(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=degeneracy,
-        config=integration,
-        provider=provider,
-        kwargs...
-    )
-end
-
-@inline function kappa_BB(req::TransportRequest; kwargs...)::Float64
-    return kappa_BB((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
-end
-
-@inline function kappa_BQ(req::TransportRequest; kwargs...)::Float64
-    return kappa_BQ((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
-end
-
-@inline function kappa_BS(req::TransportRequest; kwargs...)::Float64
-    return kappa_BS((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
-end
-
-@inline function kappa_QQ(req::TransportRequest; kwargs...)::Float64
-    return kappa_QQ((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
-end
-
-@inline function kappa_QS(req::TransportRequest; kwargs...)::Float64
-    return kappa_QS((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
-end
-
-@inline function kappa_SS(req::TransportRequest; kwargs...)::Float64
-    return kappa_SS((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
-end
-
 function lambda_from_kappa_BB(kappa_BB::Real, pressure::Real, energy::Real, n_B::Real, T::Real)::Float64
     κ = Float64(kappa_BB)
     h = enthalpy_density(pressure, energy)
@@ -1492,7 +936,7 @@ function lambda_from_kappa_BB(kappa_BB::Real, pressure::Real, energy::Real, n_B:
     return κ * (h / (nB * temp))^2
 end
 
-function lambda_from_kappa_BB(quark_params::NamedTuple, thermo_params::NamedTuple; kwargs...)::Float64
+function lambda_from_kappa_BB(quark_params::Union{NamedTuple,QuarkParams}, thermo_params::Union{NamedTuple,ThermoParams}; kwargs...)::Float64
     haskey(kwargs, :densities) || error("lambda_from_kappa_BB requires densities")
     haskey(kwargs, :pressure) || error("lambda_from_kappa_BB requires pressure")
     haskey(kwargs, :energy) || error("lambda_from_kappa_BB requires energy")
@@ -1502,14 +946,6 @@ function lambda_from_kappa_BB(quark_params::NamedTuple, thermo_params::NamedTupl
     κBB = kappa_BB(quark_params, thermo_params; kwargs...)
     nB = conserved_charge_densities(densities).B
     return lambda_from_kappa_BB(κBB, pressure, energy, nB, thermo_params.T)
-end
-
-function lambda_from_kappa_BB(quark::QuarkParams, thermo::ThermoParams; kwargs...)::Float64
-    return lambda_from_kappa_BB(_qp_view(quark), _tp_view(thermo); kwargs...)
-end
-
-function lambda_from_kappa_BB(req::TransportRequest; kwargs...)::Float64
-    return lambda_from_kappa_BB((m=req.quark.m, μ=req.quark.μ), (T=req.thermo.T, Φ=req.thermo.Φ, Φbar=req.thermo.Φbar, ξ=req.thermo.ξ); tau=req.tau, kwargs...)
 end
 
 """
@@ -1524,8 +960,8 @@ end
 - `bulk_to_shear_viscosity_ratio = zeta / eta`。
 """
 function transport_coefficients(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple;
+    quark_params::Union{NamedTuple,QuarkParams},
+    thermo_params::Union{NamedTuple,ThermoParams};
     tau::NamedTuple,
     bulk_coeffs::Union{Nothing,NamedTuple}=nothing,
     densities::Union{Nothing,NamedTuple}=nothing,
@@ -1540,114 +976,17 @@ function transport_coefficients(
     provider=DEFAULT_TRANSPORT_PROVIDER,
     kwargs...
 )::NamedTuple
-    request = _build_transport_request(
-        quark_params,
-        thermo_params,
-        tau;
-        charges=charges,
-        degeneracy=degeneracy,
-        config=config,
-        kwargs=kwargs,
-    )
-
-    eta = _compute_eta(request; provider=provider)
-    sigma = _compute_sigma(request; provider=provider)
-
-    zeta = _compute_zeta(request; bulk_coeffs=bulk_coeffs, provider=provider)
-
-    has_diffusion_background = _validate_transport_request_contract(densities, pressure, energy)
-    κmat = _compute_diffusion_matrix(
-        request;
-        has_diffusion_background=has_diffusion_background,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        provider=provider,
-    )
-
-    return _assemble_transport_result(
-        request,
-        eta,
-        zeta,
-        sigma,
-        κmat;
-        has_diffusion_background=has_diffusion_background,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        entropy=entropy,
-        c_p=c_p,
-        rho_mass=rho_mass,
-    )
-end
-
-@inline function _build_transport_request(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    tau::NamedTuple;
-    charges::NamedTuple,
-    degeneracy::Float64,
-    config::Union{Nothing,TransportIntegrationConfig},
-    kwargs::Base.Pairs,
-)::TransportRequest
+    quark = quark_params isa QuarkParams ? quark_params : QuarkParams(quark_params)
+    thermo = thermo_params isa ThermoParams ? thermo_params : ThermoParams(thermo_params)
     effective_config = _effective_transport_config(config, kwargs)
-    physics = TransportPhysicsConfig(charges=charges, degeneracy=degeneracy)
-    return TransportRequest(QuarkParams(quark_params), ThermoParams(thermo_params), tau, physics, effective_config)
-end
+    with_diffusion = _validate_diffusion_inputs(densities, pressure, energy)
 
-@inline function _compute_eta(req::TransportRequest; provider)::Float64
-    return shear_viscosity(req; tau=req.tau, degeneracy=req.physics.degeneracy, integration=req.integration, provider=provider)
-end
-
-@inline function _compute_sigma(req::TransportRequest; provider)::Float64
-    return electric_conductivity(req; tau=req.tau, charges=req.physics.charges, degeneracy=req.physics.degeneracy, integration=req.integration, provider=provider)
-end
-
-@inline function _compute_zeta(
-    req::TransportRequest;
-    bulk_coeffs::Union{Nothing,NamedTuple},
-    provider,
-)::Float64
-    bulk_coeffs === nothing && return NaN
-    return bulk_viscosity_isentropic(req; tau=req.tau, bulk_coeffs_isentropic=bulk_coeffs, integration=req.integration, provider=provider)
-end
-
-@inline function _compute_diffusion_matrix(
-    req::TransportRequest;
-    has_diffusion_background::Bool,
-    densities::Union{Nothing,NamedTuple},
-    pressure::Union{Nothing,Real},
-    energy::Union{Nothing,Real},
-    provider,
-)
-    has_diffusion_background || return nothing
-    return diffusion_matrix(
-        req;
-        tau=req.tau,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        degeneracy=req.physics.degeneracy,
-        integration=req.integration,
-        provider=provider,
-    )
-end
-
-function _assemble_transport_result(
-    req::TransportRequest,
-    eta::Float64,
-    zeta::Float64,
-    sigma::Float64,
-    κmat;
-    has_diffusion_background::Bool,
-    densities::Union{Nothing,NamedTuple},
-    pressure::Union{Nothing,Real},
-    energy::Union{Nothing,Real},
-    entropy::Union{Nothing,Real},
-    c_p::Union{Nothing,Real},
-    rho_mass::Union{Nothing,Real},
-)::NamedTuple
-    thermo = _tp_view(req.thermo)
+    eta = shear_viscosity(quark, thermo; tau, degeneracy, config=effective_config, provider)
+    sigma = electric_conductivity(quark, thermo; tau, charges, degeneracy, config=effective_config, provider)
+    zeta = bulk_coeffs === nothing ? NaN : bulk_viscosity_isentropic(quark, thermo;
+        tau, bulk_coeffs_isentropic=bulk_coeffs, config=effective_config, provider)
+    κmat = with_diffusion ? diffusion_matrix(quark, thermo;
+        tau, densities, pressure, energy, degeneracy, config=effective_config, provider) : nothing
 
     κBB = κmat === nothing ? NaN : κmat.BB
     κBQ = κmat === nothing ? NaN : κmat.BQ
@@ -1656,7 +995,7 @@ function _assemble_transport_result(
     κQS = κmat === nothing ? NaN : κmat.QS
     κSS = κmat === nothing ? NaN : κmat.SS
 
-    λ = has_diffusion_background ? lambda_from_kappa_BB(κBB, pressure, energy, conserved_charge_densities(densities).B, thermo.T) : NaN
+    λ = with_diffusion ? lambda_from_kappa_BB(κBB, pressure, energy, conserved_charge_densities(densities).B, thermo.T) : NaN
     L = lorenz_number(λ, sigma, thermo.T)
     L_legacy = lorentz_legacy(λ, sigma, thermo.T)
     ratio_eta_sigma = entropy === nothing ? NaN : viscous_conductive_coupling_ratio(eta, entropy, sigma, thermo.T)
@@ -1683,41 +1022,22 @@ function _assemble_transport_result(
     )
 end
 
-"""Convenience overload: pass `config` as a positional argument, with optional explicit overrides."""
-function transport_coefficients(
-    quark_params::NamedTuple,
-    thermo_params::NamedTuple,
-    config::TransportIntegrationConfig;
-    tau::NamedTuple,
-    bulk_coeffs::Union{Nothing,NamedTuple}=nothing,
-    densities::Union{Nothing,NamedTuple}=nothing,
-    pressure::Union{Nothing,Real}=nothing,
-    energy::Union{Nothing,Real}=nothing,
-    entropy::Union{Nothing,Real}=nothing,
-    c_p::Union{Nothing,Real}=nothing,
-    rho_mass::Union{Nothing,Real}=nothing,
-    charges::NamedTuple=default_charges(),
-    degeneracy::Float64=degeneracy_default(),
-    provider=DEFAULT_TRANSPORT_PROVIDER,
-    kwargs...
-)::NamedTuple
-    return transport_coefficients(
-        quark_params,
-        thermo_params;
-        tau=tau,
-        bulk_coeffs=bulk_coeffs,
-        densities=densities,
-        pressure=pressure,
-        energy=energy,
-        entropy=entropy,
-        c_p=c_p,
-        rho_mass=rho_mass,
-        config=config,
-        charges=charges,
-        degeneracy=degeneracy,
-        provider=provider,
-        kwargs...
-    )
-end
+shear_viscosity(quark_params, thermo_params, config::TransportIntegrationConfig; kwargs...) =
+    shear_viscosity(quark_params, thermo_params; config, kwargs...)
+
+electric_conductivity(quark_params, thermo_params, config::TransportIntegrationConfig; kwargs...) =
+    electric_conductivity(quark_params, thermo_params; config, kwargs...)
+
+bulk_viscosity_isentropic(quark_params, thermo_params, config::TransportIntegrationConfig; kwargs...) =
+    bulk_viscosity_isentropic(quark_params, thermo_params; config, kwargs...)
+
+diffusion_coefficient(quark_params, thermo_params, config::TransportIntegrationConfig; kwargs...) =
+    diffusion_coefficient(quark_params, thermo_params; config, kwargs...)
+
+diffusion_matrix(quark_params, thermo_params, config::TransportIntegrationConfig; kwargs...) =
+    diffusion_matrix(quark_params, thermo_params; config, kwargs...)
+
+transport_coefficients(quark_params, thermo_params, config::TransportIntegrationConfig; kwargs...) =
+    transport_coefficients(quark_params, thermo_params; config, kwargs...)
 
 end # module

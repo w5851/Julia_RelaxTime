@@ -11,7 +11,7 @@ module RhoSupportRefinement
 using LinearAlgebra
 using Statistics
 
-using ..Models: detect_s_shape
+using ..Models: detect_s_shape, is_numerical_failure
 
 export RhoSupportConfig,
        RhoSupportPrior,
@@ -298,7 +298,8 @@ function analyze_rho_support_cascade(rho_values, mu_values;
         nothing, nothing, length(rho), length(rho))
     targeted_mu = try
         Float64[Float64(sample_mu(value)) for value in targeted_rho]
-    catch
+    catch err
+        is_numerical_failure(err) || rethrow()
         return _assessment(:unresolved, :rho_support_targeted,
             "targeted sampler failed while probing rho support", baseline.has_s_shape,
             window.origin, window.low, window.high, 0, 0, nothing, nothing, nothing, false,

@@ -6,7 +6,7 @@ if !isdefined(Main, :Models)
     include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 end
 
-const P = Models.pnjl_module()
+const P = Models
 
 @testset "firstorder manifold branch stability" begin
     model = Models.create_model(:PNJL)

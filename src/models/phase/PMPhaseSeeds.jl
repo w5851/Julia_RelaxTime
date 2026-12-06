@@ -67,7 +67,8 @@ function derive_pm_seed_pair(T_MeV::Real, mu_grid;
             p_num=p_num,
             t_num=t_num,
             residual_accept_tol=residual_accept_tol)
-    catch
+    catch err
+        is_numerical_failure(err) || rethrow()
         nothing
     end
 
@@ -83,7 +84,8 @@ function derive_pm_seed_pair(T_MeV::Real, mu_grid;
             p_num=p_num,
             t_num=t_num,
             residual_accept_tol=residual_accept_tol)
-    catch
+    catch err
+        is_numerical_failure(err) || rethrow()
         nothing
     end
 

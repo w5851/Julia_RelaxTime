@@ -288,10 +288,7 @@ function run_freezeout_fixedmu_scan(;
                 end
 
                 if progress_cb !== nothing
-                    try
-                        progress_cb((sqrt_s_NN_GeV=pt.sqrt_s_NN_GeV, T_MeV=pt.T_MeV, muB_MeV=pt.muB_MeV, xi=xi), result)
-                    catch
-                    end
+                    progress_cb((sqrt_s_NN_GeV=pt.sqrt_s_NN_GeV, T_MeV=pt.T_MeV, muB_MeV=pt.muB_MeV, xi=xi), result)
                 end
             end
         end

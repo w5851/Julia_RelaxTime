@@ -17,7 +17,6 @@ using .RotationThermo: omega_components as rotation_omega_components
 using .RotationThermo: gap_residuals as rotation_gap_residuals
 using .RotationThermo: polyakov_potential as rotation_polyakov_potential
 
-export RotationModel
 
 struct RotationModel <: AbstractQCDModel
     params::RotationParams

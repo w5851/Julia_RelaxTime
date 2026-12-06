@@ -13,23 +13,16 @@ function _solve_constraint_fixedmub_conserved(
     mu0::AbstractVector=let flavor = flavor_mu_from_bqs(mode.muB_fm, 0.0, mode.muB_fm / 3)
         Float64[flavor.mu_u, flavor.mu_d, flavor.mu_s]
     end,
-    solver_primary::AbstractGapSolver=NLsolveGapSolver(method=:newton, jacobian=:forward, xtol=1e-9, ftol=1e-9),
-    solver_secondary::Union{Nothing,AbstractGapSolver}=nothing,
     xi::Real=0.0,
     p_num::Int=24,
     t_num::Int=8,
     residual_norm_max::Real=1e-6,
     nlsolve_method::Symbol=:trust_region,
     rho0::Real,
-    enforce_physicality::Bool=false,
     physicality_check::Function=((_, _) -> true),
+    iterations::Int=600,
     nlsolve_kwargs...,
 )
-    _ = solver_primary, solver_secondary, enforce_physicality
-    isfinite(rho0) && rho0 > 0 || throw(ArgumentError("rho0 must be finite and positive, got $(rho0)"))
-    nlsolve_method in (:newton, :trust_region) || throw(ArgumentError(
-        "nlsolve_method must be :newton or :trust_region, got $(nlsolve_method)",
-    ))
 
     model_kind = _model_kind_for_shared_core(model)
     joint_params = GapParams(
@@ -61,8 +54,6 @@ function _solve_constraint_fixedmub_conserved(
         haskey(unique_seeds, key) || (unique_seeds[key] = seed)
     end
 
-    nls_kwargs = Dict{Symbol,Any}(pairs(nlsolve_kwargs))
-    joint_iterations = Int(get(nls_kwargs, :iterations, 600))
     best_joint = nothing
 
     for x0 in values(unique_seeds)
@@ -74,10 +65,11 @@ function _solve_constraint_fixedmub_conserved(
                 method=nlsolve_method,
                 xtol=1e-9,
                 ftol=1e-9,
-                iterations=max(joint_iterations, 300),
+                iterations=iterations,
+                nlsolve_kwargs...,
             )
         catch err
-            err isa InterruptException && rethrow()
+            is_numerical_failure(err) || rethrow()
             nothing
         end
         joint === nothing && continue
@@ -143,7 +135,6 @@ function _solve_constraint_fixedmub_conserved(
             converged=converged,
             solver_converged=Bool(joint.f_converged),
             residual_norm_max=residual_norm_max,
-            legacy_fallback_used=false,
         )
 
         if best_joint === nothing ||

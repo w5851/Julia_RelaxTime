@@ -186,7 +186,7 @@ end
     @test_throws ArgumentError shear_viscosity(bad_mass, THERMO_PARAMS; tau=TAU_ONE, config=cfg)
 
     tau_missing = (u=1.0, d=1.0, s=1.0, ubar=1.0, dbar=1.0)
-    @test_throws ErrorException shear_viscosity(QUARK_PARAMS, THERMO_PARAMS; tau=tau_missing, config=cfg)
+    @test_throws ArgumentError shear_viscosity(QUARK_PARAMS, THERMO_PARAMS; tau=tau_missing, config=cfg)
 
     tau_bad_nonfinite = (u=1.0, d=NaN, s=1.0, ubar=1.0, dbar=1.0, sbar=1.0)
     @test_throws ArgumentError shear_viscosity(QUARK_PARAMS, THERMO_PARAMS; tau=tau_bad_nonfinite, config=cfg)
@@ -332,71 +332,35 @@ end
     sigma_kw = electric_conductivity(QUARK_PARAMS, THERMO_PARAMS; tau=TAU_ONE, config=cfg_p8)
     @test isapprox(sigma_pos, sigma_kw; rtol=1e-12, atol=0.0)
 
-    # request-based recommended entry
-    req = TransportRequest(
-        QUARK_PARAMS,
-        THERMO_PARAMS;
-        tau=TAU_ONE,
-        integration=cfg_p8,
-    )
-    eta_req = shear_viscosity(req; p_nodes=16)
-    @test isapprox(eta_req, eta_kw; rtol=1e-12, atol=0.0)
-
-    sigma_req = electric_conductivity(req)
-    @test isapprox(sigma_req, sigma_kw; rtol=1e-12, atol=0.0)
-
-    req_struct = TransportRequest(
-        QUARK_PARAMS_STRUCT,
-        THERMO_PARAMS_STRUCT;
-        tau=TAU_ONE,
-        integration=cfg_p8,
-    )
-    eta_req_struct = shear_viscosity(req_struct; p_nodes=16)
-    sigma_req_struct = electric_conductivity(req_struct)
-    @test isapprox(eta_req_struct, eta_kw; rtol=1e-12, atol=0.0)
-    @test isapprox(sigma_req_struct, sigma_kw; rtol=1e-12, atol=0.0)
-end
-
-@testset "TransportCoefficients: request adapter layering" begin
-    req = TransportCoefficients._build_transport_request(
-        QUARK_PARAMS,
-        THERMO_PARAMS,
-        TAU_ONE;
-        charges=Main.TransportCoefficients.default_charges(),
-        degeneracy=Main.TransportCoefficients.degeneracy_default(),
-        config=nothing,
-        kwargs=pairs((; p_nodes=12, p_max=5.0)),
-    )
-
-    @test req isa TransportRequest
-    @test req.integration.p_nodes == 12
-    @test req.integration.p_max == 5.0
-    @test req.physics.degeneracy == Main.TransportCoefficients.degeneracy_default()
+    eta_struct = shear_viscosity(QUARK_PARAMS_STRUCT, THERMO_PARAMS_STRUCT, cfg_p8; tau=TAU_ONE, p_nodes=16)
+    sigma_struct = electric_conductivity(QUARK_PARAMS_STRUCT, THERMO_PARAMS_STRUCT; tau=TAU_ONE, config=cfg_p8)
+    @test isapprox(eta_struct, eta_kw; rtol=1e-12, atol=0.0)
+    @test isapprox(sigma_struct, sigma_kw; rtol=1e-12, atol=0.0)
 end
 
 @testset "TransportCoefficients: contract layer guards" begin
-    @test_throws ErrorException TCV._validate_transport_request_contract(
+    @test_throws ErrorException TCV._validate_diffusion_inputs(
         DENSITIES_ONE,
         PRESSURE_ONE,
         nothing,
     )
-    @test_throws ErrorException TCV._validate_transport_request_contract(
+    @test_throws ErrorException TCV._validate_diffusion_inputs(
         DENSITIES_ONE,
         nothing,
         ENERGY_ONE,
     )
-    @test_throws ErrorException TCV._validate_transport_request_contract(
+    @test_throws ErrorException TCV._validate_diffusion_inputs(
         nothing,
         PRESSURE_ONE,
         ENERGY_ONE,
     )
 
-    @test TCV._validate_transport_request_contract(
+    @test TCV._validate_diffusion_inputs(
         DENSITIES_ONE,
         PRESSURE_ONE,
         ENERGY_ONE,
     ) == true
-    @test TCV._validate_transport_request_contract(
+    @test TCV._validate_diffusion_inputs(
         nothing,
         nothing,
         nothing,
@@ -413,11 +377,6 @@ end
     sigma_default = electric_conductivity(QUARK_PARAMS, THERMO_PARAMS; tau=TAU_ONE, p_nodes=16, p_max=10.0)
     sigma_injected = electric_conductivity(QUARK_PARAMS, THERMO_PARAMS; tau=TAU_ONE, p_nodes=16, p_max=10.0, provider=prov)
     @test isapprox(sigma_injected, sigma_default; rtol=1e-12, atol=0.0)
-
-    req = TransportRequest(QUARK_PARAMS, THERMO_PARAMS; tau=TAU_ONE, integration=TransportIntegrationConfig(p_nodes=16, p_max=10.0))
-    eta_req_default = shear_viscosity(req)
-    eta_req_injected = shear_viscosity(req; provider=prov)
-    @test isapprox(eta_req_injected, eta_req_default; rtol=1e-12, atol=0.0)
 
     toy_provider = (
         energy_from_p=(p::Float64, m::Float64) -> sqrt(p * p + m * m),
