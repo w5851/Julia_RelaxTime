@@ -1398,8 +1398,10 @@ function _hybrid_density_component_geometry(reference, current, density_tol::Flo
     )
     rows = NamedTuple[]
     for (field, label) in components
-        reference_value = try Float64(something(get(reference, field, nothing), NaN)) catch; NaN end
-        current_value = try Float64(something(get(current, field, nothing), NaN)) catch; NaN end
+        ref = get(reference, field, nothing)
+        cur = get(current, field, nothing)
+        reference_value = ref isa Real ? Float64(ref) : NaN
+        current_value = cur isa Real ? Float64(cur) : NaN
         comparable = isfinite(reference_value) && isfinite(current_value)
         error = comparable ? abs(current_value - reference_value) : NaN
         normalized = comparable ? error / density_tol : Inf

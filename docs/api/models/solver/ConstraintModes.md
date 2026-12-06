@@ -82,18 +82,17 @@
 
 ### 联立模式的求解选项
 
-下表描述默认 ProblemSpec 路径。显式提供自定义 ProblemSpec 时，以该实现为准。
+下表适用于 `FixedRho`、`FixedEntropy`、`FixedSigma`、`FixedAsymmetricRho` 和 `FixedMuBConservedCharges` 的默认 `ProblemSpec`。显式提供自定义 `ProblemSpec` 时，选项由该实现解释。
 
-| 参数 | 适用模式 | 当前行为 |
-| --- | --- | --- |
-| solver_primary / solver_secondary | FixedSigma、FixedEntropy、FixedAsymmetricRho、FixedMuBConservedCharges | 兼容旧调用；不选择联立求解器。 |
-| nlsolve_method | FixedSigma、FixedEntropy、FixedAsymmetricRho | 影响外层尝试计划和诊断标签；内部 NLsolve 实际使用 trust_region。 |
-| nlsolve_method | FixedMuBConservedCharges | 选择内部 NLsolve 方法，可用 newton 或 trust_region。 |
-| enforce_physicality | FixedAsymmetricRho、FixedMuBConservedCharges | 兼容旧调用；false 不会关闭内部或候选治理的物理性检查。 |
-| mass_positive_constraint | FixedEntropy | 兼容旧调用；false 不会关闭有效候选的正质量检查。 |
-| iterations | 上述四种模式 | 单次内部 NLsolve 的上限为 max(iterations, 300)，默认 600；种子和重试会分别使用该上限。 |
+| 参数 | 行为 |
+| --- | --- |
+| `nlsolve_method` | 指定主尝试实际使用的 NLsolve 方法，取 `:newton` 或 `:trust_region`。默认 `:trust_region`，`FixedRho` 启用 `continuity_seed` 时默认 `:newton`。 |
+| `trust_region_fallback`、`fallback_method` | 控制内置尝试计划是否使用备选方法及其选择。备选方法同样取 `:newton` 或 `:trust_region`。 |
+| `iterations` | 单次 NLsolve 尝试的非负整数迭代上限。切换种子或重试会产生新的尝试。`FixedRho` 缺省时使用 NLsolve 默认值，其余四种模式缺省为 600。 |
+| `solver_primary`、`solver_secondary` | 联立求解收到这两个 gap solver 选项会抛出 `ArgumentError`。用 `nlsolve_method` 与 `fallback_method` 选择算法。 |
+| `enforce_physicality`、`mass_positive_constraint` | 物理候选检查始终启用。省略选项或传 `true`，传 `false` 会抛出 `ArgumentError`。 |
 
-FixedEntropy、FixedSigma 与 FixedMuBConservedCharges 的默认内部筛选要求热力学量有限、质量为正、Polyakov loop 在允许区间内。FixedAsymmetricRho 也保留分支治理与物理性检查。调用方可用 physicality_check 增加筛选条件。上述兼容参数与实际行为的统一工作见 [#397](https://github.com/w5851/Julia_RelaxTime/issues/397)。
+候选检查包括有限热力学量、正质量和允许范围内的 Polyakov loop。调用方可用 `physicality_check` 增加筛选条件。参数审计见 [#397](https://github.com/w5851/Julia_RelaxTime/issues/397)。
 
 配套组件层通过 `build_constraint_components(mode)` 暴露 mode 到约束职责的映射，用于固定“语义同构”口径。当前核心组件语义包括：
 

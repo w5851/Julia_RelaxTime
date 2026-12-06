@@ -65,9 +65,8 @@ end
 @inline function _env_nonneg_int(name::String, default::Int)
     raw = get(ENV, name, nothing)
     raw === nothing && return default
-    value = try
-        parse(Int, strip(raw))
-    catch
+    value = tryparse(Int, strip(raw))
+    if value === nothing
         @warn "Invalid env integer, fallback to default" name=name raw=raw default=default
         return default
     end
@@ -517,15 +516,8 @@ end
     if raw isa AbstractString
         s = strip(raw)
         isempty(s) && return nothing
-        try
-            return DateTime(s, dateformat"yyyy-mm-ddTHH:MM:SS")
-        catch
-            try
-                return DateTime(s)
-            catch
-                return nothing
-            end
-        end
+        parsed = tryparse(DateTime, s, dateformat"yyyy-mm-ddTHH:MM:SS")
+        return parsed === nothing ? tryparse(DateTime, s) : parsed
     end
     return nothing
 end

@@ -567,11 +567,18 @@ end
             @test_throws ArgumentError Models.solve_constraint(model, mode, T; opts..., solver_primary=Models.NLsolveGapSolver())
         end
         telemetry = Models.SolverWorkTelemetry()
+        linear_steps = Ref(0)
+        linsolve = (x, A, b) -> begin
+            linear_steps[] += 1
+            copyto!(x, A \ b)
+        end
         result = Models.solve_constraint(model, Models.FixedAsymmetricRho(0.2, 1.0, 0.0), T;
             seed_guess=seed, p_num=8, t_num=4, nlsolve_method=:newton, iterations=1,
-            fixedasymrho_seed_policy=:single_pass, evaluate_all_attempts=true, work_telemetry=telemetry)
+            fixedasymrho_seed_policy=:single_pass, evaluate_all_attempts=true, work_telemetry=telemetry,
+            linsolve)
         @test result.governed_selected_method === :newton
         @test 0 <= result.iterations <= 1
+        @test linear_steps[] > 0
     end
 
     @testset "build_conditions schema path parity for non-rho modes" begin

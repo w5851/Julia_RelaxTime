@@ -78,9 +78,4 @@ julia --project=. scripts/pnjl/diagnose_pm_phase.jl --T_values=130.9 --mu_start=
 ## 稳定性说明
 
 - `analyze_pm_branch_competition` 是新加的 compare-only 入口，当前仍以 CEP 邻域小范围诊断为主
-- `_pm_*` helper 虽已导出供测试和维护使用，但不建议把这些内部 helper 当作首选用户入口
-- 若需要完整导出清单，请查看自动生成页
-
-## 导出 API 全集
-
-完整导出索引见 [generated/PMPhaseDiagnosticExports.md](generated/PMPhaseDiagnosticExports.md)。
+- 诊断入口与 `_pm_*` helper 通过限定名访问。日常相图计算从 `Models.run_phase_pipeline` 进入。

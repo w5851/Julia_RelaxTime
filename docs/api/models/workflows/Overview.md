@@ -14,7 +14,7 @@
 
 ## 首选公开入口
 
-相关导出位于 [src/models/entrypoints.jl](../../../../src/models/entrypoints.jl#L13) 与 [src/models/Models.jl](../../../../src/models/Models.jl#L80)。
+公开导出统一声明在 [src/models/exports_public.jl](../../../../src/models/exports_public.jl)。
 
 优先使用的 API：
 
@@ -27,7 +27,7 @@
 
 完整稳定导出索引见 [generated/Exports.md](generated/Exports.md)。领域 workflow 子模块属于实现细节，调用方使用上面的 `Models` API。
 
-## 三条典型路径
+## 常用计算路径
 
 ### 1. 平衡态 + 输运一体化
 
@@ -73,12 +73,15 @@ Phase 计算通过 `Models.run_phase_pipeline` 或 `Models.run_production_phase_
 ### `solve_gap_and_transport`
 
 ```julia
+include("src/models/Models.jl")
+tau = (u=1.0, d=1.0, s=1.0, ubar=1.0, dbar=1.0, sbar=1.0)
 res = Models.solve_gap_and_transport(
     0.15,
     0.0;
     xi=0.0,
     compute_tau=false,
     compute_bulk=false,
+    tau,
 )
 ```
 

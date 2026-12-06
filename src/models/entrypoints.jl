@@ -111,9 +111,7 @@ function solve_pnjl_point(;
             st_seed = solve_gap(model, T_fm, mu_seed_fm; xi=resolved_xi, p_num=resolved_p_num, t_num=resolved_t_num)
             state_vector(st_seed)
         catch err
-            if !Bool(allow_seed_fallback)
-                rethrow(err)
-            end
+            Bool(allow_seed_fallback) && is_numerical_failure(err) || rethrow()
             seed_fallback_used = true
             @warn "PNJL fixed-rho seed solve failed; falling back to default seed" T_mev=resolved_T_mev mu_seed_mev=resolved_mu_mev rho_target=resolved_rho_target xi=resolved_xi exception=(err, catch_backtrace())
             [0.02, 0.02, 0.03, 0.5, 0.5]

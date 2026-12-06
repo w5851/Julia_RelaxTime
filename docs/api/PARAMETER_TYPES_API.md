@@ -301,7 +301,7 @@ Phase C starts tightening input contracts for PNJL workflows/scans while keeping
 
 ### Contract validation behavior
 
-- Workflow adapter layer (`WorkflowParamAdapters`) now validates:
+- Workflow parameter normalization in `src/utils/ParameterAdapters.jl` validates:
     - `quark_params.m.(u,d,s)` and `quark_params.μ.(u,d,s)` are finite real values.
     - `thermo_params.(T,Φ,Φbar,ξ)` are finite real values.
 - Scan entry layer validates:
@@ -327,34 +327,9 @@ tp = ThermoParams((T=0.15, Φ=0.2, Φbar=0.2, ξ=0.0))
 
 ---
 
-## Phase D Additions
+## Transport coefficient inputs
 
-Phase D introduces hotspot-driven optimization on top of Phase C contracts.
-
-### Implemented optimization target
-
-- Module: `src/relaxtime/TransportCoefficients.jl`
-- Target path: `TransportRequest` entry to
-    - `shear_viscosity(req)`
-    - `electric_conductivity(req)`
-    - `bulk_viscosity_isentropic(req)`
-    - `transport_coefficients(req)`
-
-### What changed
-
-- Removed request-entry reliance on `as_namedtuple(req.quark/req.thermo)`.
-- Added explicit request fast path using direct field views at call boundary.
-- Preserved public compatibility:
-    - NamedTuple public APIs remain unchanged.
-    - Direct `QuarkParams` + `ThermoParams` overloads remain available.
-
-### Validation summary
-
-- Existing `TransportCoefficients` unit tests pass.
-- Added/extended struct-vs-legacy equivalence assertions in tests.
-- Phase D profiling script reports request-path improvement in latest run:
-    - `transport_coeff(req struct) / transport_coeff(explicit nt) ≈ 0.9178`
-    - Interpreted as ~8% faster in this local baseline.
+`shear_viscosity`, `electric_conductivity`, `bulk_viscosity_isentropic`, and `transport_coefficients` accept `QuarkParams` or a quark `NamedTuple` as the first argument and `ThermoParams` or a thermal `NamedTuple` as the second. Pass relaxation times via `tau` and quadrature options via `config=TransportIntegrationConfig(...)`. See [TransportCoefficients](relaxtime/transport/TransportCoefficients.md) for an example.
 
 ---
 
@@ -572,35 +547,9 @@ Results show no measurable performance difference between struct and NamedTuple 
 
 ## Phase B Additions
 
-### WorkflowParamAdapters
+### Parameter normalization
 
-Phase B introduces a shared workflow adapter module:
-
-- `src/models/workflow_apps/WorkflowParamAdapters.jl`
-
-Provided helpers:
-
-```julia
-normalize_quark_params(q)
-normalize_thermo_params(t)
-as_legacy_inputs(q, t)
-```
-
-Compatibility note:
-- `as_legacy_inputs(q, t)` is deprecated and kept only for compatibility.
-- Prefer `as_relaxtime_inputs(q, t)` in new code.
-- The deprecated helper is no longer part of the default recommended surface and should only be used by explicit compatibility paths.
-
-Contract:
-- struct input (`QuarkParams` / `ThermoParams`) is converted to legacy-compatible NamedTuple;
-- NamedTuple input is passed through unchanged;
-- `as_legacy_inputs(q, t)` returns a pair for old interfaces only:
-    - `quark_params`
-    - `thermo_params`
-
-Used by:
-- `src/models/workflow_apps/TransportWorkflow.jl`
-- `src/models/workflow_apps/MesonMassWorkflow.jl`
+The transport and meson workflows share `src/utils/ParameterAdapters.jl`. `as_relaxtime_inputs(q, t)` takes structs or named tuples, checks the required fields and returns normalized `quark_params` and `thermo_params` named tuples.
 
 ### ScanConfig (structured scan configuration)
 

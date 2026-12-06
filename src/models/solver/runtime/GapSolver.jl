@@ -497,7 +497,7 @@ function _try_nlsolve_pnjl(residual!, x0, autodiff_mode, method, xtol, ftol, res
             return MeanFieldState(phi; Phi=Float64(x_sol[4]), PhiBar=Float64(x_sol[5]))
         end
     catch err
-        err isa InterruptException && rethrow()
+        is_numerical_failure(err) || rethrow()
     end
     return nothing
 end
@@ -521,7 +521,7 @@ function _safe_omega(model, st::MeanFieldState, T, mu_vec; kwargs...)
         ω = omega(model, x_sv, T, μ; kwargs...)
         return isfinite(ω) ? ω : Inf
     catch err
-        err isa InterruptException && rethrow()
+        is_numerical_failure(err) || rethrow()
         return Inf
     end
 end

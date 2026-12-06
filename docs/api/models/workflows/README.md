@@ -18,8 +18,8 @@
 - `Models.solve_meson_point_from_equilibrium`
 - `Models.solve_meson_density_from_meson_point`
 - `Models.solve_gap_and_meson_density_point`
+- `Models.solve_meson_thermo_from_meson_point`
 - `Models.solve_gap_and_meson_thermo_point`
-- `Models.solve_gap_and_phase_shift_meson_thermo_point`
 - `Models.run_scan_pipeline`
 - `Models.run_phase_pipeline`
 - `Models.run_production_phase_pipeline`

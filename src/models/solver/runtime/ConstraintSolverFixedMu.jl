@@ -92,7 +92,7 @@ function _solve_constraint_fixedmu(
                 accepted = true
                 break
             catch err
-                err isa InterruptException && rethrow()
+                is_numerical_failure(err) || rethrow()
             end
         end
 

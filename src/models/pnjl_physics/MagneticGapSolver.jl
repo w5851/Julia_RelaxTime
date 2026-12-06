@@ -309,7 +309,7 @@ function _magnetic_attempt(
             n_max=Int(comp.n_max),
         )
     catch err
-        err isa InterruptException && rethrow()
+        is_numerical_failure(err) || rethrow()
         return (
             seed=seed,
             x_state=seed,

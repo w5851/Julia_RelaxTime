@@ -1,13 +1,20 @@
+function _parse_curve_field(row, field)
+    value = get(row, field, nothing)
+    return value isa AbstractString ? tryparse(Float64, value) : nothing
+end
+
 function group_curves_by_temperature(rows; xi::Real=0.0, tol::Real=1e-6)
     grouped = Dict{Float64, Vector{Tuple{Float64, Float64}}}()
     for row in rows
-        T = try parse(Float64, row["T_MeV"]) catch; continue end
-        xi_val = haskey(row, "xi") ? (try parse(Float64, row["xi"]) catch; NaN end) : NaN
+        T = _parse_curve_field(row, "T_MeV")
+        T === nothing && continue
+        xi_val = something(_parse_curve_field(row, "xi"), NaN)
         (isnan(xi_val) || abs(xi_val - xi) > tol) && continue
-        rho = try parse(Float64, row["rho"]) catch; continue end
-        mu = haskey(row, "mu_avg_MeV") ? (try parse(Float64, row["mu_avg_MeV"]) catch; NaN end) : NaN
-        isnan(mu) && (mu = haskey(row, "mu_MeV") ? (try parse(Float64, row["mu_MeV"]) catch; NaN end) : NaN)
-        (isnan(mu) || !isfinite(rho)) && continue
+        rho = _parse_curve_field(row, "rho")
+        (rho === nothing || !isfinite(rho)) && continue
+        mu = something(_parse_curve_field(row, "mu_avg_MeV"), NaN)
+        isnan(mu) && (mu = something(_parse_curve_field(row, "mu_MeV"), NaN))
+        isnan(mu) && continue
         bucket = get!(grouped, T) do
             Vector{Tuple{Float64, Float64}}()
         end

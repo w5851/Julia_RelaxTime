@@ -227,19 +227,10 @@ cfg = TransportIntegrationConfig(p_nodes=64, p_max=15.0, cos_nodes=32)
 η_cfg2 = shear_viscosity(quark_params, thermo_params_aniso, cfg; tau=tau)
 η_cfg3 = shear_viscosity(quark_params, thermo_params_aniso, cfg; tau=tau, p_nodes=96)
 
-# 推荐入口：使用更高层的请求结构体统一封装所有参数
-req = TransportRequest(
-  quark_params,
-  thermo_params_aniso;
-  tau=tau,
-  integration=cfg,
-  # 可选：charges / degeneracy 也可以在这里统一指定
+# 在同一次调用中取得 η、ζ、σ；未传体粘滞导数时 ζ 为 NaN
+all = transport_coefficients(quark_params, thermo_params_aniso;
+    tau=tau, config=cfg, bulk_coeffs=nothing,
 )
-
-η_req = shear_viscosity(req)                 # 使用 req.integration
-η_req2 = shear_viscosity(req; p_nodes=96)    # 覆盖 integration 字段
-σ_req = electric_conductivity(req)
-all = transport_coefficients(req; bulk_coeffs=nothing)
 ```
 
 ## 输入校验与数值保护

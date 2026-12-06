@@ -76,17 +76,14 @@ function runtime_policy_env(profile::AbstractString=get(ENV, "JRT_DEPLOY_PROFILE
 end
 
 function parse_port(args::Vector{String})
-    port = DEFAULT_PORT
-    if length(args) >= 1
-        try
-            port = parse(Int, args[1])
-            if port < 1024 || port > 65535
-                @warn "端口号应在1024-65535之间，使用默认端口8080"
-                port = DEFAULT_PORT
-            end
-        catch
-            @warn "无效的端口号，使用默认端口8080"
-        end
+    isempty(args) && return DEFAULT_PORT
+    port = tryparse(Int, first(args))
+    if port === nothing
+        @warn "无效的端口号，使用默认端口8080"
+        return DEFAULT_PORT
+    elseif !(1024 <= port <= 65535)
+        @warn "端口号应在1024-65535之间，使用默认端口8080"
+        return DEFAULT_PORT
     end
     return port
 end

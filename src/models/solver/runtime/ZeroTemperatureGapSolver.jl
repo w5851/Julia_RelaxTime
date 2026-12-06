@@ -58,7 +58,7 @@ function _try_zero_temperature_nlsolve(residual!, seed, solver, residual_norm_ma
     try
         return _zero_temperature_nlsolve(residual!, seed, solver, residual_norm_max, iterations)
     catch err
-        err isa InterruptException && rethrow()
+        is_numerical_failure(err) || rethrow()
         return nothing
     end
 end

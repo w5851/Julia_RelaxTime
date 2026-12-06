@@ -50,7 +50,7 @@
 
 当你需要维护 `ProblemSpec` 路径时，建议按以下顺序读源码：
 
-1. `src/models/solver/spec/ProblemSpec.jl`：只看契约核心（`ExtraConstraints`、`ProblemSpec`、`build_problem_spec` 绑定入口）
+1. `src/models/solver/spec/ProblemSpec.jl`：求解契约 `ProblemSpec` 与 `build_problem_spec` 入口
 2. `src/models/solver/orchestrator/ProblemSpecOrchestrator.jl`：看 attempt plan 生成、governed attempt 执行编排、mode forward_solve 组织
 3. `src/models/solver/diagnostics/SolverDiagnostics.jl`：看 `diagnostic_level=:none/:summary/:full` 的摘要/全量候选诊断拼装逻辑
 4. `src/models/solver/api/SolverAPI.jl`：看入口层如何将 runtime options 传入 `ProblemSpec.forward_solve`
