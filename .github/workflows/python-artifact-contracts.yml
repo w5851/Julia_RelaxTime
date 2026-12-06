@@ -41,8 +41,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install Python dependencies
-        run: python -m pip install -r requirements.txt pytest
+      - name: Install Python and PDF inspection dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          python -m pip install -r requirements.txt pytest
       - name: Verify retained bytes and archive recovery
         env:
           MPLBACKEND: Agg
