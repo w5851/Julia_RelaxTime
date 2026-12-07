@@ -298,6 +298,8 @@ end
     @test isapprox(zeta_unified, zeta_iso; rtol=1e-12, atol=0.0)
     @test isapprox(zeta_legacy_alias, zeta_iso; rtol=1e-12, atol=0.0)
     @test_throws ErrorException bulk_viscosity(QUARK_PARAMS, THERMO_PARAMS; formula=:unknown, tau=TAU_ONE, bulk_coeffs_isentropic=coeffs)
+    @test_throws ArgumentError("bulk_viscosity requires bulk_coeffs_isentropic (or legacy alias bulk_coeffs) when formula=:isentropic") bulk_viscosity(
+        QUARK_PARAMS, THERMO_PARAMS; tau=TAU_ONE)
 end
 
 @testset "TransportCoefficients: sigma scales with q^2" begin

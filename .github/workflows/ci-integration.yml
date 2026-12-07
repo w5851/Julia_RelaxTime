@@ -5,12 +5,13 @@ on:
     paths:
       - "src/**"
       - "tests/integration/**"
-      - "tests/scripts/python/test_transport_production*.py"
-      - "tests/scripts/python/test_transport_runner_pilot.py"
+      - "tests/scripts/**"
       - "scripts/relaxtime/**"
       - "scripts/analysis/relaxtime/prepare_transport_production_inputs.py"
       - "scripts/analysis/relaxtime/review_transport_runner_pilot.py"
       - "scripts/dev/export_thermal_weighted_transport_baseline.py"
+      - "scripts/dev/check_formula_route_closure.jl"
+      - "docs/reference/formula/**"
       - "scripts/dev/optional_environment_paths.jl"
       - "test/**"
       - "config/**"
@@ -22,12 +23,13 @@ on:
     paths:
       - "src/**"
       - "tests/integration/**"
-      - "tests/scripts/python/test_transport_production*.py"
-      - "tests/scripts/python/test_transport_runner_pilot.py"
+      - "tests/scripts/**"
       - "scripts/relaxtime/**"
       - "scripts/analysis/relaxtime/prepare_transport_production_inputs.py"
       - "scripts/analysis/relaxtime/review_transport_runner_pilot.py"
       - "scripts/dev/export_thermal_weighted_transport_baseline.py"
+      - "scripts/dev/check_formula_route_closure.jl"
+      - "docs/reference/formula/**"
       - "scripts/dev/optional_environment_paths.jl"
       - "test/**"
       - "config/**"
@@ -68,3 +70,8 @@ jobs:
         env:
           INTEGRATION_PROFILE: core
         run: julia --project=. tests/integration/runtests.jl
+
+      - name: Check stable script and formula contracts
+        env:
+          SCRIPT_PROFILE: pr
+        run: julia --project=. --threads=1 tests/scripts/runtests.jl

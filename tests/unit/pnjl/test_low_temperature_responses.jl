@@ -11,6 +11,11 @@ end
     td = Models.PNJLChiBTaylorDiff
     qopts = (; rtol=1e-9, atol=1e-12, maxevals=200000)
 
+    @testset "Adaptive evaluation budget exhaustion is recoverable" begin
+        @test_throws Main.NumericalErrors.ConvergenceError pi_kernel._adaptive_gauss_legendre_panels(
+            x -> sqrt(x); atol=1e-13, rtol=1e-13, maxevals=pi_kernel._ADAPTIVE_PANEL_EVALS)
+    end
+
     @testset "Massless deconfined gas and derivatives" begin
         masses = SVector(0.0, 0.0, 0.0)
         mu0 = 1.8

@@ -157,6 +157,8 @@ $$e = \sqrt{4\pi\alpha} \approx 0.303$$
 - `bulk_coeffs_isentropic=...`（推荐）
 - `bulk_coeffs=...`（兼容旧参数名）
 
+调用等熵公式时至少传入一个系数参数。两者均省略时抛出 `ArgumentError`。
+
 ---
 
 ### `transport_coefficients(quark_params, thermo_params; tau, bulk_coeffs=nothing, ...) -> NamedTuple`

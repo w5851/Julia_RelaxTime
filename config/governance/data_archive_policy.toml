@@ -36,7 +36,7 @@ paths = [
   "scripts/analysis/relaxtime/run_transport_production_validation.jl",
   "scripts/dev/export_thermal_weighted_transport_baseline.py",
   "tests/regression/relaxtime/native_transport_fixture.jl",
-  "tests/scripts/python/test_transport_production_baseline.py",
+  "tests/unit/python/test_transport_production_baseline.py",
   "tests/unit/runtests.jl",
 ]
 

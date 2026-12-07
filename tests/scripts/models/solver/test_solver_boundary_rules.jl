@@ -74,7 +74,6 @@ end
 const SPEC_SYMBOLS = [
     "ProblemSpec",
     "build_problem_spec",
-    "ExtraConstraints",
 ]
 
 const ORCHESTRATOR_SYMBOLS = [

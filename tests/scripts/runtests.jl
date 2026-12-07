@@ -1,5 +1,5 @@
 # Research diagnostics, script contracts and repository tooling.
-# Run all Julia script tests, or select SCRIPT_PROFILE=core / SCRIPT_FILES.
+# Run all Julia script tests, or select SCRIPT_PROFILE=pr|core / SCRIPT_FILES.
 using Test
 
 const SCRIPT_DIR = @__DIR__
@@ -7,16 +7,22 @@ const PROJECT_ROOT = normpath(joinpath(SCRIPT_DIR, "..", ".."))
 include(joinpath(PROJECT_ROOT, "scripts", "dev", "optional_environment_paths.jl"))
 stack_tool_environment!("test")
 
-const CORE_SCRIPT_FILES = [
+const PR_SCRIPT_FILES = [
     joinpath(SCRIPT_DIR, "config", "test_formula_route_closure.jl"),
     joinpath(SCRIPT_DIR, "models", "test_palc_production_contract.jl"),
+    joinpath(SCRIPT_DIR, "relaxtime", "test_transport_validation_selection.jl"),
+    joinpath(SCRIPT_DIR, "relaxtime", "test_phase_guided_transport_scan_plan.jl"),
+    joinpath(SCRIPT_DIR, "relaxtime", "test_run_gap_transport_scan_solver_entry.jl"),
+]
+
+const CORE_SCRIPT_FILES = [
+    PR_SCRIPT_FILES...,
     joinpath(SCRIPT_DIR, "models", "test_cep_narrow_pilot_contract.jl"),
     joinpath(SCRIPT_DIR, "models", "test_cep_narrow_pilot_v2_contract.jl"),
     joinpath(SCRIPT_DIR, "models", "test_pnjl_cep_hybrid_extrema_guard_feasibility.jl"),
     joinpath(SCRIPT_DIR, "models", "test_pnjl_c2_cep_limited_feasibility.jl"),
     joinpath(SCRIPT_DIR, "pnjl", "test_build_dense_phase_reference.jl"),
     joinpath(SCRIPT_DIR, "pnjl", "test_dense_reference_xi_refinement_plan.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_transport_validation_selection.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_transport_runner_timing.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_causal_gbu_pereira_reference.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_causal_gbu_pnjl_stability.jl"),
@@ -41,8 +47,6 @@ const CORE_SCRIPT_FILES = [
     joinpath(SCRIPT_DIR, "relaxtime", "test_thermal_weighted_sampling.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_mott_diagnostic_entrypoints.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_generate_xi_smoothness_params.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_phase_guided_transport_scan_plan.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_run_gap_transport_scan_solver_entry.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_xi_smoothness_sampling_lib.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_xi_smoothness_metrics.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_xi_smoothness_review_merge.jl"),
@@ -57,8 +61,9 @@ function script_test_files()
                 for path in strip.(split(replace(raw, ',' => ';'), ';'; keepempty=false))]
     end
     profile = get(ENV, "SCRIPT_PROFILE", "full")
+    profile == "pr" && return PR_SCRIPT_FILES
     profile == "core" && return CORE_SCRIPT_FILES
-    profile == "full" || error("SCRIPT_PROFILE must be core or full")
+    profile == "full" || error("SCRIPT_PROFILE must be pr, core or full")
     # Match the historic unit traversal order, with research scripts in their
     # own Julia process. Performance probes remain opt-in.
     files = String[]

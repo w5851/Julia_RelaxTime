@@ -8,7 +8,7 @@
 julia --project=. --threads=1 tests/scripts/runtests.jl
 ```
 
-`SCRIPT_PROFILE=full` 为默认档。`SCRIPT_PROFILE=core` 运行迁移前 core 所覆盖的脚本测试，以及两项原有比较 oracle。`SCRIPT_FILES` 接收相对于本目录的测试路径，用逗号或分号分隔。性能用例可用 `SCRIPT_INCLUDE_PERF=1` 启用。
+`SCRIPT_PROFILE=full` 为默认档。`SCRIPT_PROFILE=pr` 运行 CI 所需的稳定脚本和公式契约。`SCRIPT_PROFILE=core` 还涵盖原有代表性诊断和两项比较 oracle。`SCRIPT_FILES` 接收相对于本目录的测试路径，用逗号或分号分隔。性能用例可用 `SCRIPT_INCLUDE_PERF=1` 启用。
 计时器契约要求一个 Julia 计算线程。
 
 ```sh

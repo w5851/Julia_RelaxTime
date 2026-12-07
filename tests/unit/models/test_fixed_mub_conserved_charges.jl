@@ -106,6 +106,7 @@ end
     @test_throws ArgumentError Models.solve_named(model, mode, (temperature=T_fm,); problem_spec=synthetic_spec)
 
     seed = copy(Models.HADRON_SEED_8)
+    @test_throws ArgumentError Models.solve_constraint(model, mode, T_fm; iterations=true)
     @test_throws ArgumentError spec.forward_solve(
         model,
         T_fm;

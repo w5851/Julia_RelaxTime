@@ -10,8 +10,6 @@ on:
       - "scripts/dev/check_model_profile_matrix.jl"
       - "scripts/dev/optional_environment_paths.jl"
       - "test/**"
-      - "scripts/plotting/Project.toml"
-      - "scripts/plotting/Manifest.toml"
       - "Project.toml"
       - "Manifest.toml"
       - ".github/workflows/unit-smoke.yml"
@@ -25,8 +23,6 @@ on:
       - "scripts/dev/check_model_profile_matrix.jl"
       - "scripts/dev/optional_environment_paths.jl"
       - "test/**"
-      - "scripts/plotting/Project.toml"
-      - "scripts/plotting/Manifest.toml"
       - "Project.toml"
       - "Manifest.toml"
       - ".github/workflows/unit-smoke.yml"
@@ -58,7 +54,6 @@ jobs:
         run: |
           julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
           julia --project=test -e 'using Pkg; Pkg.instantiate()'
-          julia --project=scripts/plotting -e 'using Pkg; Pkg.instantiate()'
 
       - name: Check unit skip policy
         run: julia --project=. scripts/dev/check_unit_skip_policy.jl

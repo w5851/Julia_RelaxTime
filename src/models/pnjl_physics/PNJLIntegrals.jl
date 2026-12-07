@@ -14,6 +14,11 @@ using Base.MathConstants: π
 using ForwardDiff
 using StaticArrays
 
+if !isdefined(Main, :NumericalErrors)
+    Base.include(Main, joinpath(@__DIR__, "..", "..", "utils", "NumericalErrors.jl"))
+end
+using Main.NumericalErrors: ConvergenceError
+
 # Gauss-Legendre nodes/weights
 const _GAUSSLEGENDRE_PATH = normpath(joinpath(@__DIR__, "..", "..", "integration", "GaussLegendre.jl"))
 if !isdefined(Main, :GaussLegendre)
@@ -258,10 +263,10 @@ function _adaptive_gauss_legendre_panels(
     end
 
     while total_error > max(atol, rtol * _error_norm(total_value))
-        evaluations + _ADAPTIVE_SPLIT_EVALS <= maxevals || error(
+        evaluations + _ADAPTIVE_SPLIT_EVALS <= maxevals || throw(ConvergenceError(
             "adaptive Gauss-Legendre quadrature did not converge within maxevals=$(maxevals); " *
             "estimated_error=$(total_error), target=$(max(atol, rtol * _error_norm(total_value)))",
-        )
+        ))
 
         worst_index = 1
         worst_error = panels[1].error
@@ -274,10 +279,10 @@ function _adaptive_gauss_legendre_panels(
 
         parent = panels[worst_index]
         midpoint = (parent.a + parent.b) / 2
-        (parent.a < midpoint < parent.b) || error(
+        (parent.a < midpoint < parent.b) || throw(ConvergenceError(
             "adaptive Gauss-Legendre quadrature reached floating-point subdivision limit " *
             "on [$(parent.a), $(parent.b)]",
-        )
+        ))
 
         left = _estimate_adaptive_panel(f, parent.a, midpoint)
         right = _estimate_adaptive_panel(f, midpoint, parent.b)

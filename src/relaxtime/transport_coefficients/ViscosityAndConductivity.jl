@@ -8,8 +8,10 @@ function bulk_viscosity(
     kwargs...
 )::Float64
     formula === :isentropic || error("Unsupported bulk viscosity formula: $formula. Supported formulas: (:isentropic,)")
-    coeffs = something(bulk_coeffs_isentropic, bulk_coeffs)
-    coeffs === nothing && error("bulk_viscosity requires bulk_coeffs_isentropic (or legacy alias bulk_coeffs) when formula=:isentropic")
+    coeffs = bulk_coeffs_isentropic === nothing ? bulk_coeffs : bulk_coeffs_isentropic
+    coeffs === nothing && throw(ArgumentError(
+        "bulk_viscosity requires bulk_coeffs_isentropic (or legacy alias bulk_coeffs) when formula=:isentropic",
+    ))
     return bulk_viscosity_isentropic(quark_params, thermo_params; bulk_coeffs_isentropic=coeffs, kwargs...)
 end
 """

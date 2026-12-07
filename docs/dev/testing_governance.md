@@ -56,7 +56,7 @@ dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终�
 
 ### Scripts（独立脚本测试）
 
-覆盖稳定 CLI、研究诊断、仓库工具和产物契约。Julia 入口默认为 `SCRIPT_PROFILE=full`，可用 `SCRIPT_PROFILE=core` 或 `SCRIPT_FILES` 选择。Python 入口为 `python -m pytest tests/scripts/python`。依赖和选例见[脚本测试说明](../../tests/scripts/README.md)。
+覆盖稳定 CLI、研究诊断、仓库工具和产物契约。Julia 入口默认为 `SCRIPT_PROFILE=full`，可用 `SCRIPT_PROFILE=pr` 运行 PR 上的稳定入口与公式契约，或用 `SCRIPT_PROFILE=core` 和 `SCRIPT_FILES` 选择范围。Python 入口为 `python -m pytest tests/scripts/python`。依赖和选例见[脚本测试说明](../../tests/scripts/README.md)。
 
 ### Integration（集成测试）
 - 跨模块端到端正确性验证：gap → densities → transport 链路。

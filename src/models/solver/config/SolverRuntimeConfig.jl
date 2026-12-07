@@ -122,7 +122,8 @@ function _validate_joint_solve_options!(kwargs, mode)
     end
     if haskey(kwargs, :iterations)
         iterations = kwargs[:iterations]
-        iterations isa Integer && iterations >= 0 || throw(ArgumentError("iterations must be a nonnegative integer"))
+        iterations isa Integer && !(iterations isa Bool) && iterations >= 0 ||
+            throw(ArgumentError("iterations must be a nonnegative integer"))
         kwargs[:iterations] = Int(iterations)
     end
     return nothing
