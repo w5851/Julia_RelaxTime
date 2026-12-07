@@ -1,0 +1,116 @@
+{
+  "schema": "charged_gbu_kpi_paper_provenance_audit_v1",
+  "audited_on": "2026-12-07",
+  "status": "read_only_audit_completed",
+  "scope": "paper figure/table data provenance for the K+/pi+ freezeout comparison",
+  "modifications": {
+    "paper_repo": false,
+    "compute_repo_config": false,
+    "scans_run": false
+  },
+  "repos": {
+    "paper": {
+      "path": "D:\\Desktop\\paper",
+      "branch": "main",
+      "tip": "bf550f5"
+    },
+    "compute": {
+      "path": "D:\\Desktop\\Julia_RelaxTime",
+      "branch": "main",
+      "tip": "297ac78d"
+    }
+  },
+  "findings": [
+    {
+      "id": "P1",
+      "finding": "paper curves reproduce exactly from freezeout_ratios.csv",
+      "status": "confirmed",
+      "evidence": "tables/paper_mapping.json:curves"
+    },
+    {
+      "id": "P2",
+      "finding": "paper route is q0_lambda_reference, not the audited finite-q route",
+      "status": "confirmed",
+      "evidence": "run.json density_route + CSV density_route column"
+    },
+    {
+      "id": "P3",
+      "finding": "same PNJL background at 7.7 GeV, ratios differ by 30.9%",
+      "status": "confirmed",
+      "evidence": "T/ muB identical to charged_gbu_infinite/energy_7.7/background.json"
+    },
+    {
+      "id": "P4",
+      "finding": "Table 1 traced to the frozen shell archive and a reconstruction script",
+      "status": "confirmed",
+      "evidence": "evidence_check.json + rebuild_density_components.py, max density diff 2.8e-17"
+    },
+    {
+      "id": "P5",
+      "finding": "Figure 1 is registered audit / manuscript_eligible=false while the paper uses it as a main-text figure",
+      "status": "open_action",
+      "evidence": "plot_manifest shared block"
+    },
+    {
+      "id": "P6",
+      "finding": "density_method.tex states 48 energy points for one path where the data has 50",
+      "status": "open_correction",
+      "evidence": "freezeout_ratios.csv row counts"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "data/outputs/figures/relaxtime/meson_density/freezeout_experiment_20261108_vector/kplus_piplus_freezeout_defaults.pdf",
+      "bytes": 52159,
+      "sha256": "e40d3c3027822bce9a764f2e882832055f21f5c2710157506bd6e129d6b2e30b",
+      "role": "paper figure in compute repo"
+    },
+    {
+      "path": "data/outputs/figures/relaxtime/meson_density/freezeout_experiment_20261108_vector/plot_manifest.json",
+      "bytes": 97580,
+      "sha256": "13d03b51697b9095eddce4eda76601143ec58f098bd12d0f25e9be6cbdf7d9a7",
+      "role": "figure registration"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/freezeout_ratios.csv",
+      "bytes": 26573,
+      "sha256": "d309b78c23d01bb2974c5539a1ce558de995bc4a7cdbf385c5922021e00be225",
+      "role": "paper data"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/run.json",
+      "bytes": 41346,
+      "sha256": "686385ed03425ac8a8fe59589113c57a1efb1a46f79c1f5e30896b39f99598d8",
+      "role": "run identity"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/manifest.json",
+      "bytes": 11456,
+      "sha256": "b4add4deb5160c4f08459ade789d1980e1d434ad9c07074a62c241c407b2d7a8",
+      "role": "run manifest"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_review_20261022/freezeout_defaults_20261017_raw.zip",
+      "bytes": 1428830,
+      "sha256": "9955ac3038e571c0b7f6454dc64706d15512698497140b473c648a78363562b7",
+      "role": "Table 1 source archive"
+    },
+    {
+      "path": "data/inputs/meson_freezeout_experiment_20261107/experimental_ratios.csv",
+      "bytes": 10497,
+      "sha256": "d8866a6ac027f9b6a0eff16c2fccae79e6f1e02ad334fe159698d97d8dfbd6c3",
+      "role": "experimental input"
+    },
+    {
+      "path": "My_Paper/figures_provenance.tsv",
+      "bytes": 8258,
+      "sha256": "baba316ec080a3e34c6413d075d5ddaf5040aa830ba8486f0b04750c3607a30d",
+      "role": "paper-side provenance index"
+    }
+  ],
+  "unverified": [
+    "chapter 3 meson partial pressures and the transport chapter",
+    "parameter-exploration details behind the polynomial/Andronic envelope figures",
+    "consistency of the experimental table with the cited publications"
+  ]
+}

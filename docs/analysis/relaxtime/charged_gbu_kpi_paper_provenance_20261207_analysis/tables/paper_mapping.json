@@ -1,0 +1,109 @@
+{
+  "schema": "paper_kpi_provenance_mapping_v1",
+  "audited_on": "2026-12-07",
+  "paper_repo": {
+    "path": "D:\\Desktop\\paper",
+    "branch": "main",
+    "tip": "bf550f5"
+  },
+  "compute_repo": {
+    "path": "D:\\Desktop\\Julia_RelaxTime",
+    "branch": "main",
+    "tip": "297ac78d"
+  },
+  "objects": [
+    {
+      "paper_object": "Figure 1 (freezeout_defaults_20261108.pdf)",
+      "paper_path": "My_Paper/pnjl_meson_mott_xi/figures/freezeout_defaults_20261108.pdf",
+      "paper_sha256": "e40d3c3027822bce9a764f2e882832055f21f5c2710157506bd6e129d6b2e30b",
+      "compute_figure": "data/outputs/figures/relaxtime/meson_density/freezeout_experiment_20261108_vector/kplus_piplus_freezeout_defaults.pdf",
+      "byte_identical": true,
+      "figure_mode": "audit",
+      "publication_scope": "qualitative_meson_manuscript",
+      "manuscript_eligible": false,
+      "current_publication_layer": false,
+      "data": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/freezeout_ratios.csv",
+      "producer": "scripts/analysis/relaxtime/run_charged_gbu_freezeout_comparison.jl",
+      "route": "q0_lambda_reference",
+      "calculation_commit": "698feaf8fada670fde81c93bab6093b50093935f",
+      "production_authorized": false,
+      "diagnostic_only": true,
+      "matches_audited_finite_q_data": false
+    },
+    {
+      "paper_object": "Table 1 (bound vs GBU peaks)",
+      "source_archive": "data/outputs/results/relaxtime/meson_density/freezeout_review_20261022/freezeout_defaults_20261017_raw.zip",
+      "reconstruction_script": "../paper/My_Paper/review_revision_2026-11-17/rebuild_density_components.py",
+      "evidence_record": "../paper/My_Paper/review_revision_2026-11-17/thesis_ch4_edit_2026-11-18/evidence_check.json",
+      "route": "q0_lambda_reference (bound-only vs full GBU on frozen shells)",
+      "reconstruction_max_density_difference_fm3": 2.7755575615628914e-17,
+      "bound_peak_cleymans": 0.42428134283526064,
+      "gbu_peak_cleymans": 0.4197915461252068,
+      "bound_peak_andronic": 0.39951074036128525,
+      "gbu_peak_andronic": 0.3954858274379152,
+      "matches_audited_finite_q_data": false,
+      "traced": true
+    },
+    {
+      "paper_object": "Audited formal K+/pi+ result (compute side only)",
+      "data": "data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2/ratios.csv",
+      "producer": "Models.run_charged_gbu_freezeout_scan",
+      "route": "finite-q (per-q polarization recomputed)",
+      "at_7_7_GeV": 0.5437338,
+      "matches_paper_curve": false,
+      "note": "same PNJL background at 7.7 GeV (T=139.61211954370506 MeV, muB=421.6498501015441 MeV)"
+    }
+  ],
+  "same_background_check": {
+    "paper_route_7_7": {
+      "profile": "cleymans2006",
+      "rows": 50,
+      "valid_points": 50,
+      "peak_energy_GeV": 9.5,
+      "peak_ratio": 0.4197915461252066,
+      "at_7_7_GeV": 0.41539335661986543,
+      "at_7_7_T_MeV": 139.61211954370506,
+      "at_7_7_muB_MeV": 421.6498501015441,
+      "endpoint_warning_points": 33,
+      "density_route": "q0_lambda_reference",
+      "endpoint_policy": "finite_window",
+      "production_authorized": "false"
+    },
+    "audited_route_7_7": {
+      "T_MeV": 139.61211954370506,
+      "muB_MeV": 421.6498501015441,
+      "Kplus_over_pi_plus": 0.5437338
+    },
+    "relative_ratio_difference_percent": 30.89612323713242
+  },
+  "curves": [
+    {
+      "profile": "cleymans2006",
+      "rows": 50,
+      "valid_points": 50,
+      "peak_energy_GeV": 9.5,
+      "peak_ratio": 0.4197915461252066,
+      "at_7_7_GeV": 0.41539335661986543,
+      "at_7_7_T_MeV": 139.61211954370506,
+      "at_7_7_muB_MeV": 421.6498501015441,
+      "endpoint_warning_points": 33,
+      "density_route": "q0_lambda_reference",
+      "endpoint_policy": "finite_window",
+      "production_authorized": "false"
+    },
+    {
+      "profile": "andronic2018",
+      "rows": 50,
+      "valid_points": 49,
+      "peak_energy_GeV": 9.25,
+      "peak_ratio": 0.3954858274379151,
+      "at_7_7_GeV": 0.3898807630863314,
+      "at_7_7_T_MeV": 138.42845611642903,
+      "at_7_7_muB_MeV": 406.35877672799603,
+      "endpoint_warning_points": 28,
+      "density_route": "q0_lambda_reference",
+      "endpoint_policy": "finite_window",
+      "production_authorized": "false"
+    }
+  ]
+}

@@ -67,6 +67,11 @@ v2 的 `tables/window_classification.csv` 明确引用 v1 的 `mechanism_window_
 分量分解（`landau` ≤0.0078%、`bound`/`pair` 抵消因子 1.02→1.50）与低频指数测量（p=1.0000）。
 该 run 记 `production_default=false`、产出 commit 在本 clone 不可达，图件已定为内部展示用、不作正文结果。
 
+[论文 K⁺/π⁺ 冻结线数据溯源（Phase 1）](charged_gbu_kpi_paper_provenance_20261207_analysis/README.md)
+把论文 Fig.1 与 Table 1 追到计算侧：曲线来自 `freezeout_defaults_20261017_fine/freezeout_ratios.csv`（q0 参考路线，`production_authorized=false`），
+7.7 GeV 复算得 0.4154 / 0.3899；同一背景下的有限 q 结果为 0.5437，相差 30.9%，两条路线不可互换。
+Table 1 追到冻结 shell 归档 + 重建脚本（最大密度差 2.8e-17）。并记录该图在计算侧登记为 `audit`、`manuscript_eligible=false`。
+
 ## Package Contract
 
 新的 transport 分析包优先采用：
