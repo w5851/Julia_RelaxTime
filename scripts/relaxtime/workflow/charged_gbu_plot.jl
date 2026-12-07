@@ -1,6 +1,7 @@
+const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 include(joinpath(@__DIR__, "..", "..", "dev", "optional_environment_paths.jl"))
 stack_tool_environment!("scripts", "plotting")
-using Plots,JSON3,SHA,Dates
+using CSV, Plots, JSON3, SHA, Dates
 _sha256(path)=bytes2hex(SHA.sha256(read(path)))
 function render_ratio(rows,output;result_output=nothing,git_head=nothing)
     mkpath(output)
@@ -37,4 +38,11 @@ function render_ratio(rows,output;result_output=nothing,git_head=nothing)
         JSON3.write(io,manifest)
     end
     return p
+end
+
+if abspath(PROGRAM_FILE) == abspath(@__FILE__)
+    length(ARGS) == 3 || error("expected result directory, figure directory and git head")
+    result_dir, figures, git_head = ARGS
+    rows = CSV.File(joinpath(result_dir, "ratios.csv"))
+    render_ratio(rows, figures; result_output=result_dir, git_head)
 end

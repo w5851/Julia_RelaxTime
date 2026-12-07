@@ -9,21 +9,7 @@ Models 统一流程入口：
 - 调用方应通过 `Models` 模块显式访问工作流能力。
 """
 
-
-const _charged_gbu_load_lock = ReentrantLock()
-"""Default smoke-production infinite-thermal charged GBU freezeout scan.
-
-The generic legacy MesonDensity compatibility APIs remain explicit and are not
-silently rewritten by this entrypoint.
-"""
-function run_charged_gbu_freezeout_scan(;kwargs...)
-    lock(_charged_gbu_load_lock) do
-        isdefined(Main,:ChargedGBUResearchWorkflow) || Base.include(Main,
-            joinpath(@__DIR__,"workflow_apps","ChargedGBUResearchWorkflow.jl"))
-    end
-    return Base.invokelatest(() -> Main.ChargedGBUResearchWorkflow.run_scan(;kwargs...))
-end
-
+using .ChargedGBUWorkflow: solve_charged_meson_density_point, run_charged_gbu_freezeout_scan
 using .TmuScan: run_tmu_scan
 using .TrhoScan: run_trho_scan, build_default_rho_grid
 using .MagneticScan: run_magnetic_scan

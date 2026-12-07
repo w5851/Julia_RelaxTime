@@ -5,8 +5,8 @@ production default change. Use GBU_PEREIRA_OUTPUT for a NEW output directory.
 GBU_PEREIRA_PDF optionally binds the user-supplied paper by SHA256.
 """
 module CausalGBUPereiraAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_pereira_reference.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_research_utils.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_pereira_reference.jl"))
 const R=CausalGBUResearch
 include("causal_gbu_diagnostic_output.jl")
 const P=CausalGBUPereiraReference

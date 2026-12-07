@@ -4,17 +4,19 @@
 
 - Source module files: `src/models/exports_public.jl`
 - Generated page: `docs/api/models/workflows/generated/Exports.md`
-- Exported symbol count: 11
-- Mentioned in non-generated docs/api pages: 11
-- Topic filter: `solve_gap_and_transport`, `solve_transport_from_equilibrium`, `solve_gap_and_meson_point`, `solve_meson_point_from_equilibrium`, `solve_meson_density_from_meson_point`, `solve_gap_and_meson_density_point`, `solve_meson_thermo_from_meson_point`, `solve_gap_and_meson_thermo_point`, `run_scan_pipeline`, `run_phase_pipeline`, `run_production_phase_pipeline`
+- Exported symbol count: 13
+- Mentioned in non-generated docs/api pages: 13
+- Topic filter: `solve_gap_and_transport`, `solve_transport_from_equilibrium`, `solve_gap_and_meson_point`, `solve_meson_point_from_equilibrium`, `solve_meson_density_from_meson_point`, `solve_gap_and_meson_density_point`, `solve_meson_thermo_from_meson_point`, `solve_gap_and_meson_thermo_point`, `run_scan_pipeline`, `run_phase_pipeline`, `run_production_phase_pipeline`, `solve_charged_meson_density_point`, `run_charged_gbu_freezeout_scan`
 
 ## Exported Symbols
 
 | Symbol | Source files | Export lines | Mentioned in docs | Example docs |
 | --- | --- | ---: | ---: | --- |
-| `run_phase_pipeline` | src/models/exports_public.jl | 33 | 11 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Crossover.md<br>docs/api/models/phase/Overview.md |
-| `run_production_phase_pipeline` | src/models/exports_public.jl | 33 | 6 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
+| `run_charged_gbu_freezeout_scan` | src/models/exports_public.jl | 30 | 3 | docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md<br>docs/api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md |
+| `run_phase_pipeline` | src/models/exports_public.jl | 34 | 11 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Crossover.md<br>docs/api/models/phase/Overview.md |
+| `run_production_phase_pipeline` | src/models/exports_public.jl | 34 | 6 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
 | `run_scan_pipeline` | src/models/exports_public.jl | 27 | 3 | docs/api/data_contracts.md<br>docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md |
+| `solve_charged_meson_density_point` | src/models/exports_public.jl | 31 | 3 | docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md<br>docs/api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md |
 | `solve_gap_and_meson_density_point` | src/models/exports_public.jl | 23 | 4 | docs/api/models/scans/FreezeoutMesonDensityScan.md<br>docs/api/models/workflows/MesonDensityWorkflow.md<br>docs/api/models/workflows/README.md |
 | `solve_gap_and_meson_point` | src/models/exports_public.jl | 22 | 10 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/models/workflows/CoreConcepts.md<br>docs/api/models/workflows/MesonDensityWorkflow.md |
 | `solve_gap_and_meson_thermo_point` | src/models/exports_public.jl | 24 | 3 | docs/api/models/workflows/MesonThermoWorkflow.md<br>docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md |

@@ -1,16 +1,8 @@
-"""Independent Pereira et al. (PRC 109, 025206) reference, analysis only.
+# Direct two-line quadratures in the ordered charged-polarization convention.
+# Cylindrical vacuum integrals are independent of the real-axis profile transform.
+module LoopQuadratures
 
-Eq. (26), (55), (56), (60), and Appendix C18/C19, using RETARDED k0+i0.
-The cylindrical lens quadrature does not reuse the project's angular domain,
-four-residue sum, cut intervals, or Cauchy reconstruction. All energies use
-fm^-1. Lambda is explicit; PNJL occupations are a separately identified
-extension, with Phi=PhiBar=1 reducing to the paper's Fermi distributions.
-"""
-module CausalGBUPereiraReference
-const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
-isdefined(Main, :GaussLegendre) ||
-    Base.include(Main, joinpath(ROOT, "src", "integration", "GaussLegendre.jl"))
-using Main.GaussLegendre: gauleg
+using ...GaussLegendre: gauleg
 
 function validate(q,a,u,b,v,T,phi,phibar,L,n)
     all(isfinite,(q,a,u,b,v,T,phi,phibar,L)) &&
@@ -210,4 +202,5 @@ function reference_cut(lambda,q,a,u,b,v,T,L;Phi=1.,PhiBar=1.,
              static_degeneracy_unresolved=q==0 && lambda==0 && a==b,
              production_authorized=false)
 end
+
 end

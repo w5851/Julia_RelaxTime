@@ -20,8 +20,6 @@ separate because it is orders of magnitude slower.
 const CGBU_BENCH_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 
 isdefined(Main, :Models) || Base.include(Main, joinpath(CGBU_BENCH_ROOT, "src", "models", "Models.jl"))
-isdefined(Main, :ChargedGBUResearchWorkflow) || Base.include(Main,
-    joinpath(CGBU_BENCH_ROOT, "src", "models", "workflow_apps", "ChargedGBUResearchWorkflow.jl"))
 
 module ChargedGBUContourBenchmark
 
@@ -34,9 +32,9 @@ using TOML
 include("charged_gbu_benchmark_utils.jl")
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const Models = Main.Models
-const Workflow = Main.ChargedGBUResearchWorkflow
+const Workflow = Main.Models.ChargedGBUWorkflow
 const BenchmarkUtils = ChargedGBUBenchmarkUtils
-const CHANNELS = Workflow.R.CHANNELS
+const CHANNELS = Workflow.CHANNELS
 
 _env_int(name, default) = parse(Int, get(ENV, name, string(default)))
 _env_float(name, default) = parse(Float64, get(ENV, name, string(default)))
@@ -80,13 +78,13 @@ _timed_call(f) = BenchmarkUtils.measure_call(f)
 
 function density_probe(bg, channel, settings)
     started = Base.time_ns()
-    q_values, q_weights = Workflow.R.gauleg(0.0, settings.qmax, settings.q_nodes)
+    q_values, q_weights = Workflow.gauleg(0.0, settings.qmax, settings.q_nodes)
     rows = NamedTuple[]
     for (q, weight) in zip(q_values, q_weights)
-        kernel = Workflow.I.kernel(bg, channel, q; cut_nodes=settings.cut_nodes,
+        kernel = Workflow.ChargedGBU.kernel(bg, channel, q; cut_nodes=settings.cut_nodes,
             split_inv_fm=max(36.0, q + 28.0 * bg.T + 2.0))
-        profile = Workflow.P.profile(kernel; mesh=settings.mesh, tail_nodes=settings.tail_nodes)
-        shell = Workflow.Y.shell(profile; nodes=settings.omega_nodes)
+        profile = Workflow.ChargedGBU.profile(kernel; mesh=settings.mesh, tail_nodes=settings.tail_nodes)
+        shell = Workflow.ChargedGBU.shell(profile; nodes=settings.omega_nodes)
         push!(rows, (q_inv_fm=q, q_weight_inv_fm=weight,
             shell_contribution_inv_fm2=Float64(shell.density),
             root_count=Int(shell.root_count), output_finite=isfinite(shell.density)))

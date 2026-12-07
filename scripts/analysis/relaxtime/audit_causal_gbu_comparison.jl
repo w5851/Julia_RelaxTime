@@ -1,6 +1,6 @@
 """Same-input temp7/q0 and q0-extrapolation/finite-q comparisons. Diagnostic only."""
 module CausalGBUComparison
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV, JSON3
 const R = CausalGBUResearch

@@ -1,21 +1,18 @@
-"""Default smoke-production orchestration for charged infinite-thermal GBU.
+module ChargedGBUWorkflow
 
-The shared infinite-thermal kernel lives in `src/relaxtime/charged_gbu`.
-This is the charged GBU default route for smoke production. Legacy
-generic MesonDensity compatibility APIs remain available explicitly and are not
-silently rewritten. All runtime dependencies are snapshotted for reproducibility.
-"""
-module ChargedGBUResearchWorkflow
-using CSV,JSON3,SHA,TOML,Distributed
-using Main.Models
-const ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
-include(joinpath(ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
-const Q=CausalGBUInfiniteQGate
-const A=Q.A
-const Y=Q.Y
-const P=Q.P
-const I=Q.I
-const R=Q.R
+using CSV, JSON3, SHA, TOML, Distributed
+using ..Models: create_model, solve, FixedMuBConservedCharges, meanfield_state
+using ..FreezeoutProfiles: build_freezeout_scan_points, load_freezeout_profile
+using Main.Constants_PNJL: ħc_MeV_fm
+using Main.NumericalErrors: ConvergenceError, is_numerical_failure
+using Main.ValidationUtils: require_finite, require_positive_finite
+using Main.RelaxTime: ChargedGBU
+using Main.RelaxTime.ChargedGBU: CHANNELS
+using Main.RelaxTime.ChargedRPAKernel: charged_rpa_spec, charged_rpa_coupling
+using Main.RelaxTime.MesonInteractionKernel: build_full_kmt_interaction
+using Main.RelaxTime.GaussLegendre: gauleg
+
+const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 const DEFAULT_CONFIG=joinpath(ROOT,"config","models","pnjl","charged_gbu_infinite_v1.toml")
 hashfile(p)=bytes2hex(sha256(read(p)))
 jsonsafe(x::AbstractFloat)=isfinite(x) ? x : nothing
@@ -76,15 +73,15 @@ function energy_grid(values)
 end
 
 function background(model,pt,c;seed=nothing)
-    h=Main.Constants_PNJL.ħc_MeV_fm
+    h=ħc_MeV_fm
     kw=(p_num=Int(c["numerics"]["background_nodes"]),t_num=8,
         residual_norm_max=c["gates"]["background_residual"],iterations=300,xi=0.)
     seed===nothing || (kw=merge(kw,(seed_guess=seed,)))
-    eq=Models.solve(model,Models.FixedMuBConservedCharges(pt.muB_MeV/h,.4,0.),pt.T_MeV/h;kw...)
-    eq.converged && eq.residual_norm<=c["gates"]["background_residual"] || error("equilibrium residual not accepted")
-    state=Models.meanfield_state(eq.x_state)
-    kernel=Main.RelaxTime.MesonInteractionKernel.build_full_kmt_interaction(state.phi;G=model.params.G_fm2,K=model.params.K_fm5)
-    coupling=Dict(ch=>Main.RelaxTime.ChargedRPAKernel.charged_rpa_coupling(R.charged_rpa_spec(ch),kernel) for ch in R.CHANNELS)
+    eq=solve(model,FixedMuBConservedCharges(pt.muB_MeV/h,c["charge_to_baryon_ratio"],c["strangeness_density_fm3"]),pt.T_MeV/h;kw...)
+    eq.converged && eq.residual_norm<=c["gates"]["background_residual"] || throw(ConvergenceError("equilibrium residual not accepted"))
+    state=meanfield_state(eq.x_state)
+    kernel=build_full_kmt_interaction(state.phi;G=model.params.G_fm2,K=model.params.K_fm5)
+    coupling=Dict(ch=>charged_rpa_coupling(charged_rpa_spec(ch),kernel) for ch in CHANNELS)
     bg=(m=(u=Float64(eq.masses[1]),d=Float64(eq.masses[2]),s=Float64(eq.masses[3])),
         mu=(u=Float64(eq.mu_vec[1]),d=Float64(eq.mu_vec[2]),s=Float64(eq.mu_vec[3])),
         T=pt.T_MeV/h,Phi=Float64(state.Phi),PhiBar=Float64(state.PhiBar),coupling=coupling,
@@ -102,18 +99,18 @@ end
 
 function profile(bg,ch,q,c;refined=false)
     n=c["numerics"]
-    k=I.kernel(bg,ch,q;cut_nodes=Int(n["cut_nodes"]),split_inv_fm=max(36.,q+28bg.T+2.))
-    return P.profile(k;mesh=Int(n["mesh"])*(refined ? 2 : 1),tail_nodes=refined ? 192 : 96)
+    k=ChargedGBU.kernel(bg,ch,q;cut_nodes=Int(n["cut_nodes"]),split_inv_fm=max(36.,q+28bg.T+2.))
+    return ChargedGBU.profile(k;mesh=Int(n["mesh"])*(refined ? 2 : 1),tail_nodes=refined ? 192 : 96)
 end
 
 function local_gate(bg,ch,c)
     p=profile(bg,ch,1.4,c;refined=true);k=p.kernel;g=c["gates"]
-    s=Y.shell(p;nodes=192); coarse=Y.shell(profile(bg,ch,1.4,c);nodes=96)
+    s=ChargedGBU.shell(p;nodes=192); coarse=ChargedGBU.shell(profile(bg,ch,1.4,c);nodes=96)
     zs=[complex(k.threshold),complex((k.landau+k.threshold)/2),2+0.8im]
-    raw_error=maximum(abs(P.polarization(p,z)-I.polarization(k,z;nodes=128)) for z in zs)
-    radial_error=abs(I.radial_polarization(bg,ch,1.4,2+0.8im;nodes=192)-I.polarization(k,2+0.8im;nodes=128))
-    ca=A.contour_audit(p;nodes=32);cb=A.contour_audit(p;nodes=64,radius=30.,indent=3e-6)
-    values=[A.eta_shell(p,eta;lower=lo,nodes=96) for eta in (.001,.0003,.0001),lo in (.001,.0003)]
+    raw_error=maximum(abs(ChargedGBU.polarization(p,z)-ChargedGBU.polarization(k,z;nodes=128)) for z in zs)
+    radial_error=abs(ChargedGBU.radial_polarization(bg,ch,1.4,2+0.8im;nodes=192)-ChargedGBU.polarization(k,2+0.8im;nodes=128))
+    ca=ChargedGBU.contour_audit(p;nodes=32);cb=ChargedGBU.contour_audit(p;nodes=64,radius=30.,indent=3e-6)
+    values=[ChargedGBU.eta_shell(p,eta;lower=lo,nodes=96) for eta in (.001,.0003,.0001),lo in (.001,.0003)]
     errors=abs.(values.-s.density)/abs(s.density)
     eta_pass=all(errors[j+1,l]<=errors[j,l] for j in 1:2,l in 1:2) && maximum(errors[end,:])<g["eta_relative"] &&
         abs(values[end,1]-values[end,2])/abs(s.density)<g["eta_relative"]
@@ -140,18 +137,18 @@ end
 function channel_density(bg,ch,c,progress;checkpoint=identity)
     localcheck=local_gate(bg,ch,c)
     localcheck.passed || return (passed=false,status="local_gate_failed",density=NaN,local_gate=localcheck,rows=NamedTuple[])
-    m=Q.mott_momenta(bg,ch)
-    m.passed || error("Mott q split not converged")
+    m=ChargedGBU.mott_momenta(bg,ch)
+    m.passed || throw(ConvergenceError("Mott q split not converged"))
     edges=sort!(unique!(vcat([0.,2bg.vacuum,8.],m.roots)))
     rows=NamedTuple[];n=c["numerics"]
     function band(pieces,order,label)
         start=length(rows)
         for (a,b) in pieces
-            qs,ws=R.gauleg(a,b,order)
+            qs,ws=gauleg(a,b,order)
             for (q,w) in zip(qs,ws)
-                p=profile(bg,ch,q,c);s=Y.shell(p;nodes=Int(n["omega_nodes"]))
-                topology=label=="bulk" ? Q.topology(p) : (passed=true,)
-                topology.passed || error("gap/cut topology failed q=$(q)")
+                p=profile(bg,ch,q,c);s=ChargedGBU.shell(p;nodes=Int(n["omega_nodes"]))
+                topology=label=="bulk" ? ChargedGBU.topology(p) : (passed=true,)
+                topology.passed || throw(ConvergenceError("gap/cut topology failed q=$(q)"))
                 push!(rows,(q_inv_fm=q,weight=w,band=label,order=order,density=s.density,bound=s.bound,
                     landau=s.landau,pair=s.pair,root_count=s.root_count,negative_root_count=s.negative_root_count,
                     topology_evaluated=label=="bulk",omega_tail=s.omega_tail_conditional_bound))
@@ -178,19 +175,24 @@ function channel_density(bg,ch,c,progress;checkpoint=identity)
     return merge(decision,(status="q_convergence_failed",local_gate=localcheck,mott=m.checks,rows=rows))
 end
 
-function ratio_row(e,pt,results)
+function accepted_ratio(numerator, denominator)
+    ok = numerator.passed && denominator.passed && isfinite(numerator.density) &&
+        isfinite(denominator.density) && numerator.density >= 0 && denominator.density > 0
+    value = ok ? numerator.density / denominator.density : NaN
+    return isfinite(value) ? (value, true) : (NaN, false)
+end
+
+function ratio_row(energy, point, results)
     function ratio(a,b)
         haskey(results,a) && haskey(results,b) || return (NaN,false)
-        x,y=results[a],results[b]
-        ok=x.passed && y.passed && isfinite(x.density) && isfinite(y.density) && x.density>=0 && y.density>0
-        return (ok ? x.density/y.density : NaN,ok)
+        return accepted_ratio(results[a], results[b])
     end
     plus,pg=ratio("K_plus","pi_plus");minus,mg=ratio("K_minus","pi_minus")
-    return (sqrt_s_NN_GeV=e,T_MeV=pt.T_MeV,muB_MeV=pt.muB_MeV,Kplus_over_pi_plus=plus,
+    return (sqrt_s_NN_GeV=energy,T_MeV=point.T_MeV,muB_MeV=point.muB_MeV,Kplus_over_pi_plus=plus,
         Kminus_over_pi_minus=minus,plus_passed=pg,minus_passed=mg,production_default=true)
 end
 
-function snapshot(output,config)
+function snapshot(output; additional_sources=String[])
     paths=String[]
     for dir in (joinpath(ROOT,"src"),joinpath(ROOT,"config"))
         for (root,_,files) in walkdir(dir),f in files
@@ -198,9 +200,14 @@ function snapshot(output,config)
             push!(paths,joinpath(root,f))
         end
     end
-    push!(paths,joinpath(ROOT,"scripts","relaxtime","run_charged_gbu_freezeout_scan.jl"))
-    push!(paths,joinpath(ROOT,"scripts","relaxtime","workflow","charged_gbu_plot.jl"))
-    hashes=Dict(relpath(p,ROOT)=>hashfile(p) for p in unique(paths))
+    for path in ("Project.toml", "Manifest.toml", "scripts/relaxtime/run_charged_gbu_freezeout_scan.jl",
+                 "scripts/relaxtime/workflow/charged_gbu_plot.jl", "scripts/dev/optional_environment_paths.jl",
+                 "scripts/plotting/Project.toml", "scripts/plotting/Manifest.toml")
+        full_path = joinpath(ROOT, path)
+        isfile(full_path) && push!(paths, full_path)
+    end
+    append!(paths, additional_sources)
+    hashes=Dict(replace(relpath(p,ROOT),'\\'=>'/')=>hashfile(p) for p in unique(paths))
     for p in unique(paths)
         target=joinpath(output,"source_snapshot",relpath(p,ROOT));mkpath(dirname(target));cp(p,target)
     end
@@ -212,26 +219,29 @@ end
 Resume requires identical source/config/energy hashes; successful and failed
 channel records are retained, never silently overwritten or reused across methods.
 """
-function run_scan(;output,config=DEFAULT_CONFIG,energies=nothing,resume=false,make_plot=true,
-    figure_output=nothing,workers=3)
-    workers in 1:4 || throw(ArgumentError("workers must be 1..4"))
+function run_charged_gbu_freezeout_scan(;output,config=DEFAULT_CONFIG,energies=nothing,
+    resume::Bool=false,make_plot::Bool=true,figure_output=nothing,workers=3)
+    workers isa Integer && !(workers isa Bool) && workers in 1:4 ||
+        throw(ArgumentError("workers must be an integer in 1..4"))
     c=validate_config(TOML.parsefile(config))
     es=energy_grid(energies===nothing ? c["energies_GeV"] : energies)
-    output=abspath(output); figure_output=figure_output===nothing ? default_figure_output(output) : abspath(figure_output)
+    points=build_freezeout_scan_points(es;profile=load_freezeout_profile(profile=c["freezeout_profile"]),traversal=:sqrts_descending)
+    output=abspath(output)
+    figure_output=figure_output===nothing ? default_figure_output(output) : abspath(figure_output)
     identity=bytes2hex(sha256(JSON3.write((config=c,energies=es))))
     statepath=joinpath(output,"run.json")
     if ispath(output)
         resume || error("output exists; explicit --resume required")
         state=readjson(statepath);state.identity==identity || error("resume settings mismatch")
-        all(hashfile(joinpath(ROOT,String(p)))==String(h) for (p,h) in pairs(state.source_hashes)) || error("resume source mismatch")
+        all(isfile(joinpath(ROOT,String(p))) && hashfile(joinpath(ROOT,String(p)))==String(h)
+            for (p,h) in pairs(state.source_hashes)) || error("resume source mismatch")
         hashes=Dict(String(p)=>String(h) for (p,h) in pairs(state.source_hashes))
     else
-        mkpath(output);hashes=snapshot(output,config)
+        mkpath(output);hashes=snapshot(output)
         writejson(statepath,(identity=identity,config=c,energies_GeV=es,source_hashes=hashes,
             git_head=readchomp(`git -C $ROOT rev-parse HEAD`),route="charged_gbu_infinite_v1",production_default=true,default_tier="smoke"))
     end
-    points=Models.build_freezeout_scan_points(es;profile=Models.load_freezeout_profile(profile=c["freezeout_profile"]),traversal=:sqrts_descending)
-    model=Models.create_model(:PNJL);jobs=[];seed=nothing
+    model=create_model(:PNJL);jobs=[];seed=nothing
     for pt in points
         dir=joinpath(output,"energy_$(pt.sqrt_s_NN_GeV)");mkpath(dir);path=joinpath(dir,"background.json")
         try
@@ -239,10 +249,10 @@ function run_scan(;output,config=DEFAULT_CONFIG,energies=nothing,resume=false,ma
                 b=background(model,pt,c;seed=seed);writejson(path,b)
             end
             b=readjson(path);bg=restore_background(b);seed=Float64.(b.seed)
-            for ch in R.CHANNELS;push!(jobs,(bg=bg,ch=ch,dir=dir,energy=pt.sqrt_s_NN_GeV));end
+            for ch in CHANNELS;push!(jobs,(bg=bg,ch=ch,dir=dir,energy=pt.sqrt_s_NN_GeV));end
             println("[charged-gbu-background] s=$(pt.sqrt_s_NN_GeV) residual=$(bg.residual)");flush(stdout)
         catch err
-            err isa InterruptException && rethrow()
+            is_numerical_failure(err) || rethrow()
             writejson(joinpath(dir,"background_failure.json"),(reason=sprint(showerror,err),))
         end
     end
@@ -255,9 +265,8 @@ function run_scan(;output,config=DEFAULT_CONFIG,energies=nothing,resume=false,ma
         try
             for id in ids
                 remotecall_wait(Base.include,id,Main,joinpath(ROOT,"src","models","Models.jl"))
-                remotecall_wait(Base.include,id,Main,@__FILE__)
             end
-            pmap(job->Main.ChargedGBUResearchWorkflow.run_job(job,c),WorkerPool(ids),pending)
+            pmap(run_job, WorkerPool(ids), pending, fill(c, length(pending)))
         finally
             rmprocs(ids)
         end
@@ -265,7 +274,7 @@ function run_scan(;output,config=DEFAULT_CONFIG,energies=nothing,resume=false,ma
     ratios=NamedTuple[];densities=NamedTuple[]
     for pt in reverse(points)
         dir=joinpath(output,"energy_$(pt.sqrt_s_NN_GeV)");results=Dict{String,Any}()
-        for ch in R.CHANNELS
+        for ch in CHANNELS
             path=joinpath(dir,"$(ch).json")
             r=isfile(path) ? readjson(path) : nothing
             results[String(ch)]=(passed=r!==nothing && r.passed,density=r===nothing || r.density===nothing ? NaN : Float64(r.density))
@@ -282,29 +291,52 @@ function run_scan(;output,config=DEFAULT_CONFIG,energies=nothing,resume=false,ma
         "point_count"=>length(es),"accepted_ratio_pairs"=>count(r->r.plus_passed && r.minus_passed,ratios),
         "config_identity"=>identity,"source_hashes"=>hashes,"production_default"=>true,"default_tier"=>"smoke",
         "thermal_target"=>"infinity","meson_feedback"=>false,"q_tail_global_analytic_proof"=>false,
-        "kernel_dependency"=>"single_source_reviewed_analysis_modules_default_adapter",
+        "kernel_dependency"=>"RelaxTime.ChargedGBU",
         "figure_output"=>make_plot ? replace(relpath(figure_output,ROOT),'\\'=>'/') : nothing,
         "figure_manifest"=>make_plot ? replace(relpath(joinpath(figure_output,"plot_manifest.json"),ROOT),'\\'=>'/') : nothing)
     if make_plot
-        Base.include(@__MODULE__,joinpath(ROOT,"scripts","relaxtime","workflow","charged_gbu_plot.jl"))
-        Base.invokelatest(() -> render_ratio(ratios,figure_output;result_output=output,
-            git_head=readchomp(`git -C $ROOT rev-parse HEAD`)))
+        renderer = joinpath(ROOT, "scripts", "relaxtime", "workflow", "charged_gbu_plot.jl")
+        git_head = readchomp(`git -C $ROOT rev-parse HEAD`)
+        run(`$(Base.julia_cmd()) --startup-file=no --project=$ROOT $renderer $output $figure_output $git_head`)
     end
     record["output_hashes"]=output_hashes(output)
     writejson(joinpath(output,"manifest.json"),record)
     return (output=output,status=record["status"],accepted=record["accepted_ratio_pairs"],points=length(es))
 end
 
+function evaluate_channel(bg, channel, config; progress=(_ -> nothing), checkpoint=identity)
+    try
+        return channel_density(bg, channel, config, progress; checkpoint)
+    catch err
+        (is_numerical_failure(err) || err isa ArgumentError) || rethrow()
+        return (passed=false, status="evaluation_failed", density=NaN, reason=sprint(showerror, err))
+    end
+end
+
+"""
+    solve_charged_meson_density_point(T_MeV, muB_MeV; config=DEFAULT_CONFIG)
+
+Solve the quark BQS equilibrium and calculate four GBU partial densities and
+the charged K/π ratios at one thermodynamic point. Densities are in fm⁻³.
+"""
+function solve_charged_meson_density_point(T_MeV::Real, muB_MeV::Real; config=DEFAULT_CONFIG)
+    T = require_positive_finite("T_MeV", Float64(T_MeV))
+    muB = require_finite("muB_MeV", Float64(muB_MeV))
+    settings = validate_config(TOML.parsefile(config))
+    point = (; T_MeV=T, muB_MeV=muB)
+    equilibrium = background(create_model(:PNJL), point, settings)
+    channels = NamedTuple{CHANNELS}(map(ch -> evaluate_channel(equilibrium.bg, ch, settings), CHANNELS))
+    plus, plus_passed = accepted_ratio(channels.K_plus, channels.pi_plus)
+    minus, minus_passed = accepted_ratio(channels.K_minus, channels.pi_minus)
+    return (; background=equilibrium.bg, channels, Kplus_over_pi_plus=plus,
+        Kminus_over_pi_minus=minus, plus_passed, minus_passed)
+end
+
 function run_job(job,c)
     path=joinpath(job.dir,"$(job.ch).json")
     progress=s->begin println("[charged-gbu] s=$(job.energy) $(job.ch) $(s)");flush(stdout);end
-    result=try
-        channel_density(job.bg,job.ch,c,progress;
-            checkpoint=rows->CSV.write(joinpath(job.dir,"$(job.ch)_shells.csv"),rows))
-    catch err
-        err isa InterruptException && rethrow()
-        (passed=false,status="evaluation_failed",density=NaN,reason=sprint(showerror,err))
-    end
+    result = evaluate_channel(job.bg, job.ch, c; progress,
+        checkpoint=rows->CSV.write(joinpath(job.dir,"$(job.ch)_shells.csv"),rows))
     writejson(path,result);progress("status=$(result.status)")
     return result.status
 end

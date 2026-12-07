@@ -6,7 +6,7 @@ All failed cases remain in the output. This does not select a regulator.
 """
 module CausalGBUFullClosure
 include("causal_gbu_coordinate_oracles.jl")
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_gap_completeness.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_gap_completeness.jl"))
 const O=CausalGBUCoordinateOracles
 const G=CausalGBUGapCompleteness
 const C=O.C

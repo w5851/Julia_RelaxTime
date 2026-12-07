@@ -11,6 +11,7 @@
 - 先求平衡态，再计算介子质量、宽度与 Mott 阈值
 - 基于已有平衡态结果，直接计算介子质量、宽度与 Mott 阈值
 - 先求平衡态，再计算介子 pressure / EOS 组合量
+- 求解 PNJL 的 BQS 平衡背景，计算带电介子部分产额和两个 K/π 比值
 
 ## 首选公开入口
 
@@ -23,6 +24,8 @@
 - `Models.solve_gap_and_meson_point`
 - `Models.solve_meson_point_from_equilibrium`
 - `Models.solve_gap_and_meson_thermo_point`
+- `Models.solve_charged_meson_density_point`
+- `Models.run_charged_gbu_freezeout_scan`
 - `Models.run_scan_pipeline`
 
 完整稳定导出索引见 [generated/Exports.md](generated/Exports.md)。领域 workflow 子模块属于实现细节，调用方使用上面的 `Models` API。
@@ -61,6 +64,12 @@ meson mass / density 后处理。
 - `Models.solve_gap_and_meson_thermo_point(...; formulation=:phase_shift)`
 
 更详细的字段合同见 [MesonThermoWorkflow.md](MesonThermoWorkflow.md)。
+
+### 6. PNJL BQS 背景上的带电介子密度
+
+`Models.solve_charged_meson_density_point(T_MeV, muB_MeV)` 计算四通道 GBU 部分数密度。
+`Models.run_charged_gbu_freezeout_scan` 沿指定冻结线扫描，并写出通道产额和比值。
+[带电 RPA、BU 与 GBU](../../relaxtime/meson_density/ChargedGBUResearchWorkflow.md)
 
 ## Scan pipeline
 

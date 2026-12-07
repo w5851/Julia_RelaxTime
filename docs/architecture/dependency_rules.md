@@ -20,7 +20,7 @@
 - `src/models/workflow_apps/` 可依赖 `relaxtime`，用于工作流编排。
 - `src/simulation/` 的服务启动可加载 `src/models/Models.jl`；业务调用经统一入口，不直接加载 solver 内部文件。
 
-现存五条 `src → scripts` 桥接在审计器 `SCRIPT_BRIDGES` 中逐文件列明，报告单列为待迁移依赖：charged GBU 内核与绘图两条、orchestrator 配置和流程三条。它们不构成对其他反向依赖的许可；后续内核迁移需要独立验证数值和产物合同。
+审计器拒绝从 `src/` include 脚本。带电 GBU 的数值模块由 `RelaxTime` 加载，诊断脚本调用该模块。扫描需要绘图时，将结果 CSV 交给独立进程渲染。
 
 ## 静态检查的范围
 

@@ -1,6 +1,7 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_limits.jl"))
-const testcausalgbuinfinitelimits_IL=CausalGBUInfiniteLimits
+isdefined(Main, :RelaxTime) || Base.include(Main,
+    joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "RelaxTime.jl"))
+const testcausalgbuinfinitelimits_IL = Main.RelaxTime.ChargedGBU
 
 @testset "Threshold phase is an analytic limit, independent of counting" begin
     for f in (-2.,-0.01,0.01,2.),A in (-2.,-0.1,0.1,2.)

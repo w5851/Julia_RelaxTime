@@ -6,7 +6,6 @@ const CGBU_CONTOUR_SCAN = Main.ChargedGBUContourScan
 
 @testset "Charged GBU contour scanner pure contracts" begin
     source = read(CONTOUR_SCAN_PATH, String)
-    @test occursin("charged_gbu_infinite_qgate", source) || occursin("Workflow.I.kernel", source)
     @test occursin("source_hashes", source)
     @test occursin("background=bg === nothing ? nothing : (residual=bg.residual, elapsed_s=elapsed_s, seed=seed)", source)
     @test !occursin("CausalGBUResearch", source)

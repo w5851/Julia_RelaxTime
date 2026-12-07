@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_endpoint_closure.jl"))
+include(joinpath(@__DIR__,"..","..","..","scripts", "analysis", "relaxtime", "causal_gbu_endpoint_closure.jl"))
 const testcausalgbuendpointclosure_EC=CausalGBUEndpointClosure
 
 @testset "Projected exterior bound independent of spectral interpolation" begin

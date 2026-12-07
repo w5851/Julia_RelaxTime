@@ -61,6 +61,7 @@ end
 @shared_module MesonInteractionKernel include("MesonInteractionKernel.jl")
 @shared_module ChargedRPAKernel include("ChargedRPAKernel.jl")
 @shared_module ChargedRPAProvider include("ChargedRPAProvider.jl")
+include("ChargedGBU.jl")
 @shared_module MesonRPA include("MesonRPA.jl")
 @shared_module MesonRPAAdapter include("MesonRPAAdapter.jl")
 @shared_module MesonPropagator include("MesonPropagator.jl")

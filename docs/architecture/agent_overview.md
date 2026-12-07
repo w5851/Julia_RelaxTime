@@ -57,7 +57,8 @@ AbstractQCDModel
 `OneLoopIntegrals` → `PolarizationAniso`（含 `PolarizationCache`）→ `AFieldBuilder` → `EffectiveCouplings` → `MesonPropagator` → `TotalPropagator` → `MesonMass` → `MottTransition` → `DifferentialCrossSection` → `ScatteringAmplitude` → `AverageScatteringRate` → `RelaxationTime` → `TransportCoefficients`（η、ζ、σ）。
 
 - [输运系数实现](../../src/relaxtime/transport_coefficients/) 将末端积分、黏滞与电导公式、守恒荷扩散分为三个文件。
-- [介子密度实现](../../src/relaxtime/meson_density/) 按稳定极点、有限宽度、相移和 Beth–Uhlenbeck 积分组织。带电 GBU 共享内核位于 [charged_gbu](../../src/relaxtime/charged_gbu/)。
+- [介子密度实现](../../src/relaxtime/meson_density/) 按稳定极点、有限宽度、相移和 Beth–Uhlenbeck 积分组织。
+- [ChargedGBU](../../src/relaxtime/ChargedGBU.jl) 加载带电双线极化、retarded 相移、解析隙计数与连续谱积分。由 [ChargedGBUWorkflow](../../src/models/workflow_apps/ChargedGBUWorkflow.jl) 连接 PNJL BQS 背景、单点产额和冻结线扫描。
 
 ## Workflow 入口
 

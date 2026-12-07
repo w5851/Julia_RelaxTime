@@ -4,7 +4,7 @@ Neither the toy nor the static identities define a production response,
 a new equilibrium, or a GBU density.
 """
 module CausalGBUDirectionB
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_thermal_admissibility.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_thermal_admissibility.jl"))
 const A=CausalGBUThermalAdmissibility
 const R=A.R
 const P=A.P

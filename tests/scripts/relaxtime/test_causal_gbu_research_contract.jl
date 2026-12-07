@@ -1,6 +1,6 @@
 using Test
 const _CGR_ROOT = normpath(joinpath(@__DIR__,"..","..",".."))
-include(joinpath(_CGR_ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
+include(joinpath(_CGR_ROOT,"scripts", "analysis", "relaxtime", "causal_gbu_research_utils.jl"))
 const testcausalgburesearchcontract_CGR = CausalGBUResearch
 
 @testset "Frozen GBU research method" begin

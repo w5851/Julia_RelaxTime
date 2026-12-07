@@ -5,14 +5,7 @@ const A=CausalGBUThermalAdmissibility
 const R=A.R
 const P=A.P
 
-"""Stable W(delta), including the small-phase cubic cancellation."""
-function gbu_weight(delta)
-    isfinite(delta) || throw(ArgumentError("finite phase required"))
-    if abs(delta)<0.01
-        return delta^3*(2/3+delta^2*(-2/15+delta^2*(4/315-2*delta^2/2835)))
-    end
-    return delta-sin(2delta)/2
-end
+using Main.RelaxTime.ChargedGBU: gbu_weight
 
 """Scalar RPA identity in project units: D0=2K and meson selfenergy=2Pi.
 

@@ -19,7 +19,7 @@
 求解、四通道密度、自动门禁、checkpoint及ratio图。该默认范围仅指
 quark-only BQS 的 charged GBU smoke production；不包含介子反馈，也不改变
 通用 legacy MesonDensity 兼容 API。方法、参数、输出和失败语义见
-[研究入口合同](../../api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md)。
+[带电 RPA、BU 与 GBU 的 API](../../api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md)。
 
 ### 二维 screening 与组会图（诊断工具）
 

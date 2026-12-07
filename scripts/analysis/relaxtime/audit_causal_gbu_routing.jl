@@ -1,6 +1,6 @@
 """Relative-momentum regulator probe for bound-state dispersion, not an alternative density provider."""
 module CausalGBURouting
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV
 using Main.PNJLQuarkDistributions: quark_distribution, antiquark_distribution

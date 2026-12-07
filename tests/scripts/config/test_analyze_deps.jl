@@ -37,7 +37,7 @@ end
 
 @testset "script bridge exceptions are exact" begin
     @test !haskey(DependencyAudit.SCRIPT_BRIDGES,
-        ("src/models/workflow_apps/ChargedGBUResearchWorkflow.jl",
+        ("src/models/workflow_apps/ChargedGBUWorkflow.jl",
          "scripts/analysis/relaxtime/causal_gbu_infinite_qgate.jl"))
     @test !DependencyAudit.allowed_edge("src/models/workflow_apps/New.jl", "scripts/analysis/new.jl")
     @test !DependencyAudit.allowed_edge("src/models/core/New.jl", "src/relaxtime/RelaxTime.jl")

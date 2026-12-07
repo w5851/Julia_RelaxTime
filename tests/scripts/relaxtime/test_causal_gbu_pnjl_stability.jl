@@ -1,6 +1,6 @@
 using Test
 const _HEALTH_ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
-include(joinpath(_HEALTH_ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_pnjl_stability.jl"))
+include(joinpath(_HEALTH_ROOT,"scripts", "analysis", "relaxtime", "causal_gbu_pnjl_stability.jl"))
 const testcausalgbupnjlstability_H=CausalGBUPNJLStability
 include(joinpath(_HEALTH_ROOT,"scripts","analysis","relaxtime","summarize_causal_gbu_pnjl_stability.jl"))
 const testcausalgbupnjlstability_HS=CausalGBUPNJLStabilitySummary

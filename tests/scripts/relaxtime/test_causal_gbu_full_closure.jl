@@ -1,7 +1,7 @@
 using Test
 const _FC_ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
 include(joinpath(_FC_ROOT,"scripts","analysis","relaxtime","causal_gbu_coordinate_oracles.jl"))
-include(joinpath(_FC_ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_gap_completeness.jl"))
+include(joinpath(_FC_ROOT,"scripts", "analysis", "relaxtime", "causal_gbu_gap_completeness.jl"))
 const testcausalgbufullclosure_FCO=CausalGBUCoordinateOracles
 const testcausalgbufullclosure_FCG=CausalGBUGapCompleteness
 include(joinpath(_FC_ROOT,"scripts","analysis","relaxtime","summarize_causal_gbu_full_closure.jl"))

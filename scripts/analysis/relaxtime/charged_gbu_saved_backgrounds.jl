@@ -4,7 +4,7 @@ module ChargedGBUSavedBackgrounds
 using JSON3, SHA
 using Main.Models
 
-const W = Main.ChargedGBUResearchWorkflow
+const W = Main.Models.ChargedGBUWorkflow
 const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 hashfile(path) = bytes2hex(sha256(read(path)))
 
@@ -17,7 +17,7 @@ function restore_seed(model, seed, T_MeV, muB_MeV, residual)
     interaction = Main.RelaxTime.MesonInteractionKernel.build_full_kmt_interaction(
         state.phi; G=model.params.G_fm2, K=model.params.K_fm5)
     coupling = Dict(ch => Main.RelaxTime.ChargedRPAKernel.charged_rpa_coupling(
-        W.R.charged_rpa_spec(ch), interaction) for ch in W.R.CHANNELS)
+        W.charged_rpa_spec(ch), interaction) for ch in W.CHANNELS)
     tri(x) = (u=Float64(x[1]), d=Float64(x[2]), s=Float64(x[3]))
     return (m=tri(masses), mu=tri(seed[6:8]), T=T_MeV/Main.Constants_PNJL.ħc_MeV_fm,
         Phi=Float64(state.Phi), PhiBar=Float64(state.PhiBar), coupling=coupling,
@@ -41,7 +41,7 @@ function read_snapshot(input_root, T_values, muB_values; config_path=W.DEFAULT_C
         # Only density/postprocessing code may differ from the saved scan.
         for rel in ("src/models/Models.jl",
                 "src/models/solver/runtime/ConstraintSolverFixedMuBConservedCharges.jl",
-                "src/models/workflow_apps/ChargedGBUResearchWorkflow.jl",
+                "src/models/workflow_apps/ChargedGBUWorkflow.jl",
                 replace(relpath(config_path, ROOT), '\\'=>'/'))
             haskey(m.source_hashes, rel) && hashfile(joinpath(ROOT, rel)) == m.source_hashes[rel] ||
                 throw(ArgumentError("saved background source mismatch: $(rel)"))

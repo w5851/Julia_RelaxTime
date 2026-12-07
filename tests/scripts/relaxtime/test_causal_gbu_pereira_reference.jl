@@ -1,6 +1,6 @@
 using Test
 const _PEREIRA_ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
-include(joinpath(_PEREIRA_ROOT,"src", "relaxtime", "charged_gbu", "causal_gbu_pereira_reference.jl"))
+include(joinpath(_PEREIRA_ROOT,"scripts", "analysis", "relaxtime", "causal_gbu_pereira_reference.jl"))
 const testcausalgbupereirareference_PR=CausalGBUPereiraReference
 for (name,path) in ((:Constants_PNJL,"Constants_PNJL.jl"),
                    (:PNJLQuarkDistributions,"QuarkDistribution.jl"),

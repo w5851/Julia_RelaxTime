@@ -3,10 +3,7 @@ using Test
 isdefined(Main, :ChargedGBUContourScan) || include(joinpath(@__DIR__, "..", "..", "..",
     "scripts", "analysis", "relaxtime", "run_charged_gbu_contour_scan.jl"))
 const Q0_REFERENCE_TEST = Main.ChargedGBUContourScan.Reference
-# Other contract tests can reload Main.ChargedGBUResearchWorkflow. Extend the
-# profile module captured by the reference under test, even after that reload.
-const Q0_REFERENCE_P = Q0_REFERENCE_TEST.P
-const Q0_REFERENCE_Y = Q0_REFERENCE_TEST.Y
+const Q0_REFERENCE_GBU = Main.RelaxTime.ChargedGBU
 
 struct Q0SyntheticProfile{K,T}
     kernel::K
@@ -18,7 +15,7 @@ struct Q0SyntheticLandauProfile{K,T}
     threshold::T
 end
 
-function Q0_REFERENCE_P.polarization(p::Q0SyntheticLandauProfile, z)
+function Q0_REFERENCE_GBU.polarization(p::Q0SyntheticLandauProfile, z)
     x = real(z); k = p.kernel
     # A synthetic Landau cut with the exact external-static occupation zero.
     # No real zero or negative static inverse is involved in this example.
@@ -26,7 +23,7 @@ function Q0_REFERENCE_P.polarization(p::Q0SyntheticLandauProfile, z)
     return complex(0., rho) / (4k.bg.coupling[k.ch])
 end
 
-function Q0_REFERENCE_P.polarization(p::Q0SyntheticProfile, z)
+function Q0_REFERENCE_GBU.polarization(p::Q0SyntheticProfile, z)
     x = real(z)
     # One root on each analytic gap, then a pi -> 0 continuum on [2,4].
     f = abs(x) <= 2 ? complex((1 - x^2) / 3) :
@@ -58,12 +55,12 @@ end
     @test ref.rootsets[1] ≈ [-1.] atol=1e-12
     @test ref.rootsets[2] ≈ [1.] atol=1e-12
     actual = Q0_REFERENCE_TEST.shell(ref, 0.)
-    ordinary = Q0_REFERENCE_Y.shell(p)
+    ordinary = Q0_REFERENCE_GBU.shell(p)
     @test actual.roots ≈ ordinary.roots
     @test actual.threshold_phase == ordinary.threshold_phase == Float64(pi)
     @test actual.density == ordinary.density == 0.
     @test Q0_REFERENCE_TEST.cut_integral(ref, 1.8, 24., 0., .8) ≈
-        Q0_REFERENCE_Y.cut_integral(p, 1.8, 24., .8) atol=1e-12
+        Q0_REFERENCE_GBU.cut_integral(p, 1.8, 24., .8) atol=1e-12
     @test_throws ArgumentError Q0_REFERENCE_TEST.reference(q0_synthetic_profile(q=1.))
     unsafe = Q0_REFERENCE_TEST.reference(q0_synthetic_profile(shift=1.2))
     @test_throws ArgumentError Q0_REFERENCE_TEST.shell(unsafe, .1)
@@ -75,7 +72,7 @@ end
     T = p.kernel.bg.T; shift = p.kernel.shift
     lower = hypot(2., q)-shift; upper = hypot(4., q)-shift
     g(w) = inv(expm1(w/T))
-    derivative = real(Q0_REFERENCE_Y.I.C.mapped_integral([lower, upper]; nodes=96) do w
+    derivative = real(Q0_REFERENCE_GBU.mapped_integral([lower, upper]; nodes=96) do w
         lambda0 = sqrt((w+shift)^2-q^2)
         delta = pi*(4-lambda0)/2
         # d[delta-sin(2delta)/2]/dw carries this coordinate derivative.
@@ -99,9 +96,9 @@ end
     base = q0_synthetic_profile(shift=.4)
     p = Q0SyntheticLandauProfile(merge(base.kernel, (landau=.8,)), base.threshold)
     ref = Q0_REFERENCE_TEST.reference(p)
-    @test iszero(imag(Q0_REFERENCE_P.inverse(p, p.kernel.shift)))
+    @test iszero(imag(Q0_REFERENCE_GBU.inverse_propagator(p, p.kernel.shift)))
     @test all(isempty, ref.rootsets)
-    @test Q0_REFERENCE_Y.shell(p).static_inverse == 1.
+    @test Q0_REFERENCE_GBU.shell(p).static_inverse == 1.
     @test !iszero(Q0_REFERENCE_TEST.cut_phase(ref, 0., .1))
     @test_throws ArgumentError Q0_REFERENCE_TEST.shell(ref, .1; endpoint_policy="strict_zero_limit")
     finite = Q0_REFERENCE_TEST.shell(ref, .1)
@@ -117,19 +114,19 @@ end
     for phase in (-.3, 1e-8, .3, pi), lo in (1e-3, 1e-5, 1e-7)
         s = r.finite_window_integral(w -> phase, lo, .2, .7)
         @test s.derivative == 0.
-        @test s.lower_boundary ≈ inv(expm1(lo/.7))*Q0_REFERENCE_Y.O.gbu_weight(phase)/pi
+        @test s.lower_boundary ≈ inv(expm1(lo/.7))*Q0_REFERENCE_GBU.gbu_weight(phase)/pi
     end
     for lo in (1e-3, 1e-5, 1e-7)
         phase(w) = .3 + .2w
         s = r.finite_window_integral(phase, lo, .2, .7; nodes=128)
         # Independent analytic dW/dw; do not differentiate the new implementation.
         edges = exp.(range(log(lo), log(.2); length=33)); edges[1]=lo; edges[end]=.2
-        exact = real(Q0_REFERENCE_Y.I.C.mapped_integral(edges; nodes=128) do w
+        exact = real(Q0_REFERENCE_GBU.mapped_integral(edges; nodes=128) do w
             inv(expm1(w/.7))*.4sin(phase(w))^2/pi
         end)
         @test s.derivative ≈ exact rtol=1e-10 atol=1e-12
-        bulk = real(Q0_REFERENCE_Y.I.C.mapped_integral(edges; nodes=128) do w
-            g=inv(expm1(w/.7)); g*(1+g)/.7*Q0_REFERENCE_Y.O.gbu_weight(phase(w))/pi
+        bulk = real(Q0_REFERENCE_GBU.mapped_integral(edges; nodes=128) do w
+            g=inv(expm1(w/.7)); g*(1+g)/.7*Q0_REFERENCE_GBU.gbu_weight(phase(w))/pi
         end)
         @test s.derivative ≈ bulk+s.upper_boundary-s.lower_boundary atol=2e-9
     end

@@ -1,5 +1,5 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_thermal_admissibility.jl"))
+include(joinpath(@__DIR__,"..","..","..","scripts", "analysis", "relaxtime", "causal_gbu_thermal_admissibility.jl"))
 const testcausalgbuthermaladmissibility_A=CausalGBUThermalAdmissibility
 
 @testset "PNJL positive polynomial and thermal-only pair signs" begin

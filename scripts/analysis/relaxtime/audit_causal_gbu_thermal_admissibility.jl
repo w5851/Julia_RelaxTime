@@ -4,7 +4,7 @@ No equilibrium solves, new density integration or automatic regulator choice.
 Finite sampled kernel agreement cannot transfer a UHP zero count by Rouche.
 """
 module CausalGBUThermalAdmissibilityAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_thermal_admissibility.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_thermal_admissibility.jl"))
 const A=CausalGBUThermalAdmissibility
 const R=A.R
 include("causal_gbu_diagnostic_output.jl")

@@ -1,11 +1,11 @@
 # 依赖审计报告
 
-生成时间：2026-12-06T21:29:52.548
+生成时间：2026-12-07T11:53:24.939
 
 来源：当前 src/ 源码；直接调用 gen_deps 的静态解析器，不读取旧 dependencies.mmd。
 
 只审计可定位的 include 文件边；相对导入名、宏展开、运行时参数和被加载脚本内部的依赖不在完整覆盖范围。
-解析 include 边：268；跨组边：58；已知脚本桥接：1；违规：0；未解析或缺失：0。
+解析 include 边：258；跨组边：56；已知脚本桥接：0；违规：0；未解析或缺失：0。
 
 ## 跨组依赖
 
@@ -19,6 +19,7 @@
 - src/models/njl/NJLModel.jl → src/integration/GaussLegendre.jl
 - src/models/pnjl_physics/PNJLCore.jl → src/Constants_PNJL.jl
 - src/models/pnjl_physics/PNJLIntegrals.jl → src/integration/GaussLegendre.jl
+- src/models/pnjl_physics/PNJLIntegrals.jl → src/utils/NumericalErrors.jl
 - src/models/pnjl_physics/PNJLModel.jl → src/utils/ValidationUtils.jl
 - src/models/pnjl_physics/core/Integrals.jl → src/Constants_PNJL.jl
 - src/models/pnjl_physics/core/Integrals.jl → src/integration/GaussLegendre.jl
@@ -36,8 +37,6 @@
 - src/models/variants/gas_liquid/core/EquationSet.jl → src/config/ConfigLoader.jl
 - src/models/variants/gas_liquid/core/EquationSet.jl → src/integration/GaussLegendre.jl
 - src/models/variants/rotation/core/RotationThermo.jl → src/config/ConfigLoader.jl
-- src/models/workflow_apps/ChargedGBUResearchWorkflow.jl → scripts/relaxtime/workflow/charged_gbu_plot.jl
-- src/models/workflow_apps/ChargedGBUResearchWorkflow.jl → src/relaxtime/charged_gbu/causal_gbu_infinite_qgate.jl
 - src/models/workflow_apps/MesonDensityWorkflow.jl → src/relaxtime/RelaxTime.jl
 - src/models/workflow_apps/MesonMassWorkflow.jl → src/ParameterTypes.jl
 - src/models/workflow_apps/MesonMassWorkflow.jl → src/relaxtime/RelaxTime.jl
@@ -59,7 +58,6 @@
 - src/relaxtime/RelaxTime.jl → src/utils/ParticleSymbols.jl
 - src/relaxtime/RelaxTime.jl → src/utils/ValidationUtils.jl
 - src/relaxtime/RelaxationTime.jl → src/utils/ValidationUtils.jl
-- src/relaxtime/charged_gbu/causal_gbu_pereira_reference.jl → src/integration/GaussLegendre.jl
 - src/simulation/FullServerApp.jl → src/Constants_PNJL.jl
 - src/simulation/FullServerApp.jl → src/models/Models.jl
 - src/simulation/ServerWarmup.jl → src/Constants_PNJL.jl
@@ -70,7 +68,7 @@
 
 ## 已知脚本桥接（后续独立迁移）
 
-- src/models/workflow_apps/ChargedGBUResearchWorkflow.jl → scripts/relaxtime/workflow/charged_gbu_plot.jl：现有 charged GBU 绘图桥接
+- 无。
 
 ## 未解析或缺失的 include
 

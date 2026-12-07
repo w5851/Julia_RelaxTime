@@ -77,57 +77,7 @@ function wide_cut(bg,ch,q,lambda,thermal;nodes=64)
     return 3/(8BigFloat(pi)^2)*(z^2-Q^2-(a-b)^2)*total
 end
 
-"""Cosine-map each physical panel to resolve integrable square-root edges.
-
-Panel discontinuities are retained; endpoints are never sampled. Comparison
-between orders is a numerical error estimate, not a uniform analytic bound.
-"""
-function mapped_integral(f,edges;nodes=48)
-    nodes>=8 && length(edges)>=2 && all(isfinite,edges) && all(diff(edges).>0) ||
-        throw(ArgumentError("ordered panels and nodes>=8 required"))
-    ts,ws=R.gauleg(0.,1.,nodes)
-    total=0.0im
-    for j in 1:length(edges)-1
-        a,b=edges[j],edges[j+1]
-        for (t,w) in zip(ts,ws)
-            # sin^2 avoids subtractive loss at a square-root endpoint.
-            x=a+(b-a)*sinpi(t/2)^2
-            value=if !(a<x<b) || min(x-a,b-x)<8eps(max(abs(a),abs(b),1.))
-                setprecision(128) do
-                    xx=BigFloat(a)+(BigFloat(b)-BigFloat(a))*sinpi(BigFloat(t)/2)^2
-                    a<xx<b || throw(ArgumentError("mapped panel has an unrepresentable wide ordinate"))
-                    f(xx)
-                end
-            else
-                f(x)
-            end
-            isfinite(value) || throw(ArgumentError("nonfinite mapped integrand"))
-            total+=w*(b-a)*pi/2*sinpi(t)*ComplexF64(value)
-        end
-    end
-    return total
-end
-
-"""PV/retarded boundary using the original cut, not interpolated ordinates."""
-function mapped_cauchy(rho,edges,z;nodes=48)
-    isfinite(z) && imag(z)>=0 || throw(ArgumentError("closed UHP required"))
-    left,right=first(edges),last(edges)
-    x=real(z)
-    interior=left<x<right
-    # At a global endpoint only a genuinely vanishing one-sided cut is allowed.
-    r=interior ? rho(x) : 0.
-    ps=copy(edges)
-    interior && push!(ps,x)
-    sort!(unique!(ps))
-    integrand(t)=t isa BigFloat ? (rho(t)-(interior ? rho(BigFloat(x)) : 0))/(t-Complex{BigFloat}(z)) : (rho(t)-r)/(t-z)
-    value=mapped_integral(integrand,ps;nodes=nodes)
-    if r!=0
-        lg=imag(z)>0 ? log(complex(right)-z)-log(complex(left)-z) :
-            complex(log(abs((right-x)/(left-x))),pi)
-        value+=r*lg
-    end
-    return value/pi
-end
+using Main.RelaxTime.ChargedGBU: mapped_integral, mapped_cauchy
 
 function source_domain(bg,ch)
     i,j=R.charged_rpa_spec(ch).pair

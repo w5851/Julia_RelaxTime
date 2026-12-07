@@ -4,8 +4,8 @@
 
 - Source module files: `src/models/exports_public.jl`
 - Generated page: `docs/api/generated/models/ModelsExportIndex.md`
-- Exported symbol count: 111
-- Mentioned in non-generated docs/api pages: 102
+- Exported symbol count: 112
+- Mentioned in non-generated docs/api pages: 103
 
 ## Exported Symbols
 
@@ -15,7 +15,7 @@
 | `AbstractPNJLModel` | src/models/exports_public.jl | 2 | 1 | docs/api/data_contracts.md |
 | `AbstractQCDModel` | src/models/exports_public.jl | 2 | 1 | docs/api/data_contracts.md |
 | `AllBranchesPolicy` | src/models/exports_public.jl | 15 | 0 | - |
-| `CEPResult` | src/models/exports_public.jl | 34 | 2 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md |
+| `CEPResult` | src/models/exports_public.jl | 35 | 2 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md |
 | `ConstraintTPath` | src/models/exports_public.jl | 13 | 2 | docs/api/models/solver/ConstraintModes.md<br>docs/api/models/solver/Overview.md |
 | `ContinuationBranchPolicy` | src/models/exports_public.jl | 15 | 0 | - |
 | `DefaultSeed` | src/models/exports_public.jl | 12 | 2 | docs/api/models/solver/CoreConcepts.md<br>docs/api/models/solver/SeedStrategies.md |
@@ -33,7 +33,7 @@
 | `GasLiquidModel` | src/models/exports_public.jl | 3 | 3 | docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md<br>docs/api/models/variants/gas_liquid/README.md |
 | `GroundStateBranchPolicy` | src/models/exports_public.jl | 15 | 1 | docs/api/models/solver/Overview.md |
 | `HybridContinuitySeed` | src/models/exports_public.jl | 12 | 2 | docs/api/models/solver/CoreConcepts.md<br>docs/api/models/solver/SeedStrategies.md |
-| `MagneticConfig` | src/models/exports_public.jl | 32 | 4 | docs/api/models/variants/magnetic/LandauIntegrals.md<br>docs/api/models/variants/magnetic/ModelAndConfig.md<br>docs/api/models/variants/magnetic/Overview.md |
+| `MagneticConfig` | src/models/exports_public.jl | 33 | 4 | docs/api/models/variants/magnetic/LandauIntegrals.md<br>docs/api/models/variants/magnetic/ModelAndConfig.md<br>docs/api/models/variants/magnetic/Overview.md |
 | `MeanFieldState` | src/models/exports_public.jl | 6 | 7 | docs/api/data_contracts.md<br>docs/api/models/solver/CoreConcepts.md<br>docs/api/models/solver/Overview.md |
 | `MultiSeed` | src/models/exports_public.jl | 12 | 6 | docs/api/models/solver/CoreConcepts.md<br>docs/api/models/solver/SeedStrategies.md<br>docs/api/models/workflows/MesonDensityWorkflow.md |
 | `NJL2Model` | src/models/exports_public.jl | 3 | 0 | - |
@@ -44,9 +44,9 @@
 | `PNJLMagneticModel` | src/models/exports_public.jl | 3 | 6 | docs/api/models/scans/MagneticScan.md<br>docs/api/models/variants/magnetic/CoreConcepts.md<br>docs/api/models/variants/magnetic/ModelAndConfig.md |
 | `PNJLModel` | src/models/exports_public.jl | 3 | 5 | docs/api/data_contracts.md<br>docs/api/models/solver/Overview.md<br>docs/api/models/variants/magnetic/CoreConcepts.md |
 | `PathSolveResult` | src/models/exports_public.jl | 15 | 0 | - |
-| `PhasePipelineResult` | src/models/exports_public.jl | 34 | 4 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
-| `ProductionPipelineConfig` | src/models/exports_public.jl | 34 | 3 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
-| `PromotionResult` | src/models/exports_public.jl | 34 | 1 | docs/api/models/phase/Overview.md |
+| `PhasePipelineResult` | src/models/exports_public.jl | 35 | 4 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
+| `ProductionPipelineConfig` | src/models/exports_public.jl | 35 | 3 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
+| `PromotionResult` | src/models/exports_public.jl | 35 | 1 | docs/api/models/phase/Overview.md |
 | `RPNJLModel` | src/models/exports_public.jl | 3 | 1 | docs/api/data_contracts.md |
 | `RotationModel` | src/models/exports_public.jl | 3 | 1 | docs/api/models/variants/rotation/README.md |
 | `SeedContinuation` | src/models/exports_public.jl | 14 | 1 | docs/api/models/solver/Overview.md |
@@ -58,7 +58,7 @@
 | `UnsupportedCapabilityError` | src/models/exports_public.jl | 4 | 0 | - |
 | `baryon_Ssigma` | src/models/exports_public.jl | 20 | 4 | docs/api/models/derived/susceptibility/CoreConcepts.md<br>docs/api/models/derived/susceptibility/Cumulants.md<br>docs/api/models/derived/susceptibility/Overview.md |
 | `baryon_kappa_sigma2` | src/models/exports_public.jl | 20 | 4 | docs/api/models/derived/susceptibility/CoreConcepts.md<br>docs/api/models/derived/susceptibility/Cumulants.md<br>docs/api/models/derived/susceptibility/Overview.md |
-| `build_phase_artifacts` | src/models/exports_public.jl | 33 | 4 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
+| `build_phase_artifacts` | src/models/exports_public.jl | 34 | 4 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
 | `bulk_derivative_coeffs` | src/models/exports_public.jl | 18 | 10 | docs/api/models/derived/README.md<br>docs/api/models/derived/derivatives/CoreConcepts.md<br>docs/api/models/derived/derivatives/MassDerivatives.md |
 | `chi_B` | src/models/exports_public.jl | 20 | 6 | docs/api/models/derived/susceptibility/ConservedChargeSusceptibilities.md<br>docs/api/models/derived/susceptibility/CoreConcepts.md<br>docs/api/models/derived/susceptibility/Cumulants.md |
 | `chi_BQS` | src/models/exports_public.jl | 19 | 5 | docs/api/models/derived/susceptibility/ConservedChargeSusceptibilities.md<br>docs/api/models/derived/susceptibility/CoreConcepts.md<br>docs/api/models/derived/susceptibility/Cumulants.md |
@@ -70,7 +70,7 @@
 | `cumulant_BQS` | src/models/exports_public.jl | 19 | 4 | docs/api/models/derived/susceptibility/CoreConcepts.md<br>docs/api/models/derived/susceptibility/Cumulants.md<br>docs/api/models/derived/susceptibility/Overview.md |
 | `dP_dT` | src/models/exports_public.jl | 19 | 7 | docs/api/models/derived/README.md<br>docs/api/models/derived/derivatives/CoreConcepts.md<br>docs/api/models/derived/derivatives/Overview.md |
 | `dP_dmu` | src/models/exports_public.jl | 19 | 7 | docs/api/models/derived/README.md<br>docs/api/models/derived/derivatives/CoreConcepts.md<br>docs/api/models/derived/derivatives/Overview.md |
-| `find_cep` | src/models/exports_public.jl | 33 | 5 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/PhaseTransition.md |
+| `find_cep` | src/models/exports_public.jl | 34 | 5 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/PhaseTransition.md |
 | `flavor_pressure_derivatives` | src/models/exports_public.jl | 19 | 3 | docs/api/models/derived/susceptibility/ConservedChargeSusceptibilities.md<br>docs/api/models/derived/susceptibility/Overview.md<br>docs/api/models/derived/susceptibility/README.md |
 | `grand_potential` | src/models/exports_public.jl | 7 | 0 | - |
 | `mass_derivatives` | src/models/exports_public.jl | 18 | 7 | docs/api/models/derived/README.md<br>docs/api/models/derived/derivatives/CoreConcepts.md<br>docs/api/models/derived/derivatives/MassDerivatives.md |
@@ -82,42 +82,43 @@
 | `number_densities` | src/models/exports_public.jl | 7 | 11 | docs/api/data_contracts.md<br>docs/api/models/derived/derivatives/Overview.md<br>docs/api/models/solver/ConstraintModes.md |
 | `omega` | src/models/exports_public.jl | 7 | 26 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/data_contracts.md<br>docs/api/models/scans/CrossoverMesonDensityScan.md |
 | `omega_components` | src/models/exports_public.jl | 7 | 6 | docs/api/data_contracts.md<br>docs/api/models/solver/Overview.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md |
-| `promote_phase_artifacts` | src/models/exports_public.jl | 33 | 3 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
+| `promote_phase_artifacts` | src/models/exports_public.jl | 34 | 3 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
 | `registered_model_kinds` | src/models/exports_public.jl | 4 | 0 | - |
-| `run_charged_gbu_freezeout_scan` | src/models/exports_public.jl | 30 | 1 | docs/api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md |
+| `run_charged_gbu_freezeout_scan` | src/models/exports_public.jl | 30 | 3 | docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md<br>docs/api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md |
 | `run_crossover_meson_density_scan` | src/models/exports_public.jl | 30 | 3 | docs/api/models/scans/CrossoverMesonDensityScan.md<br>docs/api/models/scans/Overview.md<br>docs/api/models/scans/README.md |
 | `run_external_path_meson_density_scan` | src/models/exports_public.jl | 30 | 4 | docs/api/models/scans/CrossoverMesonDensityScan.md<br>docs/api/models/scans/ExternalPathMesonDensityScan.md<br>docs/api/models/scans/Overview.md |
 | `run_freezeout_fixedmu_scan` | src/models/exports_public.jl | 29 | 3 | docs/api/models/scans/FreezeoutScan.md<br>docs/api/models/scans/Overview.md<br>docs/api/models/scans/README.md |
-| `run_freezeout_meson_density_scan` | src/models/exports_public.jl | 30 | 7 | docs/api/models/scans/CrossoverMesonDensityScan.md<br>docs/api/models/scans/FreezeoutMesonDensityScan.md<br>docs/api/models/scans/Overview.md |
+| `run_freezeout_meson_density_scan` | src/models/exports_public.jl | 30 | 6 | docs/api/models/scans/CrossoverMesonDensityScan.md<br>docs/api/models/scans/FreezeoutMesonDensityScan.md<br>docs/api/models/scans/Overview.md |
 | `run_freezeout_meson_mass_scan` | src/models/exports_public.jl | 29 | 3 | docs/api/models/scans/MesonMassPathScan.md<br>docs/api/models/scans/Overview.md<br>docs/api/models/scans/README.md |
-| `run_gas_liquid_tmu_scan` | src/models/exports_public.jl | 31 | 4 | docs/api/data_contracts.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md |
-| `run_gas_liquid_trho_scan` | src/models/exports_public.jl | 31 | 4 | docs/api/data_contracts.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md |
+| `run_gas_liquid_tmu_scan` | src/models/exports_public.jl | 32 | 4 | docs/api/data_contracts.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md |
+| `run_gas_liquid_trho_scan` | src/models/exports_public.jl | 32 | 4 | docs/api/data_contracts.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md |
 | `run_isentropic_meson_mass_scan` | src/models/exports_public.jl | 29 | 4 | docs/api/models/scans/MesonMassPathScan.md<br>docs/api/models/scans/Overview.md<br>docs/api/models/scans/README.md |
 | `run_magnetic_scan` | src/models/exports_public.jl | 27 | 6 | docs/api/models/scans/MagneticScan.md<br>docs/api/models/scans/README.md<br>docs/api/models/solver/Overview.md |
 | `run_meson_mass_path_scan` | src/models/exports_public.jl | 29 | 2 | docs/api/models/scans/MesonMassPathScan.md<br>docs/api/models/scans/README.md |
-| `run_phase_pipeline` | src/models/exports_public.jl | 33 | 11 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Crossover.md<br>docs/api/models/phase/Overview.md |
-| `run_production_phase_pipeline` | src/models/exports_public.jl | 33 | 6 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
+| `run_phase_pipeline` | src/models/exports_public.jl | 34 | 11 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Crossover.md<br>docs/api/models/phase/Overview.md |
+| `run_production_phase_pipeline` | src/models/exports_public.jl | 34 | 6 | docs/api/models/phase/Algorithms.md<br>docs/api/models/phase/Overview.md<br>docs/api/models/phase/README.md |
 | `run_scan_pipeline` | src/models/exports_public.jl | 27 | 3 | docs/api/data_contracts.md<br>docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md |
 | `run_tmu_scan` | src/models/exports_public.jl | 27 | 10 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/models/scans/Algorithms.md<br>docs/api/models/scans/FreezeoutScan.md |
 | `run_trho_scan` | src/models/exports_public.jl | 27 | 10 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/models/phase/Algorithms.md<br>docs/api/models/scans/Algorithms.md |
 | `selected_path_results` | src/models/exports_public.jl | 13 | 2 | docs/api/models/solver/ConstraintModes.md<br>docs/api/models/solver/Overview.md |
-| `solve` | src/models/exports_public.jl | 11 | 67 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/README.md<br>docs/api/data_contracts.md |
+| `solve` | src/models/exports_public.jl | 11 | 68 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/README.md<br>docs/api/data_contracts.md |
+| `solve_charged_meson_density_point` | src/models/exports_public.jl | 31 | 3 | docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md<br>docs/api/relaxtime/meson_density/ChargedGBUResearchWorkflow.md |
 | `solve_constraint` | src/models/exports_public.jl | 11 | 5 | docs/api/models/solver/ConstraintModes.md<br>docs/api/models/solver/Overview.md<br>docs/api/models/solver/README.md |
 | `solve_gap` | src/models/exports_public.jl | 5 | 29 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/data_contracts.md<br>docs/api/models/derived/derivatives/Overview.md |
 | `solve_gap_and_meson_density_point` | src/models/exports_public.jl | 23 | 4 | docs/api/models/scans/FreezeoutMesonDensityScan.md<br>docs/api/models/workflows/MesonDensityWorkflow.md<br>docs/api/models/workflows/README.md |
 | `solve_gap_and_meson_point` | src/models/exports_public.jl | 22 | 10 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/models/workflows/CoreConcepts.md<br>docs/api/models/workflows/MesonDensityWorkflow.md |
 | `solve_gap_and_meson_thermo_point` | src/models/exports_public.jl | 24 | 3 | docs/api/models/workflows/MesonThermoWorkflow.md<br>docs/api/models/workflows/Overview.md<br>docs/api/models/workflows/README.md |
 | `solve_gap_and_transport` | src/models/exports_public.jl | 21 | 10 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/models/workflows/CoreConcepts.md<br>docs/api/models/workflows/Overview.md |
-| `solve_gas_liquid_point` | src/models/exports_public.jl | 31 | 3 | docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md<br>docs/api/models/variants/gas_liquid/README.md |
-| `solve_gas_liquid_rmf_point` | src/models/exports_public.jl | 31 | 4 | docs/api/data_contracts.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md |
-| `solve_magnetic_gap` | src/models/exports_public.jl | 32 | 5 | docs/api/models/scans/MagneticScan.md<br>docs/api/models/variants/magnetic/CoreConcepts.md<br>docs/api/models/variants/magnetic/LandauIntegrals.md |
+| `solve_gas_liquid_point` | src/models/exports_public.jl | 32 | 3 | docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md<br>docs/api/models/variants/gas_liquid/README.md |
+| `solve_gas_liquid_rmf_point` | src/models/exports_public.jl | 32 | 4 | docs/api/data_contracts.md<br>docs/api/models/variants/gas_liquid/CoreConcepts.md<br>docs/api/models/variants/gas_liquid/Overview.md |
+| `solve_magnetic_gap` | src/models/exports_public.jl | 33 | 5 | docs/api/models/scans/MagneticScan.md<br>docs/api/models/variants/magnetic/CoreConcepts.md<br>docs/api/models/variants/magnetic/LandauIntegrals.md |
 | `solve_meson_density_from_meson_point` | src/models/exports_public.jl | 23 | 3 | docs/api/models/workflows/MesonDensityWorkflow.md<br>docs/api/models/workflows/README.md<br>docs/api/relaxtime/workflow/MesonDensityWorkflow.md |
 | `solve_meson_point_from_equilibrium` | src/models/exports_public.jl | 22 | 8 | docs/api/models/scans/Overview.md<br>docs/api/models/workflows/CoreConcepts.md<br>docs/api/models/workflows/MesonDensityWorkflow.md |
 | `solve_meson_thermo_from_meson_point` | src/models/exports_public.jl | 24 | 2 | docs/api/models/workflows/MesonThermoWorkflow.md<br>docs/api/models/workflows/README.md |
 | `solve_multi` | src/models/exports_public.jl | 11 | 6 | docs/api/models/solver/CoreConcepts.md<br>docs/api/models/solver/Overview.md<br>docs/api/models/solver/README.md |
 | `solve_path` | src/models/exports_public.jl | 13 | 3 | docs/api/models/scans/TmuScan.md<br>docs/api/models/solver/ConstraintModes.md<br>docs/api/models/solver/Overview.md |
 | `solve_pnjl_point` | src/models/exports_public.jl | 5 | 1 | docs/api/data_contracts.md |
-| `solve_rotation_point` | src/models/exports_public.jl | 32 | 1 | docs/api/models/variants/rotation/README.md |
+| `solve_rotation_point` | src/models/exports_public.jl | 33 | 1 | docs/api/models/variants/rotation/README.md |
 | `solve_transport_from_equilibrium` | src/models/exports_public.jl | 21 | 9 | docs/api/PARAMETER_TYPES_API.md<br>docs/api/data_contracts.md<br>docs/api/models/derived/derivatives/BulkViscosityDerivatives.md |
 | `solver_convergence_view` | src/models/exports_public.jl | 11 | 1 | docs/api/models/solver/ResultDiagnosticErrorContracts.md |
 | `state_vector` | src/models/exports_public.jl | 6 | 5 | docs/api/data_contracts.md<br>docs/api/models/solver/CoreConcepts.md<br>docs/api/models/solver/Overview.md |

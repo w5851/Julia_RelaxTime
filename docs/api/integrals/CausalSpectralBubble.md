@@ -84,7 +84,7 @@ value = RelaxTime.CausalSpectralBubble.cauchy_transform(p, k0 + mu1 - mu2)
 
 ## Pereira 独立公式对照
 
-`src/relaxtime/charged_gbu/causal_gbu_pereira_reference.jl` 用同一双球交集的
+`src/relaxtime/charged_gbu/LoopQuadratures.jl` 用同一双球交集的
 柱坐标直接计算 pair/scattering、两个单线项和 Pi，并以独立 (E,epsilon)
 域计算 retarded cut，不复用本模块的四留数、角向域或 Cauchy 实现。
 这属于 analysis oracle，不是新增生产 provider。

@@ -4,7 +4,7 @@ Each invocation selects one stage. No production defaults or baselines are chang
 """
 module CausalGBUValidation
 isdefined(Main,:Models) || Base.include(Main,normpath(joinpath(@__DIR__,"..","..","..","src","models","Models.jl")))
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV, JSON3
 using Main.Models

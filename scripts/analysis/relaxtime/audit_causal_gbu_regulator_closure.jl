@@ -4,7 +4,7 @@ The centered regulator is a sensitivity model, not a promoted provider. A weak
 Poisson-kernel test checks a distributional eta limit, not pointwise PV parity.
 """
 module CausalGBURegulatorClosure
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_regulator_checks.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_regulator_checks.jl"))
 const C=CausalGBURegulatorChecks
 const R=C.R
 include("causal_gbu_diagnostic_output.jl")

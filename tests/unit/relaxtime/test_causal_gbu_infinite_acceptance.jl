@@ -1,6 +1,7 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_acceptance.jl"))
-const testcausalgbuinfiniteacceptance_IA=CausalGBUInfiniteAcceptance
+isdefined(Main, :RelaxTime) || Base.include(Main,
+    joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "RelaxTime.jl"))
+const testcausalgbuinfiniteacceptance_IA = Main.RelaxTime.ChargedGBU
 
 @testset "Real-axis Nyquist includes the near-axis strip" begin
     for n in (16,32,64)

@@ -129,33 +129,7 @@ function continuous_cauchy(rho,edges,z;nodes=12,atol=1e-9,max_depth=12)
         evaluations=result.evaluations,rigorous_error_bound=false)
 end
 
-"""Partition hints from the existing kinematic support, NOT spectral ordinates.
-
-The direct integrand still comes from the independent Pereira cut. This
-partition helper is not an independent proof of all support breakpoints.
-"""
-function cut_panels(g)
-    q,a,b=g.q_inv_fm,g.m1_inv_fm,g.m2_inv_fm
-    upper=hypot(a,g.thermal_cutoff_inv_fm)+hypot(b,g.thermal_cutoff_inv_fm)
-    edges=Float64[-upper,0.,upper,g.mu1_inv_fm-g.mu2_inv_fm]
-    for e in (hypot(q,a+b),hypot(q,a-b))
-        e<upper && append!(edges,[-e,e])
-    end
-    for cutoff in (g.vacuum_cutoff_inv_fm,g.thermal_cutoff_inv_fm)
-        q<2cutoff || continue
-        s=Main.RelaxTime.OneLoopIntegrals._spectral_two_line_support(q,a,b,cutoff)
-        for e in (s.pair...,s.landau...)
-            -upper<e<upper && append!(edges,[-e,e])
-        end
-        for (p,r) in ((cutoff,cutoff),(cutoff,abs(cutoff-q)),(abs(cutoff-q),cutoff)),
-                si in (-1,1),ti in (-1,1)
-            e=si*hypot(a,p)-ti*hypot(b,r)
-            -upper<e<upper && push!(edges,e)
-        end
-    end
-    filter!(x->-upper<=x<=upper,edges)
-    return sort!(unique!(edges))
-end
+using Main.RelaxTime.ChargedGBU: cut_panels
 
 """Exact algebraic RPA sign transfer; contact terms cannot fix a cut sign."""
 function rpa_spectral(pi_value,K)

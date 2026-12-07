@@ -5,7 +5,7 @@ gap contour windows/resolution. The physical kernel and yield formula are fixed.
 Previously successful rows retain their original provenance; no CSV is edited.
 """
 module CausalGBUInfiniteGateRecovery
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_infinite_qgate.jl"))
 const Q=CausalGBUInfiniteQGate
 const Y=Q.Y
 const P=Q.P

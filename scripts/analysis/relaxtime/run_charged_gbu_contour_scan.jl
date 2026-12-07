@@ -12,8 +12,6 @@ is retained. Point JSON files are atomic and carry the immutable scan identity.
 const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 pushfirst!(LOAD_PATH, ROOT)
 isdefined(Main, :Models) || Base.include(Main, joinpath(ROOT, "src", "models", "Models.jl"))
-isdefined(Main, :ChargedGBUResearchWorkflow) || Base.include(Main,
-    joinpath(ROOT, "src", "models", "workflow_apps", "ChargedGBUResearchWorkflow.jl"))
 
 module ChargedGBUContourScan
 
@@ -21,12 +19,12 @@ using CSV, Dates, JSON3, SHA, TOML, Printf
 using Main.Models
 
 const ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
-const Workflow = Main.ChargedGBUResearchWorkflow
+const Workflow = Main.Models.ChargedGBUWorkflow
 include("charged_gbu_q0_reference.jl")
 const Reference = ChargedGBUQ0Reference
 include("charged_gbu_saved_backgrounds.jl")
 const SavedBackgrounds = ChargedGBUSavedBackgrounds
-const CHANNELS = Workflow.R.CHANNELS
+const CHANNELS = Workflow.CHANNELS
 const DEFAULT_CONFIG = Workflow.DEFAULT_CONFIG
 const DEFAULT_T_GRID = "40:220:10"
 const DEFAULT_MUB_GRID = "0:800:50"
@@ -126,14 +124,12 @@ end
 function source_hashes(config_path)
     paths = [joinpath(ROOT, "src", "models", "Models.jl"),
         joinpath(ROOT, "src", "models", "solver", "runtime", "ConstraintSolverFixedMuBConservedCharges.jl"),
-        joinpath(ROOT, "src", "models", "workflow_apps", "ChargedGBUResearchWorkflow.jl"),
-        joinpath(ROOT, "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"),
-        joinpath(ROOT, "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_thermal.jl"),
-        joinpath(ROOT, "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_profile.jl"),
-        joinpath(ROOT, "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_yield.jl"),
+        joinpath(ROOT, "src", "models", "workflow_apps", "ChargedGBUWorkflow.jl"),
         joinpath(ROOT, "scripts", "analysis", "relaxtime", "charged_gbu_q0_reference.jl"),
         joinpath(ROOT, "scripts", "analysis", "relaxtime", "charged_gbu_saved_backgrounds.jl"),
         joinpath(ROOT, "scripts", "analysis", "relaxtime", "run_charged_gbu_contour_scan.jl"), config_path]
+    push!(paths, joinpath(ROOT, "src", "relaxtime", "ChargedGBU.jl"))
+    append!(paths, filter(p -> endswith(p, ".jl"), readdir(joinpath(ROOT, "src", "relaxtime", "charged_gbu"); join=true)))
     return Dict(replace(relpath(p, ROOT), '\\' => '/') => bytes2hex(sha256(read(p))) for p in paths)
 end
 
@@ -152,11 +148,11 @@ function _channel_record(bg, channel, settings; route="direct_finite_q")
     started = Base.time_ns()
     rows = NamedTuple[]
     try
-        q_values, q_weights = Workflow.R.gauleg(0.0, settings.qmax, settings.q_nodes)
+        q_values, q_weights = Workflow.gauleg(0.0, settings.qmax, settings.q_nodes)
         ref = if route == "q0_lambda_reference"
-            kernel0 = Workflow.I.kernel(bg, channel, 0.; cut_nodes=settings.cut_nodes,
+            kernel0 = Workflow.ChargedGBU.kernel(bg, channel, 0.; cut_nodes=settings.cut_nodes,
                 split_inv_fm=max(36.0, 28.0 * bg.T + 2.0))
-            Reference.reference(Workflow.P.profile(kernel0; mesh=settings.mesh, tail_nodes=settings.tail_nodes))
+            Reference.reference(Workflow.ChargedGBU.profile(kernel0; mesh=settings.mesh, tail_nodes=settings.tail_nodes))
         else
             nothing
         end
@@ -166,10 +162,10 @@ function _channel_record(bg, channel, settings; route="direct_finite_q")
                     endpoint_policy=get(settings, :endpoint_policy, "finite_window"),
                     omega_lower_inv_fm=get(settings, :omega_lower_inv_fm, 1e-5))
             else
-                kernel = Workflow.I.kernel(bg, channel, q; cut_nodes=settings.cut_nodes,
+                kernel = Workflow.ChargedGBU.kernel(bg, channel, q; cut_nodes=settings.cut_nodes,
                     split_inv_fm=max(36.0, q + 28.0 * bg.T + 2.0))
-                profile = Workflow.P.profile(kernel; mesh=settings.mesh, tail_nodes=settings.tail_nodes)
-                Workflow.Y.shell(profile; nodes=settings.omega_nodes)
+                profile = Workflow.ChargedGBU.profile(kernel; mesh=settings.mesh, tail_nodes=settings.tail_nodes)
+                Workflow.ChargedGBU.shell(profile; nodes=settings.omega_nodes)
             end
             row = (q_inv_fm=q, weight=weight, density=shell.density,
                 root_count=shell.root_count, passed=isfinite(shell.density))

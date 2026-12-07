@@ -1,6 +1,6 @@
 """Retained-background infinite-thermal candidate audit. Never updates production."""
 module CausalGBUInfiniteThermalAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_yield.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_infinite_yield.jl"))
 const Y=CausalGBUInfiniteYield
 const P=Y.P
 const I=Y.I

@@ -5,7 +5,7 @@ For q>0 change variables from (p1,cos(theta)) to (p1,p2), with measure
 p1*p2*dp1*dp2/(q*E1*E2). This tests a coordinate routing, not a new regulator.
 """
 module CausalGBUCoordinateOracles
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_regulator_checks.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_regulator_checks.jl"))
 const C=CausalGBURegulatorChecks
 const R=C.R
 using Main.PNJLQuarkDistributions: quark_distribution, antiquark_distribution

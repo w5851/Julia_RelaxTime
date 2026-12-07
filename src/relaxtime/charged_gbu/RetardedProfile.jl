@@ -1,15 +1,5 @@
-"""Analysis-only fast Cauchy representation, with threshold and infinite-tail terms.
+# Subtract the known threshold cusp and interpolate the smoother remainder.
 
-Interpolation is a numerical approximation and requires comparison to the raw
-infinite-domain oracle. Physical vacuum jumps are retained, not tapered away.
-"""
-module CausalGBUInfiniteProfile
-include("causal_gbu_infinite_thermal.jl")
-const I=CausalGBUInfiniteThermal
-const R=I.R
-const CB=Main.RelaxTime.CausalSpectralBubble
-
-"""Integral of sqrt(u)*(1-u/H)/(u-s), from zero to H (no 1/pi)."""
 function threshold_transform(s,H)
     H>0 && isfinite(H) && isfinite(s) || throw(ArgumentError("finite s and H>0 required"))
     if abs(s)>4H
@@ -33,14 +23,14 @@ function threshold_transform(s,H)
 end
 
 function threshold_terms(k)
-    i,j=R.charged_rpa_spec(k.ch).pair
+    i,j=charged_rpa_spec(k.ch).pair
     a,b=k.bg.m[i],k.bg.m[j]; Q=k.q; U=k.threshold
     E1,E2=a*U/(a+b),b*U/(a+b)
     margins=(k.bg.vacuum-a*Q/(a+b),k.bg.vacuum-b*Q/(a+b))
     minimum(abs,margins)>1e-10 || throw(ArgumentError("threshold meets vacuum projection edge"))
     vacuum=all(>(0),margins) ? 1. : 0.
-    n1=I.P.occupations(E1,k.bg.mu[i],k.bg.T,k.bg.Phi,k.bg.PhiBar)
-    n2=I.P.occupations(E2,k.bg.mu[j],k.bg.T,k.bg.Phi,k.bg.PhiBar)
+    n1=LoopQuadratures.occupations(E1,k.bg.mu[i],k.bg.T,k.bg.Phi,k.bg.PhiBar)
+    n2=LoopQuadratures.occupations(E2,k.bg.mu[j],k.bg.T,k.bg.Phi,k.bg.PhiBar)
     thermal=hasproperty(k,:thermal_limit) &&
         max(a*Q/(a+b),b*Q/(a+b))>=k.thermal_limit ? 0. : 1.
     pref=3sqrt(2)*(a*b)^1.5*sqrt(U)/(pi*(a+b)^2)
@@ -99,7 +89,7 @@ function profile(k;mesh=256,tail_nodes=96)
             # Interior extrapolation avoids mistaking a rounded physical edge
             # for a one-sided limit on the opposite side of the actual jump.
             h=min((b-a)/8,max((b-a)*1e-7,128eps(max(abs(a),abs(b),1.))))
-            i1,i2=R.charged_rpa_spec(k.ch).pair
+            i1,i2=charged_rpa_spec(k.ch).pair
             edge=hypot(k.bg.m[i1],k.bg.vacuum)+hypot(k.bg.m[i2],k.bg.vacuum)
             abs(abs(a)-edge)<8eps(edge) && (ys[1]=2residual(a+h)-residual(a+2h))
             abs(abs(b)-edge)<8eps(edge) && (ys[end]=2residual(b-h)-residual(b-2h))
@@ -109,7 +99,7 @@ function profile(k;mesh=256,tail_nodes=96)
         append!(aa,xs[1:end-1]);append!(bb,xs[2:end])
         append!(yy,ys[1:end-1]);append!(zz,ys[2:end])
     end
-    ts,ws=R.gauleg(0.,1.,tail_nodes); scale=2k.bg.T
+    ts,ws=gauleg(0.,1.,tail_nodes); scale=2k.bg.T
     xx=k.split .+ scale.*ts./(1 .-ts)
     ww=ws.*scale./(1 .-ts).^2 ./pi
     return Profile(k,th,aa,bb,yy,zz,xx,ww.*k.rho.(xx),ww.*k.rho.(-xx))
@@ -131,7 +121,7 @@ function polarization(p::Profile,z)
     value=0.0im
     w=real(z); r=imag(z)==0 ? residual_cut(p,w) : 0.
     if imag(z)==0 && p.kernel.q==0
-        i,j=R.charged_rpa_spec(p.kernel.ch).pair
+        i,j=charged_rpa_spec(p.kernel.ch).pair
         bg=p.kernel.bg
         edge=hypot(bg.m[i],bg.vacuum)+hypot(bg.m[j],bg.vacuum)
         abs(abs(w)-edge)>8eps(edge) || throw(ArgumentError("PV at vacuum jump is undefined"))
@@ -140,7 +130,7 @@ function polarization(p::Profile,z)
         a,b=p.left[j],p.right[j]; ya,yb=p.yleft[j],p.yright[j]
         if imag(z)>0
             t=(b-a)/(a-z); lg=log1p(t)
-            value+=ya*lg+(yb-ya)*CB._cauchy_cell_moment(t,lg)
+            value+=ya*lg+(yb-ya)*CausalSpectralBubble._cauchy_cell_moment(t,lg)
         elseif w==a || w==b
             abs((w==a ? ya : yb)-r)<1e-9 ||
                 throw(ArgumentError("PV jump at $(w): endpoint=$(w==a ? ya : yb), shared=$(r)"))
@@ -148,7 +138,7 @@ function polarization(p::Profile,z)
         else
             t=(b-a)/(a-w)
             lg=t > -1 ? log1p(t) : log(abs((b-w)/(a-w)))
-            value+=(ya-r)*lg+(yb-ya)*CB._cauchy_cell_moment(t,lg)
+            value+=(ya-r)*lg+(yb-ya)*CausalSpectralBubble._cauchy_cell_moment(t,lg)
         end
     end
     if imag(z)==0
@@ -158,5 +148,4 @@ function polarization(p::Profile,z)
         for j in eachindex(p.tailx))
     return value/pi+threshold_value(p.threshold,z)+tail
 end
-inverse(p,z)=1-4p.kernel.bg.coupling[p.kernel.ch]*polarization(p,z)
-end
+inverse_propagator(p,z)=1-4p.kernel.bg.coupling[p.kernel.ch]*polarization(p,z)

@@ -1,6 +1,6 @@
 """First-three-stage dependency audit: retain a finite-cutoff counting obstruction."""
 module CausalGBUEndpointClosureAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_endpoint_closure.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_endpoint_closure.jl"))
 const E=CausalGBUEndpointClosure
 const A=E.A
 const R=E.R

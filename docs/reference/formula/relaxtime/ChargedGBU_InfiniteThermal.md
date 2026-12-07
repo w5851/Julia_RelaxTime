@@ -72,14 +72,13 @@ n_M(q)=\frac{q^2}{2\pi^2}\left[
 
 ## 工程入口与证据规则
 
-- `causal_gbu_infinite_thermal.jl`：原 cut 与独立无限径向积分。
-- `causal_gbu_infinite_profile.jl`：解析阈值、保留跳变的快速表示。
-- `causal_gbu_infinite_yield.jl`：独立正常 gap 根和受限拓扑的 GBU 分账。
+- `src/relaxtime/charged_gbu/InfiniteThermal.jl` 实现原 cut 与独立无限径向积分。
+- `RetardedProfile.jl` 提取解析阈值，并在谱剖面中保留跳变。
+- `PhaseYield.jl` 独立计数正常解析隙根，计算受支持拓扑的 BU 与 GBU 分账。
 - `audit_causal_gbu_infinite_thermal.jl`：保留背景、源码快照和所有失败。
-- `causal_gbu_infinite_acceptance.jl`：实轴Nyquist、根邻域围道及有限eta带权极限。
-- `causal_gbu_infinite_qgate.jl`：从原核阈值零点定位Mott动量，再划分外层积分。
+- `PhaseVerification.jl` 含实轴 Nyquist、根邻域围道、有限 eta 带权极限和 Mott 动量定位。
 - `audit_causal_gbu_infinite_production_gate.jl`：自动外层分段、热上限差与尾区检查。
-- `causal_gbu_infinite_limits.jl`：与根数独立的阈值极限及近端点围道窗口。
+- `PhaseYield.jl` 同时实现与根数独立的阈值极限及近端点围道窗口。
 - `audit_causal_gbu_infinite_gate_recovery.jl`：带旧证据哈希约束的失败点自动恢复。
 - `audit_causal_gbu_infinite_readiness.jl`：五阶段证据完整性/数值验收归并，不单独授权 formal baseline 晋升。
 

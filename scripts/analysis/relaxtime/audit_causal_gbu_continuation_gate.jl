@@ -1,6 +1,6 @@
 """Conditional normal Mott checks; full-spectrum/production gates remain separate."""
 module CausalGBUContinuationGateAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_continuation_gate.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_continuation_gate.jl"))
 const C=CausalGBUContinuationGate
 const A=C.A
 const R=C.R

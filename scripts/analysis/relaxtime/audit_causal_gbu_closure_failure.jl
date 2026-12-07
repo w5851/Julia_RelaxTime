@@ -1,6 +1,6 @@
 """Retain independent high-precision evidence for a failed support-gap audit."""
 module CausalGBUClosureFailure
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_regulator_checks.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_regulator_checks.jl"))
 const C=CausalGBURegulatorChecks
 const R=C.R
 include("causal_gbu_diagnostic_output.jl")

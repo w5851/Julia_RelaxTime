@@ -1,6 +1,6 @@
 """B2/B3 finite probes only: no new background, pole count, or meson density."""
 module CausalGBUObservableClosureAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_observable_closure.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_observable_closure.jl"))
 const O=CausalGBUObservableClosure
 const A=O.A
 const R=O.R

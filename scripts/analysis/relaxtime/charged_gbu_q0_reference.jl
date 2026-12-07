@@ -9,9 +9,7 @@ is available only as an explicit strict comparison.
 """
 module ChargedGBUQ0Reference
 
-const Workflow = Main.ChargedGBUResearchWorkflow
-const P = Workflow.P
-const Y = Workflow.Y
+import Main.RelaxTime.ChargedGBU
 const ENDPOINT_POLICIES = ("finite_window", "strict_zero_limit")
 
 function validate_prescription(policy, omega_lower_inv_fm)
@@ -40,17 +38,17 @@ end
 
 function reference(profile)
     profile.kernel.q == 0 || throw(ArgumentError("reference requires a q=0 kernel"))
-    origin = P.inverse(profile, 0.)
+    origin = ChargedGBU.inverse_propagator(profile, 0.)
     real(origin) > 0 && abs(imag(origin)) < 1e-8 ||
         throw(ArgumentError("q0 reference onset is not positive real"))
-    return Reference(profile, Y.gap_roots(profile))
+    return Reference(profile, ChargedGBU.gap_roots(profile))
 end
 
 function cut_phase(ref::Reference, omega_inv_fm, q_inv_fm)
     p = ref.profile
     lambda0 = reference_coordinate(omega_inv_fm, q_inv_fm, p.kernel.shift)
     lambda0 === nothing && return 0.
-    f = P.inverse(p, lambda0)
+    f = ChargedGBU.inverse_propagator(p, lambda0)
     abs(f) > 1e-12 || throw(ArgumentError("unresolved zero in q0 cut integration"))
     return -angle(f)
 end
@@ -62,9 +60,9 @@ function cut_integral(ref::Reference, lo, hi, q_inv_fm, T; nodes=64)
     mapped_edges = [boosted_energy(x, q_inv_fm, shift) for x in source_edges]
     edges = sort!(unique!(vcat([lo, hi], filter(x -> lo < x < hi, mapped_edges))))
     # Integration remains in external omega: no hidden coordinate Jacobian.
-    return real(Y.I.C.mapped_integral(edges; nodes=nodes) do omega
+    return real(ChargedGBU.mapped_integral(edges; nodes=nodes) do omega
         g = inv(expm1(omega / T))
-        g * (1 + g) / T * Y.O.gbu_weight(cut_phase(ref, omega, q_inv_fm)) / pi
+        g * (1 + g) / T * ChargedGBU.gbu_weight(cut_phase(ref, omega, q_inv_fm)) / pi
     end)
 end
 
@@ -95,12 +93,12 @@ function finite_window_integral(phase, lo, hi, T; nodes=64, edges=Float64[],
     log_edges = exp.(range(log(lo), log(hi); length=panels+1))
     log_edges[1] = lo; log_edges[end] = hi
     breaks = sort!(unique!(vcat([lo, hi], filter(x -> lo < x < hi, vcat(edges, log_edges)))))
-    value = real(Y.I.C.mapped_integral(breaks; nodes=nodes) do omega
+    value = real(ChargedGBU.mapped_integral(breaks; nodes=nodes) do omega
         g = inv(expm1(omega/T))
         g*(1+g)/T * weight_difference(phase(omega), a)/pi
     end) + inv(expm1(hi/T))*weight_difference(b, a)/pi
-    lower_boundary = inv(expm1(lo/T))*Y.O.gbu_weight(a)/pi
-    upper_boundary = inv(expm1(hi/T))*Y.O.gbu_weight(b)/pi
+    lower_boundary = inv(expm1(lo/T))*ChargedGBU.gbu_weight(a)/pi
+    upper_boundary = inv(expm1(hi/T))*ChargedGBU.gbu_weight(b)/pi
     return (derivative=value, lower_boundary=lower_boundary, upper_boundary=upper_boundary)
 end
 
@@ -128,7 +126,7 @@ function shell(ref::Reference, q_inv_fm; nodes=64, upper=nothing,
         throw(ArgumentError("Bose-safe q0 reference geometry required"))
     omega_lower_inv_fm < upper || throw(ArgumentError("omega_lower_inv_fm must be below upper"))
     static_coordinate = reference_coordinate(0., q_inv_fm, shift)
-    f0 = static_coordinate === nothing ? complex(1.) : P.inverse(p, static_coordinate)
+    f0 = static_coordinate === nothing ? complex(1.) : ChargedGBU.inverse_propagator(p, static_coordinate)
     isfinite(f0) && real(f0) > 0 ||
         throw(ArgumentError("q0 extrapolated static inverse is not finite positive real-part"))
     endpoint_warning = abs(imag(f0)) >= 1e-8
@@ -143,7 +141,7 @@ function shell(ref::Reference, q_inv_fm; nodes=64, upper=nothing,
     landau_end = lower > 1e-8 ? cut_phase(ref, lower - 1e-8, q_inv_fm) : 0.
     # The coordinate map multiplies the sqrt-cut coefficient by a positive
     # sqrt(unitary/k.threshold); only its sign enters this independent limit.
-    pair_start = Y.Limits.threshold_limit(P.inverse(p, k.threshold), p.threshold.positive;
+    pair_start = ChargedGBU.threshold_limit(ChargedGBU.inverse_propagator(p, k.threshold), p.threshold.positive;
         inverse_error_budget=4bg.coupling[k.ch] * 1e-6).phase
     abs(landau_end) < 0.005 && abs(pair_start - n * pi) < 0.005 ||
         throw(ArgumentError("independent q0 root count and cut phase limits disagree"))
@@ -172,7 +170,7 @@ function shell(ref::Reference, q_inv_fm; nodes=64, upper=nothing,
         landau_phase=landau_end, threshold_phase=pair_start, high_phase=highphase,
         omega_tail_conditional_bound=measure * inv(expm1(upper / T)),
         static_inverse=real(f0), static_inverse_imag=imag(f0), static_phase=-angle(f0),
-        static_gbu_weight=Y.O.gbu_weight(-angle(f0)), endpoint_warning=endpoint_warning,
+        static_gbu_weight=ChargedGBU.gbu_weight(-angle(f0)), endpoint_warning=endpoint_warning,
         warning_code=endpoint_warning ? "q0_extrapolated_static_imaginary" : "",
         endpoint_policy=endpoint_policy,
         omega_lower_inv_fm=endpoint_policy == "finite_window" ? Float64(omega_lower_inv_fm) : 0.,

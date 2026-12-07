@@ -1,26 +1,33 @@
-# 无限热 charged GBU smoke production 默认入口
+# PNJL 带电 RPA、BU 与 GBU
 
-## 授权与默认
+## 计算路线
 
-`Models.run_charged_gbu_freezeout_scan` 是 charged 介子密度的 smoke production
-默认入口。它固定使用 quark-only BQS 背景、无限 PNJL 热差和无介子反馈；通用
-legacy `MesonDensity` API 仍保留为显式兼容入口。
-它不修改 `Models.run_freezeout_meson_density_scan`、MesonDensity regime 或
-PNJLCore；不更新正式 baseline，也不把 smoke default 晋升为 formal baseline。
-观察量是固定 quark-only BQS 背景上的 GBU 部分产额，非最终强子产额，
-不含介子反馈、额外 pion fugacity 或负谱裁零。
+`Models.solve_charged_meson_density_point` 计算给定 `(T, muB)` 的部分数密度。
+`Models.run_charged_gbu_freezeout_scan` 沿所选冻结线映射能量并调用同一个计算核。
+适用对象是固定夸克 BQS 背景上的 GBU 部分产额。扫描使用现有 smoke 配置及逐点验收条件。
 
-计算核保持已验收的单一源码，由默认 workflow 惰性加载；没有复制一个不同的
-生产物理核。该入口的稳定范围是 charged GBU smoke production，不代表全部
-analysis API 已获稳定公共 API 授权。运行 manifest 保存实际依赖快照。
+1. `FixedMuBConservedCharges` 求解各向同性 PNJL 平衡，满足
+   `rho_Q - 0.4 rho_B = 0` 与 `rho_S = 0`。夸克背景固定后计算介子贡献。
+2. 对 `pi_plus`、`pi_minus`、`K_plus`、`K_minus` 分别构造有序的两个味夸克
+   传播线及对应的 KMT 通道耦合。真空项使用双球 `Lambda`，PNJL 热差积分到无穷。
+3. 在内部频率 `z = omega + mu_i - mu_j + i eta` 求有序极化函数
+   `Pi_a`，使用 `Delta_inv = 1 - 4K_a Pi_a` 和实轴 retarded 相移
+   `delta = -arg(Delta_inv)`。
+4. 独立计数解析隙中的束缚态根，再用 GBU 权重 `delta - sin(2delta)/2`
+   积分有符号 Landau 与成对连续谱。计数和连续谱分账包含阈值端点补偿。
+5. 通过背景、积分和拓扑判据后给出带电密度与两个同号比值。单通道简并度为 1。
 
-作者已审核2026-09-07的v2冻结线图像；10个配置能量点、40个通道全部通过。
-这是固定方法/网格的研究产额验收，不是实验定量拟合或连续背景全域认证。
+2026-09-07 的 v2 验收覆盖该方法和配置下的 10 个能量点、40 个通道。
 
 ## 调用
 
 ```julia
 include("src/models/Models.jl")
+point = first(Models.build_freezeout_scan_points([200.0]))
+result = Models.solve_charged_meson_density_point(point.T_MeV, point.muB_MeV)
+result.channels.K_plus.density
+result.Kplus_over_pi_plus
+
 Models.run_charged_gbu_freezeout_scan(
     output="data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/my_run",
     energies=[3.,5.,7.7,11.5,19.6,27.,39.,62.4,130.,200.],
@@ -28,12 +35,41 @@ Models.run_charged_gbu_freezeout_scan(
 )
 ```
 
-CLI：`scripts/relaxtime/run_charged_gbu_freezeout_scan.jl`；参数包括
+`solve_charged_meson_density_point(T_MeV::Real, muB_MeV::Real; config=DEFAULT_CONFIG)`
+要求有限正温度和有限重子化学势，单位为 MeV。`background` 保存味质量、化学势、
+Polyakov 场、耦合及求解残差。它可传给 `RelaxTime.ChargedGBU.kernel`。
+`channels` 是以四通道符号为字段的命名元组。单通道返回 `status`、`passed`、
+`density` 和可用的积分诊断。`Kplus_over_pi_plus` 与 `Kminus_over_pi_minus`
+受各自的 `plus_passed`、`minus_passed` 标记约束。背景不收敛时抛出
+`ConvergenceError`。通道数值失败返回对应状态，无法通过的比值为 `NaN`。
+同一 Julia 进程中请串行调用单点入口，因为近端点的宽精度求积临时提升 BigFloat 精度。
+
+`run_charged_gbu_freezeout_scan(; output, config=DEFAULT_CONFIG, energies=nothing,
+workers=3, resume=false, make_plot=true, figure_output=nothing)` 接受以 GeV 为
+单位的有限正能量，要求能量互异。省略能量时使用配置列表。扫描由高能向低能传递
+背景种子，CSV 按能量升序写出。返回输出目录、状态、通过两个比值的点数和总点数。
+绘图使用独立 Julia 进程。
+
+命令 `scripts/relaxtime/run_charged_gbu_freezeout_scan.jl` 支持
 `--output DIR`、`--figure-output DIR`、`--config TOML`、`--sqrts-list ...`、
 `--workers 1..4`、`--resume` 和 `--no-plot`。默认方法配置为
 `config/models/pnjl/charged_gbu_infinite_v1.toml`。
-使用项目 sysimage wrapper；元数据不匹配时用 `-MismatchPolicy fallback`，
-不自动构建或静默加载旧物理源码的 sysimage。
+
+## 在固定动量使用 BU 和 GBU
+
+`RelaxTime.ChargedGBU.kernel(result.background, channel, q_inv_fm)` 生成原始谱，
+再用 `profile(kernel)` 构造供反复求值的谱剖面。`polarization(profile, z)`
+返回 fm⁻² 的极化函数，`inverse_propagator(profile, z)` 返回无量纲分母。
+`cut_phase(profile, omega; eta=0.0)` 在外部 Bose 频率上求相移。
+`gap_roots(profile)` 返回负、正解析隙内根的内部频率。
+
+`shell(profile; formulation=:gbu)` 给出固定动量壳的总量和
+`bound`、`landau`、`pair` 分账，量纲为 fm⁻²，随后对 `q` 积分得到 fm⁻³。
+通过 Bose 零点与相位条件的动量壳可用 `formulation=:bu` 改用普通 BU 权重。
+Landau 谱延伸到 Bose 零点时，普通 BU 积分可能出现红外发散，入口会拒绝该壳。
+`cut_integral(profile, lo, hi, T; formulation=:bu)` 可计算 `lo > 0` 的
+有符号连续谱窗口项。使用分部积分时，调用方负责补齐窗口端点项和独立的极点项。
+全动量单点和冻结线产额使用 GBU。内部频率、Bose 频率、温度和动量均以 fm⁻¹ 计。
 
 ## 数值与失败合同
 

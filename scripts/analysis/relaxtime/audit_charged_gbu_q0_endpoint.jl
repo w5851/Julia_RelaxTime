@@ -15,9 +15,9 @@ using Main.Models
 
 const Scan = Main.ChargedGBUContourScan
 const W = Scan.Workflow
-const I = W.I
-const P = W.P
-const R = W.R
+const GBU = W.ChargedGBU
+include("causal_gbu_research_utils.jl")
+const R = CausalGBUResearch
 const Ref = Scan.Reference
 const ROOT = Scan.ROOT
 const HISTORY = joinpath(ROOT, "data", "outputs", "results", "relaxtime", "analysis",
@@ -37,7 +37,7 @@ writecsv(path,rows) = CSV.write(path,rows;transform=(col,value)->value===nothing
 function inverse_record(f)
     finite = isfinite(f)
     return (real_inverse=real(f), imaginary_inverse=imag(f), phase=-angle(f),
-        gbu_weight=W.Y.O.gbu_weight(-angle(f)), finite=finite,
+        gbu_weight=GBU.gbu_weight(-angle(f)), finite=finite,
         real_positive=finite && real(f)>0,
         imaginary_passed=finite && abs(imag(f))<IMAG_TOL,
         static_passed=finite && real(f)>0 && abs(imag(f))<IMAG_TOL)
@@ -142,11 +142,11 @@ function endpoint_rows(case,ch,p,level;raw=false)
     rows=NamedTuple[]
     for e in entries
         x=e.lambda_inv_fm
-        f=x===nothing ? complex(1.) : P.inverse(p,x)
-        rho=x===nothing ? 0. : I.total_cut(bg,ch,0.,x;nodes=96)
+        f=x===nothing ? complex(1.) : GBU.inverse_propagator(p,x)
+        rho=x===nothing ? 0. : GBU.total_cut(bg,ch,0.,x;nodes=96)
         raw_imag=-4K*rho
         raw_values=raw && x!==nothing && e.q_inv_fm in (0.,first(R.gauleg(0.,8.,8)[1])) ?
-            [(n,1-4K*I.polarization(k,complex(x);nodes=n)) for n in (128,256)] : []
+            [(n,1-4K*GBU.polarization(k,complex(x);nodes=n)) for n in (128,256)] : []
         push!(rows,merge((case=case.label,channel=String(ch),level=level),e,inverse_record(f),
             (raw_imaginary_inverse=raw_imag,profile_imag_error=imag(f)-raw_imag,
              raw_real128=isempty(raw_values) ? nothing : real(raw_values[1][2]),
@@ -191,13 +191,13 @@ function infrared_rows(case,ch,p,old)
         0<endpoint<k.landau || continue
         hi=min(.02,(hypot(k.landau,q)-k.shift)/4)
         hi>1e-4 || continue
-        for (name,f) in (("infinite_refined256",x->P.inverse(p,x)),
+        for (name,f) in (("infinite_refined256",x->GBU.inverse_propagator(p,x)),
                         ("old_Lth24_mesh512",x->old.inverse(x-k.shift)))
             phase=w->-angle(f(Ref.reference_coordinate(w,q,k.shift)))
             for lo in (1e-3,1e-4,1e-5,1e-6,1e-7)
                 lo<hi || continue
                 push!(rows,merge((case=case.label,channel=String(ch),kernel=name,
-                    q_inv_fm=q,phase_at_zero=phase(0.),weight_at_zero=W.Y.O.gbu_weight(phase(0.))),
+                    q_inv_fm=q,phase_at_zero=phase(0.),weight_at_zero=GBU.gbu_weight(phase(0.))),
                     window_record(phase,bg.T,q,lo,hi)))
             end
         end
@@ -207,10 +207,10 @@ end
 
 function direct_rows(case,ch,level)
     bg=case.bg;q=first(R.gauleg(0.,8.,8)[1])
-    k=I.kernel(bg,ch,q;cut_nodes=level.cut,split_inv_fm=max(36.,q+28bg.T+2.))
-    p=P.profile(k;mesh=level.mesh,tail_nodes=level.tail)
-    f=P.inverse(p,k.shift);raw_imag=-4bg.coupling[ch]*I.total_cut(bg,ch,q,k.shift;nodes=96)
-    raw=level==last(LEVELS) ? [1-4bg.coupling[ch]*I.polarization(k,complex(k.shift);nodes=n)
+    k=GBU.kernel(bg,ch,q;cut_nodes=level.cut,split_inv_fm=max(36.,q+28bg.T+2.))
+    p=GBU.profile(k;mesh=level.mesh,tail_nodes=level.tail)
+    f=GBU.inverse_propagator(p,k.shift);raw_imag=-4bg.coupling[ch]*GBU.total_cut(bg,ch,q,k.shift;nodes=96)
+    raw=level==last(LEVELS) ? [1-4bg.coupling[ch]*GBU.polarization(k,complex(k.shift);nodes=n)
         for n in (128,256)] : []
     return merge((case=case.label,channel=String(ch),level=level.label,
         q_inv_fm=q,lambda_inv_fm=k.shift,raw_imaginary_inverse=raw_imag,
@@ -231,7 +231,10 @@ function run_audit(options)
     cases,inputs,oldsettings=retained_cases(options.input_root)
     length(cases)==3 || error("exactly three approved retained backgrounds required")
     mkpath(options.output)
-    hashes=W.snapshot(options.output,W.DEFAULT_CONFIG)
+    audit_sources = [@__FILE__, joinpath(@__DIR__, "run_charged_gbu_contour_scan.jl"),
+        joinpath(@__DIR__, "causal_gbu_research_utils.jl"), joinpath(@__DIR__, "charged_gbu_q0_reference.jl"),
+        joinpath(@__DIR__, "charged_gbu_saved_backgrounds.jl")]
+    hashes=W.snapshot(options.output; additional_sources=audit_sources)
     W.writejson(joinpath(options.output,"inputs.json"),(source_run=SOURCE_RUN,source_sha=SOURCE_SHA,
         hashes=inputs,cases=cases,solver_called=false))
     # Retain the actual selected input bytes, not only absolute-path pointers.
@@ -244,8 +247,8 @@ function run_audit(options)
         println("[q0-endpoint-audit] $(case.label) $(ch)");flush(stdout)
         fine=nothing
         for level in LEVELS
-            k=I.kernel(case.bg,ch,0.;cut_nodes=level.cut,split_inv_fm=max(36.,28case.bg.T+2.))
-            p=P.profile(k;mesh=level.mesh,tail_nodes=level.tail)
+            k=GBU.kernel(case.bg,ch,0.;cut_nodes=level.cut,split_inv_fm=max(36.,28case.bg.T+2.))
+            p=GBU.profile(k;mesh=level.mesh,tail_nodes=level.tail)
             append!(endpoints,endpoint_rows(case,ch,p,level.label;raw=level==last(LEVELS)))
             fine=p
             ch==:K_plus && push!(direct,direct_rows(case,ch,level))

@@ -4,7 +4,7 @@ Numerical completion is separate from physical acceptance. Every failure is
 retained. No new equilibrium/density scan, old default or baseline is changed.
 """
 module CausalGBUPNJLStabilityAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_pnjl_stability.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_pnjl_stability.jl"))
 const H=CausalGBUPNJLStability
 const R=H.R
 include("causal_gbu_diagnostic_output.jl")

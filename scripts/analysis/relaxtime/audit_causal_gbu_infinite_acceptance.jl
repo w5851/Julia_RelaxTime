@@ -1,6 +1,6 @@
 """Automatic representative acceptance; no new equilibrium solves or baseline writes."""
 module CausalGBUInfiniteAcceptanceAudit
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_acceptance.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_infinite_acceptance.jl"))
 const A=CausalGBUInfiniteAcceptance
 const Y=A.Y
 const P=A.P

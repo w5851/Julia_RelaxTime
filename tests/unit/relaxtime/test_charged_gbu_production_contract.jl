@@ -1,7 +1,6 @@
 using Test,TOML
 isdefined(Main,:Models) || Base.include(Main,joinpath(@__DIR__,"..","..","..","src","models","Models.jl"))
-include(joinpath(@__DIR__,"..","..","..","src","models","workflow_apps","ChargedGBUResearchWorkflow.jl"))
-const W=ChargedGBUResearchWorkflow
+const W = Main.Models.ChargedGBUWorkflow
 @testset "Infinite GBU explicit production contract" begin
     c=TOML.parsefile(W.DEFAULT_CONFIG)
     @test W.validate_config(c)===c

@@ -1,6 +1,6 @@
 """Mott-split, weighted numerical acceptance before research-production wiring."""
 module CausalGBUInfiniteProductionGate
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_qgate.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_infinite_qgate.jl"))
 const Q=CausalGBUInfiniteQGate
 const Y=Q.Y
 const P=Q.P

@@ -81,52 +81,8 @@ function sparse_settings()
         lower=env_float("OMEGA_MIN","omega_min_inv_fm"), upper=env_float("OMEGA_MAX","omega_max_inv_fm")))
 end
 
-"""Argument-principle count on a CCW rectangle. This does not unwrap a density phase.
+using Main.RelaxTime.ChargedGBU: contour_count
 
-The caller must certify analyticity and absence of poles in the rectangle.
-Two contour resolutions must agree, with no near-zero boundary or large step.
-"""
-function contour_count(f, left, right, bottom, top; nodes=128, boundary_tol=1e-9,max_nodes=2048)
-    all(isfinite, (left,right,bottom,top)) && left < right && bottom < top && 8<=nodes<=max_nodes ||
-        throw(ArgumentError("invalid counting rectangle"))
-    function one(n)
-        corners = ComplexF64[left+bottom*im,right+bottom*im,right+top*im,left+top*im]
-        zs = ComplexF64[]
-        for j in 1:4
-            a,b = corners[j],corners[mod1(j+1,4)]
-            # Cluster near the real-axis crossing without shrinking the counting domain.
-            knots = real(a)==real(b) && imag(a)*imag(b)<0 ? [a,complex(real(a),0.0),b] : [a,b]
-            for k in 1:length(knots)-1
-                m = length(knots)==2 ? n : k==1 ? div(n,2) : n-div(n,2)
-                start,stop = knots[k],knots[k+1]
-                append!(zs,[start+(stop-start)*(1-cospi(t/m))/2 for t in 0:m-1])
-            end
-        end
-        values = f.(zs)
-        all(isfinite, values) || return (winding=NaN, max_step=Inf, minimum=0.0)
-        increments = [angle(values[mod1(j+1,length(values))]/values[j]) for j in eachindex(values)]
-        return (winding=sum(increments)/(2pi),max_step=maximum(abs,increments),minimum=minimum(abs,values))
-    end
-    n=nodes
-    a,b = one(n),one(2n)
-    function verdict(a,b)
-        safe = all(isfinite, (a.winding,b.winding)) && min(a.minimum,b.minimum)>boundary_tol &&
-            max(a.max_step,b.max_step)<pi/2
-        count = safe ? round(Int,b.winding) : -1
-        passed = safe && count >= 0 && abs(a.winding-count)<1e-7 && abs(b.winding-count)<1e-7
-        return count,passed
-    end
-    count,passed=verdict(a,b)
-    while !passed && n<max_nodes && min(a.minimum,b.minimum)>boundary_tol
-        n*=2
-        a,b=b,one(2n)
-        count,passed=verdict(a,b)
-    end
-    return (count=count,passed=passed,coarse_winding=a.winding,fine_winding=b.winding,
-        max_step=max(a.max_step,b.max_step),boundary_minimum=min(a.minimum,b.minimum),nodes_per_edge=2n)
-end
-
-"""Invariant q=0 reference in the internal lambda coordinate; spacelike is outside this model."""
 function q0_reference_coordinate(k0, q, shift)
     q >= 0 || throw(ArgumentError("q must be nonnegative"))
     lambda = k0+shift

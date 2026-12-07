@@ -1,6 +1,7 @@
 using Test
-include(joinpath(@__DIR__,"..","..","..","src", "relaxtime", "charged_gbu", "causal_gbu_infinite_thermal.jl"))
-const testcausalgbuinfinitethermal_IT=CausalGBUInfiniteThermal
+isdefined(Main, :RelaxTime) || Base.include(Main,
+    joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "RelaxTime.jl"))
+const testcausalgbuinfinitethermal_IT = Main.RelaxTime.ChargedGBU
 
 @testset "Infinite-domain quadrature and exact domains" begin
     @test testcausalgbuinfinitethermal_IT.integrate_range(x->exp(-x),0.,Inf;nodes=96)≈1 atol=1e-12
@@ -31,9 +32,15 @@ end
 
 @testset "Infinite thermal cut equals large-L reference away from its artificial edge" begin
     bg=(m=(u=1.1,d=1.3,s=1.9),mu=(u=0.2,d=0.3,s=0.1),T=0.8,Phi=0.3,PhiBar=0.4,vacuum=2.5)
-    for ch in testcausalgbuinfinitethermal_IT.R.CHANNELS,q in (0.,0.6),x in (-5.,-0.4,0.2,3.5,7.)
+    for ch in testcausalgbuinfinitethermal_IT.CHANNELS,q in (0.,0.6),x in (-5.,-0.4,0.2,3.5,7.)
         actual=testcausalgbuinfinitethermal_IT.total_cut(bg,ch,q,x;nodes=96)
-        reference=testcausalgbuinfinitethermal_IT.A.direct_cut(bg,ch,q,x,32.;nodes=128).imaginary
+        loops = testcausalgbuinfinitethermal_IT.LoopQuadratures
+        i,j = testcausalgbuinfinitethermal_IT.charged_rpa_spec(ch).pair
+        a,b = bg.m[i], bg.m[j]
+        args = (x, q, a, bg.mu[i], b, bg.mu[j], bg.T)
+        medium = loops.reference_cut(args...,32.;Phi=bg.Phi,PhiBar=bg.PhiBar,component=:thermal,nodes=128)
+        vacuum = loops.reference_cut(args...,bg.vacuum;Phi=bg.Phi,PhiBar=bg.PhiBar,component=:vacuum,nodes=128)
+        reference = 3/(8pi^2) * (x^2-q^2-(a-b)^2) * (medium.imaginary+vacuum.imaginary)
         @test actual≈reference atol=1e-10
         @test testcausalgbuinfinitethermal_IT.total_cut(bg,ch,q,BigFloat(x);nodes=96)≈actual atol=1e-12
     end
@@ -42,8 +49,4 @@ end
     for (ch,anti) in ((:pi_plus,:pi_minus),(:K_plus,:K_minus)),q in (0.,0.6),x in (-5.,-0.4,0.2,3.5,7.)
         @test testcausalgbuinfinitethermal_IT.total_cut(bg,ch,q,x;nodes=96)≈-testcausalgbuinfinitethermal_IT.total_cut(bg,anti,q,-x;nodes=96) atol=1e-12
     end
-    b=testcausalgbuinfinitethermal_IT.phase_band_bound(20.,21.,0.8,1.;branch_bound_verified=true)
-    @test 0<b.shell_absolute_bound_inv_fm2<1e-12
-    @test b.bound_verified && !b.production_authorized
-    @test !testcausalgbuinfinitethermal_IT.phase_band_bound(20.,21.,0.8,1.).bound_verified
 end

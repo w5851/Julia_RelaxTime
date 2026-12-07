@@ -18,6 +18,8 @@
 - `Models.solve_meson_point_from_equilibrium`
 - `Models.solve_meson_density_from_meson_point`
 - `Models.solve_gap_and_meson_density_point`
+- `Models.solve_charged_meson_density_point`
+- `Models.run_charged_gbu_freezeout_scan`
 - `Models.solve_meson_thermo_from_meson_point`
 - `Models.solve_gap_and_meson_thermo_point`
 - `Models.run_scan_pipeline`
@@ -36,5 +38,6 @@
 - [docs/api/pnjl/MesonMassWorkflow.md](../../pnjl/MesonMassWorkflow.md) 保留为 meson 领域细节页
 - [docs/api/relaxtime/workflow/MesonDensityWorkflow.md](../../relaxtime/workflow/MesonDensityWorkflow.md) 保留为介子数密度 workflow 领域细节页
 - [MesonThermoWorkflow.md](MesonThermoWorkflow.md) 说明介子热力学 workflow 与 CSV 合同
+- [带电 RPA、BU 与 GBU](../../relaxtime/meson_density/ChargedGBUResearchWorkflow.md) 说明 PNJL BQS 背景上的单点和冻结线产额
 
 本目录不替代这些领域文档，而是从 `Models` 稳定入口视角组织它们。workflow 子模块和参数适配器属于实现细节。

@@ -1,6 +1,6 @@
 """One shifted infinite-target bracket, using retained backgrounds only."""
 module CausalGBUInfiniteMottRefinement
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_infinite_thermal.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_infinite_thermal.jl"))
 const I=CausalGBUInfiniteThermal
 const R=I.R
 include("causal_gbu_diagnostic_output.jl")

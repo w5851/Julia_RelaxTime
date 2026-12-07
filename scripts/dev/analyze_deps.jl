@@ -18,11 +18,8 @@ const ALLOWED = Dict(
     "simulation" => Set(["base", "utils", "integration", "simulation"]),
 )
 
-# Existing bridges are visible debt, not permission for new src -> scripts edges.
-const SCRIPT_BRIDGES = Dict(
-    ("src/models/workflow_apps/ChargedGBUResearchWorkflow.jl",
-     "scripts/relaxtime/workflow/charged_gbu_plot.jl") => "现有 charged GBU 绘图桥接",
-)
+# Optional plotting runs as a separate command. Core source has no script includes.
+const SCRIPT_BRIDGES = Dict{Tuple{String,String},String}()
 
 function dependency_group(path::String)
     group = StaticGraph.top_level_group(path)

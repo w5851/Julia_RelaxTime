@@ -7,7 +7,7 @@ baseline.  No production default or formal data product is changed.
 """
 module CausalGBUFreezeoutComparison
 
-include(joinpath(@__DIR__, "..", "..", "..", "src", "relaxtime", "charged_gbu", "causal_gbu_research_utils.jl"))
+include(joinpath(@__DIR__, "..", "..", "..", "scripts", "analysis", "relaxtime", "causal_gbu_research_utils.jl"))
 using .CausalGBUResearch
 using CSV, JSON3, Statistics
 include(joinpath(@__DIR__, "..", "..", "..", "scripts", "dev", "optional_environment_paths.jl"))
