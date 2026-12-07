@@ -8,7 +8,11 @@ function render_ratio(rows,output;result_output=nothing,git_head=nothing)
     x=[r.sqrt_s_NN_GeV for r in rows]
     p=plot(;xlabel="sqrt(s_NN) [GeV]",ylabel="K/pi partial-yield ratio",xscale=:log10,
         title="Infinite-thermal GBU | quark-only BQS",size=(1100,680),dpi=300,legend=:topright,
-        grid=true,bottom_margin=8Plots.mm)
+        grid=true,left_margin=8Plots.mm,bottom_margin=8Plots.mm)
+    if length(x) == 1
+        energy = only(x)
+        plot!(p; xlims=(energy/1.1, energy*1.1), xticks=([energy], [string(energy)]))
+    end
     plot!(p,x,[r.plus_passed ? r.Kplus_over_pi_plus : NaN for r in rows];marker=:circle,color=:black,label="K+/pi+",linewidth=2)
     plot!(p,x,[r.minus_passed ? r.Kminus_over_pi_minus : NaN for r in rows];marker=:diamond,color=:red3,label="K-/pi-",linewidth=2)
     failed=[r.sqrt_s_NN_GeV for r in rows if !(r.plus_passed && r.minus_passed)]
