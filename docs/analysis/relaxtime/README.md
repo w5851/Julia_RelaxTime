@@ -61,6 +61,12 @@ v2 的 `tables/window_classification.csv` 明确引用 v1 的 `mechanism_window_
 保存九批原始结果、q0/有限 q 同背景对照、失败和现存源码快照，明确早期脚本的来源缺口。
 联合 T–μB 建议已由化学冻结线主线承接；等高图 PR #325 已合并，M4 作者审阅独立保留。
 
+[正式 K⁺/π⁺ 生产链溯源审计](charged_gbu_kpi_provenance_20261207_analysis/README.md)
+锁定 `freezeout_20260907_v2` 的 finite-q 生产链（逐 q 重算极化、频率积分自 ω=0 起、从属 gap 极点求和），
+记录 419 个 source 快照文件的哈希复算、10 能量 × {K⁺, π⁺} 共 20 个通道点的逐位复现、
+分量分解（`landau` ≤0.0078%、`bound`/`pair` 抵消因子 1.02→1.50）与低频指数测量（p=1.0000）。
+该 run 记 `production_default=false`、产出 commit 在本 clone 不可达，图件已定为内部展示用、不作正文结果。
+
 ## Package Contract
 
 新的 transport 分析包优先采用：

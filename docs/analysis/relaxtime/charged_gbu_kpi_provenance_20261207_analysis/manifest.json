@@ -1,0 +1,183 @@
+{
+  "schema": "charged_gbu_kpi_provenance_audit_v1",
+  "audited_on": "2026-12-07",
+  "status": "read_only_audit_completed",
+  "production_default": false,
+  "production_authorized": false,
+  "modifications_to_production_config": false,
+  "source_run": {
+    "path": "data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2",
+    "git_head": "fa34a3975d858ca5c517f3490476178720f0d23e",
+    "git_head_reachable_in_this_clone": false,
+    "config_identity": "81e960241d82fff3bedbce193e33894b043425c0e738668c33604b2ff84cab28",
+    "run_status": "complete_research_curve_accepted",
+    "route": "charged_gbu_infinite_v1",
+    "thermal_target": "infinity",
+    "kernel_dependency": "single_source_reviewed_analysis_modules_opt_in_adapter",
+    "q_tail_global_analytic_proof": false,
+    "point_count": 10,
+    "accepted_ratio_pairs": 10,
+    "snapshot_file_count": 419,
+    "snapshot_hashes_recomputed": {
+      "matched": 419,
+      "missing": 0,
+      "mismatched": 0
+    },
+    "snapshot_includes_project_or_manifest_toml": false
+  },
+  "audited_observable": "Kplus_over_pi_plus = density_inv_fm3(K_plus) / density_inv_fm3(pi_plus)",
+  "kernel_equivalence": {
+    "shell": "causal_gbu_infinite_yield.jl:60 (historical) == charged_gbu/PhaseYield.jl:97 (current), line-for-line",
+    "thermal": "causal_gbu_infinite_thermal.jl -> charged_gbu/InfiniteThermal.jl, module-path rewiring only (+25/-49)",
+    "profile": "causal_gbu_infinite_profile.jl -> charged_gbu/RetardedProfile.jl, inverse renamed to inverse_propagator (+10/-21)",
+    "quadratures": "causal_gbu_pereira_reference.jl (Pereira et al. PRC 109,025206 reference) -> charged_gbu/LoopQuadratures.jl, file move (+5/-12)",
+    "numerical_evidence": "20/20 channel points bitwise identical"
+  },
+  "checks": {
+    "source_hash_recompute": "419/419 identical",
+    "ratio_traceability": "ratios.csv sha256 matches plot_manifest inputs[0].sha256",
+    "component_decomposition": {
+      "points": 40,
+      "landau_fraction_of_density": [
+        "0.0000%",
+        "0.0078%"
+      ],
+      "bound_fraction_of_density": [
+        "102.4%",
+        "150.1%"
+      ],
+      "pair_fraction_of_density": [
+        "-50.1%",
+        "-2.4%"
+      ],
+      "bound_over_pair_cancellation": [
+        1.02,
+        1.5
+      ]
+    },
+    "reproduction": {
+      "points": 20,
+      "bitwise_identical": 20,
+      "final_order_matched": 20
+    },
+    "low_frequency": {
+      "criterion": "delta ~ omega^p requires p > 2/3",
+      "measured_exponent": 1.0,
+      "production_vs_log_substitution_reference": 1.0,
+      "invalid_point": "200 GeV (delta below spectral resolution)"
+    }
+  },
+  "gates_executed": [
+    "G1 background_residual",
+    "G2 kernel_absolute",
+    "G3 radial_polarization",
+    "G4 contour_audit",
+    "G5 eta_convergence",
+    "G6 inner_relative",
+    "G7 mott_convergence",
+    "G8 topology",
+    "G9 q_relative",
+    "G10 component_relative",
+    "G11 tail_fraction",
+    "G12 omega_tail_fraction",
+    "G13 tail_decreasing",
+    "G14 accepted_ratio"
+  ],
+  "gate_scope_note": "gate_scope=\"finite_shell_output_only;full_production_gates_omitted\" is written only by the diagnostic scanner scripts/analysis/relaxtime/run_charged_gbu_contour_scan.jl:190 and does not describe this production chain",
+  "figure_decision": {
+    "path": "data/outputs/figures/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2",
+    "figure_mode": "audit",
+    "publication_scope": "supplement_or_internal_review",
+    "semantic_status": "accepted_smoke_production",
+    "style_profile": "candidate_origin_like_v1",
+    "decision_on": "2026-12-07",
+    "decision": "internal_display_only_not_a_paper_result",
+    "reasons": [
+      "10-point sampling judged sparse",
+      "style predates the v2 plotting SOP"
+    ]
+  },
+  "code_change_found_by_audit": {
+    "commit": "cffd8c8d",
+    "summary": "numerics.q_tail_edges_inv_fm kept an integer element type when replayed from JSON, which passed Int endpoints to gauleg; normalized to Float64 at the consumption site",
+    "test": "tests/unit/relaxtime/test_charged_gbu_production_contract.jl::Integer-typed tail edges"
+  },
+  "risks": [
+    {
+      "id": "R1",
+      "risk": "historical commit unreachable; environment not archived",
+      "status": "documentation_gap",
+      "evidence": "20/20 bitwise reproduction on current code + environment"
+    },
+    {
+      "id": "R2-R7",
+      "risk": "figure registered as audit/supplement",
+      "status": "closed",
+      "evidence": "internal-display decision 2026-12-07"
+    },
+    {
+      "id": "R3",
+      "risk": "kernel refactored from analysis modules into src",
+      "status": "closed",
+      "evidence": "20/20 bitwise reproduction"
+    },
+    {
+      "id": "R4",
+      "risk": "low-frequency asymptotic exponent not gated",
+      "status": "closed",
+      "evidence": "measured p = 1.0000 > 2/3"
+    },
+    {
+      "id": "R5",
+      "risk": "no analytic q-tail bound",
+      "status": "numerically_closed_methodology_open",
+      "evidence": "final_tail_fraction <= 1e-16"
+    },
+    {
+      "id": "R6",
+      "risk": "local_gate evaluated only at the q=1.4 representative point",
+      "status": "open",
+      "evidence": "local_gate.scope"
+    },
+    {
+      "id": "R8",
+      "risk": "build_spectral_bubble and default freezeout profile not diffed",
+      "status": "partially_closed",
+      "evidence": "2/4 channels verified through reproduction"
+    }
+  ],
+  "inputs": [
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2/run.json",
+      "bytes": 51584,
+      "sha256": "8805eaf90bea2f88d35fbe0c6c2b42c46edfed1633729aa1c6da8bcb650e14a0"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2/manifest.json",
+      "bytes": 65374,
+      "sha256": "2c180374b66ce5a0563a44be1f697341cdbb90910bc700e1be0ce6b926be2078"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2/ratios.csv",
+      "bytes": 1082,
+      "sha256": "f3855cbf02c2bb341ee041fac37ef93463af878ee39e02368840a213450d416f"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2/densities.csv",
+      "bytes": 2034,
+      "sha256": "5744a27d4083a747cfbd4758a6c5b7cccfb1248fbc25827b1bf8b5ec6d338304"
+    },
+    {
+      "path": "data/outputs/figures/relaxtime/meson_density/charged_gbu_infinite/freezeout_20260907_v2/plot_manifest.json",
+      "bytes": 1771,
+      "sha256": "4009f24d26205558e6026ee75e323a94dee3298f43ea0366ee643f6b2a88e823"
+    }
+  ],
+  "unverified": [
+    "K_minus / pi_minus per-point reproduction",
+    "build_spectral_bubble line-by-line diff against the snapshot",
+    "location that resolves freezeout_profile=\"default\"",
+    "historical Julia version",
+    "delta/omega at 200 GeV (below spectral resolution)"
+  ]
+}

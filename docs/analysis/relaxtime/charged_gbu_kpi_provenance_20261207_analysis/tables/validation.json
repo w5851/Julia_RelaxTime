@@ -1,0 +1,325 @@
+{
+  "schema": "charged_gbu_kpi_reproduction_v1",
+  "audited_on": "2026-12-07",
+  "method": "frozen background from energy_*/background.json + this run's config, evaluated with Models.ChargedGBUWorkflow.channel_density on the current src kernel; no gap solve, no production scan",
+  "environment": {
+    "julia_version": "1.12.5",
+    "manifest_julia_version": "1.12.5",
+    "project_compat_julia": "1.10"
+  },
+  "points": [
+    {
+      "energy_GeV": 3.0,
+      "channel": "K_plus",
+      "density_inv_fm3": 5.963049234891327e-05,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "69f925eb02f4a2db3aa52dbead4be9ce9b603af3fb4c1b917079f4ba7d14fd2c",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 3.0,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.00011787920283532811,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "4ea42d55509caaf2ae0e9c2a31a8fe12bb98b602b656cc915c4af2950c40f516",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 5.0,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.0005384669612235127,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "a39321a4cac37cbeb9794ae510aa1bb112cdceda8fe431489aec2793a666128d",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 5.0,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.0010039570388583378,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "cc8f5a74cf0c5b469c8ee918d1ed0a585a2799f2c9000ed3b63a7b5ac60b9a27",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 7.7,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.001176650766615917,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "e6cd336403513b309d56cbbbdebeb03e2780cfb1317df524baf78d64f1be3dc8",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 7.7,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.0021640198473203004,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "81227416e3c0aa012e9ccebcfe33c9aad4c02550ad85c245274ab0a6a63fd2cf",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 11.5,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.0016305202440122528,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "4652672294cbe4faa04aec64a0f0bfbf4cc22e63569970242af26b6950122dc8",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 11.5,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.003121639738927166,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "a6ba81b8489204ca3fdf8e14a3967573ff588b9fce7d267e392bd79155611ea4",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 19.6,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.0018863996074145004,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "07bd331fbaeb9af5bfac3a72f85e7f1eedfcb09fca810421cc85321af9890201",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 19.6,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.003982664995572493,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "ee97b4e08beab9eff79eef0d9024edea01049c33c1b599e00b330801cd666fba",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 27.0,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.0019131118964654933,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "1c1378e5af1454b13ea5eb0a8d5ffaed622035d4297a6e784bf99e12516f1330",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 27.0,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.0042986007213334084,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "f1025fc2d803b5851395396b4f367143075adbd0ea768cd1d4f47275d1112b6d",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 39.0,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.001892559887053223,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "e0a6a2bc2ea2d650f4b6bb41e8634eb811a1c2a9ba1aa744fdb6de2cf9091aad",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 39.0,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.004530048903710754,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "854e94a86c10a8b1641155d769c9d0c8d5b147d9cdece8269443cf604e4c39bb",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 62.4,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.0018418371725428698,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "3e7d5752de4841c81da0bf957b7f0d24ae19cac4df550dbb233a4baf83bb4fd4",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 62.4,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.004694742651382911,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "caabe97930b4db233f8cfb2683805fde270ae46bbfc4db3b49cb234eb5067bfa",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 130.0,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.0017716116445643003,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "d35807c449026b670b0e7690c260105bb62d21dd26a3faea8ae44af8c03e1db7",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 130.0,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.004804069505770912,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "8e606f36a1423d81cf0487c76e99ab96d07f741c615879f9ca0eb75ec0de758a",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 200.0,
+      "channel": "K_plus",
+      "density_inv_fm3": 0.001743614796661281,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "321dfecf7a40d5cbb9366d6e50847b09da398e2e174435c4a7f1cdfff3adbcaf",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    },
+    {
+      "energy_GeV": 200.0,
+      "channel": "pi_plus",
+      "density_inv_fm3": 0.004830916826501007,
+      "final_order": 16,
+      "status": "accepted",
+      "reference_json_sha256": "7b08b680e27cd8cd8f03edcc223933cdaf16283219c415e71a6300e9746d6192",
+      "recomputed_density_rel_diff": 0.0,
+      "recomputed_component_rel_diff": {
+        "bound": 0.0,
+        "landau": 0.0,
+        "pair": 0.0
+      },
+      "recomputed_q_relative_rel_diff": 0.0
+    }
+  ],
+  "summary": {
+    "points_total": 20,
+    "points_accepted": 20,
+    "max_density_rel_diff": 0.0,
+    "max_component_rel_diff": 0.0,
+    "orders_matched": 20
+  },
+  "cost_measured": {
+    "total_cpu_seconds": 22003,
+    "wall_minutes_4_threads": 100,
+    "per_channel_seconds_min": 654,
+    "per_channel_seconds_max": 2249
+  }
+}
