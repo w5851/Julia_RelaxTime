@@ -37,3 +37,15 @@ const W = Main.Models.ChargedGBUWorkflow
         @test W.output_hashes(dir)==hashes
     end
 end
+
+@testset "Integer-typed tail edges are normalized for gauleg" begin
+    # JSON3 reads `[8.0,12.0,...]` back as Int64, and a TOML literal written without
+    # decimals does the same. gauleg only accepts Float64 endpoints, so the reduced
+    # config must be normalized before the tail bands are built.
+    for raw in (Any[8,12,16,24,32],Any[8.0,12.0,16.0,24.0,32.0])
+        edges=W._tail_edges_inv_fm(Dict{String,Any}("q_tail_edges_inv_fm"=>raw))
+        @test edges isa Vector{Float64}
+        @test edges==Float64[8,12,16,24,32]
+        @test all(p->p isa Tuple{Float64,Float64},collect(zip(edges[1:end-1],edges[2:end])))
+    end
+end

@@ -134,6 +134,9 @@ function reduce_bands(lo,hi,tails,g)
         final_tail_fraction=tail,omega_tail_fraction=omega,tail_decreasing=decreasing)
 end
 
+# JSON replays and integer TOML literals yield Int endpoints; gauleg requires Float64.
+_tail_edges_inv_fm(n)=(Float64.(n["q_tail_edges_inv_fm"]))
+
 function channel_density(bg,ch,c,progress;checkpoint=identity)
     localcheck=local_gate(bg,ch,c)
     localcheck.passed || return (passed=false,status="local_gate_failed",density=NaN,local_gate=localcheck,rows=NamedTuple[])
@@ -160,7 +163,7 @@ function channel_density(bg,ch,c,progress;checkpoint=identity)
         progress("$(label) n=$(order) rows=$(length(rows))")
         return (density=field(:density),bound=field(:bound),landau=field(:landau),pair=field(:pair),omega_tail=field(:omega_tail))
     end
-    tail_edges=n["q_tail_edges_inv_fm"]
+    tail_edges=_tail_edges_inv_fm(n)
     tails=[band([(a,b)],Int(n["tail_order"]),"tail$(j)") for (j,(a,b)) in enumerate(zip(tail_edges[1:end-1],tail_edges[2:end]))]
     previous=nothing;decision=nothing
     for order in Int.(n["q_orders"])
