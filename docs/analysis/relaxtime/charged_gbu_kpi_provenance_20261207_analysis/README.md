@@ -85,6 +85,21 @@ scripts/relaxtime/run_charged_gbu_freezeout_scan.jl
 `landau` 并非被静默关闭：窗口下界 `lower = max(0, hypot(q,|m_i−m_j|) − (μ_i−μ_j))`
 在 K⁺ 于 q→0 时仍有 0.4985 fm⁻¹、π⁺ 为 `q+0.0469`，窗口非空；量小是因为相移在窗口内小。
 
+### 抵消的误差预算
+
+最终密度是 `bound − pair` 的差，抵消因子从 1.02（3 GeV）升到 **1.50（200 GeV）**，
+即任何分量相对误差传到密度时最多放大 1.5 倍。V2 复算记录的 `local_gate` 实测值：
+
+| 指标 | 实测 | 容差 |
+|---|---|---|
+| `raw_error` | 2.5–2.9e-7 | 1e-6 |
+| `radial_error` | ~1e-15 | 1e-6 |
+| `eta_relative` | 3e-6 – 1.2e-5 | 1e-2 |
+| `inner_relative` | 1e-9 – 1.4e-7 | 5e-3 |
+
+即使乘 1.5 倍抵消放大，仍留 3–4 个数量级余量。
+**限制**：以上是 `local_gate` 在 q=1.4 fm⁻¹ 单点上的实测值，**不能**推广成全 q 的误差上界（见 R6）。
+
 ## 5. 逐点复现（V2）
 
 环境：Julia 1.12.5；`Manifest.toml` 的 `julia_version = "1.12.5"`；`Project.toml` compat `julia = "1.10"`。
@@ -115,6 +130,19 @@ V2 过程中发现并修复了 `numerics.q_tail_edges_inv_fm` 的元素类型缺
 - δ/ω 在四个数量级上稳定到 4–5 位有效数字 ⇒ 被积函数 `∝ ω¹`，判据 `p > 2/3` 满足。
 - 生产 96 点 Gauss 与 4001 点对数替换积分（`ω = e^u`，`du` 吸收 `1/ω²`）比值 1.000 ⇒ 无欠分辨。
 - 200 GeV 的 `p=1.0000` 落在浮点噪声上（δ ~1e-29），该点**不能**作为"测到线性"的证据。
+
+逐项记录（拟合区间、25 点采样、拟合斜率与对数残差 RMS、两种积分的具体数值与相对差、
+信号有效性判据）见 [`tables/low_frequency.json`](tables/low_frequency.json)。要点：
+
+| 案例 | 拟合区间 (fm⁻¹) | 斜率 | RMS(log) | 生产 vs 参考 | 信号有效 |
+|---|---|---:|---:|---:|---|
+| 3.0 K⁺ | 1e-8 – 7.5e-6 | 1.0000 | 6.4e-9 | 9.8e-16 | 是 |
+| 7.7 K⁺ | 1e-8 – 3.9e-5 | 1.0000 | 9.6e-9 | 8.7e-7 | 是 |
+| 200.0 K⁺ | 1e-8 – 7.2e-5 | 1.0000 | 5.9e-10 | 2.2e-7 | **否**（δ 低于 ~50 eps） |
+| 7.7 π⁺ | — | — | — | 3.1e-8 | **否**（窗口内 δ ≡ 0） |
+
+**适用范围**：本结论是"代表性非零相移案例的数值验证"，只覆盖 3.0 与 7.7 GeV 的 K⁺ 各一个 q 节点，
+**不**构成对所有能量、通道与 q 区域的独立验证。
 
 ## 7. 生产 gate 清单
 
@@ -152,7 +180,7 @@ V2 过程中发现并修复了 `numerics.q_tail_edges_inv_fm` 的元素类型缺
 | R1 | 历史 commit 不可达 + 环境未归档（`source_snapshot/` 无 `Project.toml`/`Manifest.toml`，run.json 无 Julia 版本） | **文档缺口**（数值不再有风险） | 20 点逐位复现 |
 | R2/R7 | 图件 audit/supplement 级 | **关闭**：2026-12-07 定为内部展示用图 | 图侧 manifest |
 | R3 | kernel 重构（analysis → `src`） | **关闭** | 20 点逐位复现 + 静态 diff |
-| R4 | 低频 `p>2/3` 无 gate | **关闭** | V3 测得 p=1.0000 |
+| R4 | 低频 `p>2/3` 无 gate | **已验证（代表性案例）** | V3 测得 p=1.0000，仅 3.0/7.7 GeV 的 K⁺ 有有效信号 |
 | R5 | q 尾无解析界 | 数值关闭，方法学保留 | tail_fraction ≤1e-16 |
 | R6 | `local_gate` 仅代表点 | 未处理 | 代码事实 |
 | R8 | `build_spectral_bubble` / 默认 freezeout profile 未比对 | 部分关闭（2/4 通道经复现间接验证） | V2 |
@@ -173,9 +201,11 @@ res = W.channel_density(bg, :K_plus, cfg, s -> nothing)   # :K_plus / :pi_plus
 ## 10. 未验证边界
 
 - 未验证 `K_minus` / `pi_minus` 的逐点复现（正式观测量是 K⁺/π⁺，故未纳入）。
+- V3 只覆盖 3.0 / 7.7 / 200 GeV 的 K⁺ 和 7.7 GeV 的 π⁺ 各一个 q 节点；其中仅 3.0/7.7 GeV K⁺ 的相移信号有效。
 - `build_spectral_bubble`（`CausalSpectralBubble.jl`）未与快照逐行比对。
 - `freezeout_profile="default"` 的解析位置未追到具体代码行。
 - 历史 Julia 版本未记录；本审计使用 1.12.5。
 - 200 GeV 的 δ/ω 低于谱表示分辨率，p 的测量在该点无效。
+- 恢复的复算只走 `channel_density`（冻结背景），不重解背景、不重跑完整 freezeout scan。
 
 

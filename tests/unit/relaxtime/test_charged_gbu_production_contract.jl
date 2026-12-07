@@ -1,4 +1,4 @@
-using Test,TOML
+using Test,TOML,JSON3
 isdefined(Main,:Models) || Base.include(Main,joinpath(@__DIR__,"..","..","..","src","models","Models.jl"))
 const W = Main.Models.ChargedGBUWorkflow
 @testset "Infinite GBU explicit production contract" begin
@@ -48,4 +48,15 @@ end
         @test edges==Float64[8,12,16,24,32]
         @test all(p->p isa Tuple{Float64,Float64},collect(zip(edges[1:end-1],edges[2:end])))
     end
+end
+
+@testset "Integer-typed tail edges survive a JSON3 round trip" begin
+    # Reproduces the failure site: run.json stores [8.0,12.0,...] but JSON3 reads it
+    # back with an integral element type, and those values reach gauleg verbatim.
+    reparsed=JSON3.read("{\"q_tail_edges_inv_fm\":[8.0,12.0,16.0,24.0,32.0]}")
+    n=Dict{String,Any}("q_tail_edges_inv_fm"=>reparsed["q_tail_edges_inv_fm"])
+    edges=W._tail_edges_inv_fm(n)
+    @test edges isa Vector{Float64}
+    @test edges==Float64[8,12,16,24,32]
+    @test all(p->p isa Tuple{Float64,Float64},collect(zip(edges[1:end-1],edges[2:end])))
 end

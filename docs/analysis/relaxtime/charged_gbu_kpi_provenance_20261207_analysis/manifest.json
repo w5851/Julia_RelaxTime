@@ -63,8 +63,18 @@
     "low_frequency": {
       "criterion": "delta ~ omega^p requires p > 2/3",
       "measured_exponent": 1.0,
-      "production_vs_log_substitution_reference": 1.0,
-      "invalid_point": "200 GeV (delta below spectral resolution)"
+      "valid_cases": [
+        "K_plus@3.0",
+        "K_plus@7.7"
+      ],
+      "excluded_cases": {
+        "K_plus@200.0": "delta at the smallest omega is ~1e-29, below the ~50 eps signal floor",
+        "pi_plus@7.7": "delta is identically zero across the window"
+      },
+      "production_vs_log_substitution_reference_max_rel_diff": 8.69e-07,
+      "fit": "log|delta| on log(omega), smallest 6 points of a 25-point grid from 1e-8 fm^-1",
+      "scope": "representative non-zero phase-shift cases only",
+      "table": "tables/low_frequency.json"
     }
   },
   "gates_executed": [
@@ -100,7 +110,7 @@
   "code_change_found_by_audit": {
     "commit": "cffd8c8d",
     "summary": "numerics.q_tail_edges_inv_fm kept an integer element type when replayed from JSON, which passed Int endpoints to gauleg; normalized to Float64 at the consumption site",
-    "test": "tests/unit/relaxtime/test_charged_gbu_production_contract.jl::Integer-typed tail edges"
+    "test": "tests/unit/relaxtime/test_charged_gbu_production_contract.jl: \"Integer-typed tail edges are normalized for gauleg\" and \"Integer-typed tail edges survive a JSON3 round trip\""
   },
   "risks": [
     {
@@ -110,7 +120,7 @@
       "evidence": "20/20 bitwise reproduction on current code + environment"
     },
     {
-      "id": "R2-R7",
+      "id": "R2/R7",
       "risk": "figure registered as audit/supplement",
       "status": "closed",
       "evidence": "internal-display decision 2026-12-07"
@@ -124,8 +134,9 @@
     {
       "id": "R4",
       "risk": "low-frequency asymptotic exponent not gated",
-      "status": "closed",
-      "evidence": "measured p = 1.0000 > 2/3"
+      "status": "verified_representative_cases",
+      "evidence": "measured p = 1.0000 for the two cases with a meaningful non-zero phase signal (K_plus at 3.0 and 7.7 GeV); 200 GeV and pi_plus are explicitly excluded",
+      "scope": "not an independent verification for every energy, channel and q region"
     },
     {
       "id": "R5",
@@ -175,9 +186,25 @@
   ],
   "unverified": [
     "K_minus / pi_minus per-point reproduction",
+    "V3 covers one q node each for K_plus at 3.0/7.7/200 GeV and pi_plus at 7.7 GeV; only 3.0 and 7.7 GeV K_plus carry a meaningful signal",
     "build_spectral_bubble line-by-line diff against the snapshot",
     "location that resolves freezeout_profile=\"default\"",
     "historical Julia version",
-    "delta/omega at 200 GeV (below spectral resolution)"
-  ]
+    "delta/omega at 200 GeV (below spectral resolution)",
+    "reproduction runs channel_density on frozen backgrounds only; no background re-solve and no full freezeout scan"
+  ],
+  "tables": [
+    {
+      "path": "tables/validation.json",
+      "bytes": 10423,
+      "sha256": "7bb03d584bd8dbf2794d3718535204d9ffb4cdb5584cc1accca190f6d7c20bc9"
+    },
+    {
+      "path": "tables/low_frequency.json",
+      "bytes": 31121,
+      "sha256": "91f2e3fec3c9f1375a8a10a8e12783f801b88fa7aad8e870fd6ad2f1a8f57f16"
+    }
+  ],
+  "revision": 2,
+  "revision_note": "2026-12-07 review follow-up: fixed the R2-R7 risk id, added the machine-readable low-frequency table with fit range/quality and integral comparison, recorded the bound-pair cancellation error budget, and extended the tail-edge test to a real JSON3 round trip"
 }
