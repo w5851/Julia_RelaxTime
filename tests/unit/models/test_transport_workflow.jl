@@ -149,15 +149,17 @@ end
         @test cleaned_drop_provider == (extra_flag=true,)
     end
 
-    @testset "models API facade exists and wired" begin
-        @test isdefined(_TW, :_models_api)
-        api = _TW._models_api()
-        @test api.create_model !== nothing
-        @test api.number_densities !== nothing
-        @test api.model_thermo !== nothing
-        @test api.transport_provider !== nothing
-        @test api.transport_provider_type !== nothing
-        @test api.prepare_transport_provider !== nothing
+    @testset "models entrypoints are wired directly, not through a facade" begin
+        # TransportWorkflow used to hand out a `_models_api()` snapshot of the Models
+        # surface.  It now imports the entrypoints it needs, so the contract worth
+        # pinning is the binding itself, not a facade that no longer exists.
+        @test !isdefined(_TW, :_models_api)
+        @test _TW.create_model === Models.create_model
+        @test _TW.number_densities === Models.number_densities
+        @test _TW.model_thermo === Models.model_thermo
+        @test _TW.transport_provider === Models.transport_provider
+        @test _TW.prepare_transport_provider === Models.prepare_transport_provider
+        @test _TW.TransportProvider === Models.TransportProvider
     end
 
     @testset "isotropic propagator thermo params normalize ThermoParams" begin
