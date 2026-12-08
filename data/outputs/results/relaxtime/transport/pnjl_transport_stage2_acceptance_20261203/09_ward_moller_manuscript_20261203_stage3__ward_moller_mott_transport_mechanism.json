@@ -9,7 +9,7 @@
     "path_kind": "repository_relative",
     "role": "accepted_png_manifest",
     "bytes": 115202,
-    "sha256": "3587ca2729967daae805d97b3d16b00a38552386c269dd758a97d25338b10cbc"
+    "sha256": "41b6b5b129d785decbee001ac9bf30fe5a1d10506544bf98902f7f1f988e59a6"
   },
   "accepted_png": {
     "path": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_png_review/mott_transport_mechanism.png",

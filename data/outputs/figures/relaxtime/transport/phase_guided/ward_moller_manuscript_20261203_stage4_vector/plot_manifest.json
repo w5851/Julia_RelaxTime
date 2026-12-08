@@ -30,8 +30,8 @@
       "path": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/numerical_manifest.json",
       "path_kind": "repository_relative",
       "role": "frozen numerical provenance",
-      "bytes": 12345,
-      "sha256": "409480c09e900d95a875cdc849c31b002b36e60a052c4b4dc76e28c5706eec42"
+      "bytes": 12595,
+      "sha256": "4b24ee3995f6f6eb88aa6f73d33d68fb2d3817988a2db12f7555e541277144e3"
     },
     {
       "path": "config/plotting/candidate_aps_v2.toml",
@@ -4981,7 +4981,7 @@
       "path_kind": "repository_relative",
       "role": "author_png_acceptance",
       "bytes": 1308,
-      "sha256": "e9ae2275b822950758d8d3417b14def8a2891bc8be1355db57ad2262be5f83eb"
+      "sha256": "888c48c0cd09f1bff46aed64f8043a58948a6bf39939f782758820a302a20e85"
     }
   }
 }

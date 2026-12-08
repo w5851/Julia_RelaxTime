@@ -10,9 +10,9 @@
   "current_numerical_layer": {
     "root": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1",
     "numerical_manifest": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/numerical_manifest.json",
-    "numerical_manifest_sha256": "409480c09e900d95a875cdc849c31b002b36e60a052c4b4dc76e28c5706eec42",
+    "numerical_manifest_sha256": "4b24ee3995f6f6eb88aa6f73d33d68fb2d3817988a2db12f7555e541277144e3",
     "promotion_record": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/formal_promotion_v1/promotion.json",
-    "promotion_record_sha256": "6930c86f2267c730ced7fb0a2da444beca1a9fae3426d8893cf59e1a867f2c2a",
+    "promotion_record_sha256": "c11c955f46895eb63f34c621c668da315527ca3c9836b1d3c7b9249c6bc9b20d",
     "profile": "ward_moller_sphere_v1",
     "relative_velocity_convention": "medium_moller",
     "calculation_sha": "2465c05d24d07c9c1c34949502e7243c4294bf15",
@@ -26,7 +26,7 @@
   "current_manuscript_figures": {
     "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector",
     "analysis_package": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_manuscript_20261125_vector",
-    "plot_manifest_sha256": "d255c8051e4abf74451026a317a44baebf2912b49024ee66f11791ebaaf56d0c",
+    "plot_manifest_sha256": "e305cdcec8953f83a9e9edca1cf329d5405296637e04a497760f2f9f09792017",
     "delivery_stage": "vector_delivery",
     "manuscript_eligible": true,
     "scope": "3 remaining Ward/Moeller transport figures; the pion/kaon spectra and the Mott transport mechanism are delivered by the 2026-12-03 replacement packages listed below",
@@ -54,14 +54,14 @@
       },
       {
         "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_vector",
-        "plot_manifest_sha256": "faa06c7613a57d6e41687a5fd6c5a7e1975f6de988ba105c7a68da0e1de04c9e",
+        "plot_manifest_sha256": "fc94b8d4095fc9056f657610641f913cd76b1ced0affaec4d1e157519ad1c606",
         "delivery_stage": "vector_delivery",
         "manuscript_eligible": true,
         "scope": "Mott transport mechanism (2026-12-03 centred-window render; replaces the retired 2026-11-25 figure)"
       },
       {
         "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_vector",
-        "plot_manifest_sha256": "385afe0d0d841d46fa1b20808d8a54e7eae00f5e9da5cb1a0c7acce781545ad6",
+        "plot_manifest_sha256": "a93053eb6ae50e2f28f726c70309a02cf2c9d4bb2b98b0cd474d942464c443be",
         "delivery_stage": "vector_delivery",
         "manuscript_eligible": true,
         "scope": "pion/kaon spectra (2026-12-03 render with the corrected Mass axis label; replaces the retired 2026-11-25 figure)"
@@ -101,7 +101,7 @@
       "figure_root": "data/outputs/figures/xjtu_thesis/chapter3_pion_mass_slices/pion_mass_slices_20261125_vector",
       "status": "active_thesis_figure",
       "scope": "thesis Fig. 3-3: pion pole mass at T=180/200/220 MeV (pion_mass_slices)",
-      "plot_manifest_sha256": "49f8f317d1a0398c4bc03a08f65de839ccff67efdc637980981f59bbdef8feeb"
+      "plot_manifest_sha256": "8d40b5efabde61b38caa23a86bd9d3254287a883df37851bac4e8688a07e13bb"
     }
   ]
 }

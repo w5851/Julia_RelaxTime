@@ -44,19 +44,19 @@
     },
     {
       "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector/plot_manifest.json",
-      "plot_manifest_sha256": "d255c8051e4abf74451026a317a44baebf2912b49024ee66f11791ebaaf56d0c",
+      "plot_manifest_sha256": "e305cdcec8953f83a9e9edca1cf329d5405296637e04a497760f2f9f09792017",
       "kind": "bundle",
       "manuscript_eligible": true
     },
     {
       "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_vector/plot_manifest.json",
-      "plot_manifest_sha256": "faa06c7613a57d6e41687a5fd6c5a7e1975f6de988ba105c7a68da0e1de04c9e",
+      "plot_manifest_sha256": "fc94b8d4095fc9056f657610641f913cd76b1ced0affaec4d1e157519ad1c606",
       "kind": "single",
       "manuscript_eligible": true
     },
     {
       "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_vector/plot_manifest.json",
-      "plot_manifest_sha256": "385afe0d0d841d46fa1b20808d8a54e7eae00f5e9da5cb1a0c7acce781545ad6",
+      "plot_manifest_sha256": "a93053eb6ae50e2f28f726c70309a02cf2c9d4bb2b98b0cd474d942464c443be",
       "kind": "single",
       "manuscript_eligible": true
     }

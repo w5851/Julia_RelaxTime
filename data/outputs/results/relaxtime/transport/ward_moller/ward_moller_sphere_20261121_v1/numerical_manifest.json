@@ -24,11 +24,11 @@
     "flavor_hierarchy.csv": "06798c21385f114a1ce0c97100e6b4d38eeb111b8b9c7a0020c401dad5797d24",
     "frozen_mott_brackets.csv": "051fdafb44b0e2ccaf8bf2b389163e8b600fc48c3db837cfff7017aac44c3499",
     "grid_completion.json": "749c234594fd974ce7be25a601e1d9aba4552c8daff237fda6f3e84946a927e0",
-    "mechanism_poles.csv": "b630c71aede269af78c58b00def9317a54a7cd2dbdfa87764d754f5d1442a39a",
+    "mechanism_poles.csv": "3467613d0386aac34b334b84e854d120034c1ae86d3f4b5147d958a257d271dc",
     "mechanism_rates.csv": "3d99092216545ee548c3b52e75a11d6688d289f5c688363a22b4db2757ec904c",
-    "mechanism_spectrum.csv": "26fbb7d275566bf2d60d90d7b030705b03ea439ff531bdd44838b729e686d8a6",
-    "mechanism_thermal_areas.csv": "39327c7762d55192d4c83b0e5fc63970d35a6bf4d037e55823b159444a4219dd",
-    "mechanism_transport.csv": "0a50c9bed464b3b03e5b4e0afda8d863c570db47b815cbfe5685043b40e94418",
+    "mechanism_spectrum.csv": "a9a498bdc119aa2791c988301eae9b5b76b7f82b56daaf282f6bcc4c73b969bf",
+    "mechanism_thermal_areas.csv": "15fb5bab42a4e1f44c298523e46a331082d82e15d5e1e7a9a7506fb968ae6a9d",
+    "mechanism_transport.csv": "5bc25d552b0790fb3963191aa3640a6aa13b1f7b6f32221992118a4f0035ae52",
     "midwindow_joint_comparison.csv": "dd6c124d15b2f4d146e50d84a577f17fa49c56990e5eb28aa5f968142c80388c",
     "midwindow_joint_contract.json": "f682277cfd85127f0c2f34e8dbd70db40e3c36ff705bc14efba5fc9390d62be9",
     "midwindow_joint_effective_config.json": "a19b6f81f823caee942c9bd14a73eb53b8c3c285914da4124b7c2ae7e9c78c16",
@@ -39,10 +39,10 @@
     "midwindow_joint_transport.csv": "c557b700d137eba0640aa675353ae1878df02fc197099f8f65c44d4a59f6250d",
     "mode_a_grid.csv": "ddbec87fb870c45667dd177dd2f8a6d383f4d4e25b6bee7bca69528fe862252e",
     "mode_b_grid.csv": "902b326c44057d1d8c26e28d5c5ace6eef9a6f2166e91e627ad6587c5e5d7a25",
-    "mott_species_decomposition.csv": "83762ec45d9585afe3330b358f85e03c86c8c1144a991cc0f444feb7094010e8",
+    "mott_species_decomposition.csv": "e3abd1e4e57e1de8d008ce0920585ac07902946d6680f02de1be5b41911e4f50",
     "mott_temperatures.csv": "edac828db596c4c284b4d80034ca56e84697b4e6f1611243cb93f8fce280a382",
-    "mott_window_summary.csv": "e9e29acf7667ee3597a98d511063313ec0f3b9fc21ec9a24a320cc5063fd09a7",
-    "physics_audit.json": "abe68a4e9ca14d4f225bd68058bd3256941a2a3c8b2c8e89430e911040dc333e",
+    "mott_window_summary.csv": "4eac800735cf15af324402a31ad2b060a7a8d4907f9674f5dccc2096cd467f9b",
+    "physics_audit.json": "270bbbdea74b437a44e12fccc8ef56fad95b4e6c0f7742453bdc47ed4f8b9334",
     "rate_assembly_drift.json": "710666710099d1a3a30a6028971d90db2c85164afeeeb7efbe467292e0b72bb0",
     "rate_assembly_replay.json": "3ebb122facf778c7dbcc357ddced83537c21cc3ea207f7fd2f51ad014619eea5",
     "rate_controls.json": "eba72923de0a7ff5695654b67f6d62d1ff57dd94dda042f80d05f673ef89956c",
@@ -234,5 +234,6 @@
       "assertions_passed": 42,
       "log_sha256": "136a2d34ccbf2182dfdedc42601c2280e3744b5fa3491a4126911cb0ceb5348c"
     }
-  }
+  },
+  "revision_note": "2026-12-08: the seven Ward/Moeller mechanism files are pinned to the 2026-12-03 centred-window delivery (commit 9b6ca626), which the manuscripts and the figures follow. The 2026-11-25 bytes remain recoverable from git history."
 }

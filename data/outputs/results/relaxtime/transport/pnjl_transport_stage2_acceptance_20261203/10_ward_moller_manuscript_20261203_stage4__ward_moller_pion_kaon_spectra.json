@@ -9,7 +9,7 @@
     "path_kind": "repository_relative",
     "role": "accepted_png_manifest",
     "bytes": 88597,
-    "sha256": "653b03b0130db20ed411866890b00c5ec89c1d65840b33648fb21c32d2b4eff0"
+    "sha256": "0f2c5ef57131eff840ab670f3070cb07f52d24e8af488c7ad0dc1505156e6315"
   },
   "accepted_png": {
     "path": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_png_review/pion_kaon_spectra.png",
