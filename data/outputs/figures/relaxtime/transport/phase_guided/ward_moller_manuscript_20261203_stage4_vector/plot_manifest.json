@@ -4968,8 +4968,8 @@
     "png_rerender_byte_identical": true
   },
   "external_layout": null,
-  "manuscript_eligible": false,
-  "current_publication_layer": false,
+  "manuscript_eligible": true,
+  "current_publication_layer": true,
   "delivery_stage": "vector_delivery",
   "vector_delivery_pending": false,
   "solver_called": false,
