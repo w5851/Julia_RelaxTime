@@ -4980,8 +4980,8 @@
       "path": "data/outputs/results/relaxtime/transport/pnjl_transport_stage2_acceptance_20261203/10_ward_moller_manuscript_20261203_stage4__ward_moller_pion_kaon_spectra.json",
       "path_kind": "repository_relative",
       "role": "author_png_acceptance",
-      "bytes": 1308,
-      "sha256": "888c48c0cd09f1bff46aed64f8043a58948a6bf39939f782758820a302a20e85"
+      "bytes": 1270,
+      "sha256": "f2bdff5fc414bebd355d1cccc81da6317c0cb21e0ba6b48440af53c324ed749c"
     }
   }
 }

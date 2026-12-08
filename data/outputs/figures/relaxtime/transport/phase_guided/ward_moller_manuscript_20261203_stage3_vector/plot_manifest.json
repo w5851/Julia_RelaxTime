@@ -6436,8 +6436,8 @@
       "path": "data/outputs/results/relaxtime/transport/pnjl_transport_stage2_acceptance_20261203/09_ward_moller_manuscript_20261203_stage3__ward_moller_mott_transport_mechanism.json",
       "path_kind": "repository_relative",
       "role": "author_png_acceptance",
-      "bytes": 1276,
-      "sha256": "14d3f9d29bb597d313fce03bec901b044f8d18690611a8f41711e3a5f095fbc4"
+      "bytes": 1238,
+      "sha256": "2fcef4f6cdc13c0d15efd61b06b06a2fc443c2fd3fe4b275a3ee5186a0823bdf"
     }
   }
 }

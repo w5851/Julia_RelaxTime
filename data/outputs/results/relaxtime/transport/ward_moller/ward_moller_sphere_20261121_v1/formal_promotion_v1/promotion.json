@@ -50,13 +50,13 @@
     },
     {
       "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_vector/plot_manifest.json",
-      "plot_manifest_sha256": "fc94b8d4095fc9056f657610641f913cd76b1ced0affaec4d1e157519ad1c606",
+      "plot_manifest_sha256": "4c51422edce0a855cd99331d8a5f901e56b6acb1e8b6fac7cc44885e3978ed0e",
       "kind": "single",
       "manuscript_eligible": true
     },
     {
       "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_vector/plot_manifest.json",
-      "plot_manifest_sha256": "a93053eb6ae50e2f28f726c70309a02cf2c9d4bb2b98b0cd474d942464c443be",
+      "plot_manifest_sha256": "4b42c7bda10535f299e41a6e15bbced7d4fb6c1ce8f8b400ef90b7f92c895cdf",
       "kind": "single",
       "manuscript_eligible": true
     }

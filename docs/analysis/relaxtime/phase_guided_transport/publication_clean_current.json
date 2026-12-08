@@ -12,7 +12,7 @@
     "numerical_manifest": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/numerical_manifest.json",
     "numerical_manifest_sha256": "4b24ee3995f6f6eb88aa6f73d33d68fb2d3817988a2db12f7555e541277144e3",
     "promotion_record": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/formal_promotion_v1/promotion.json",
-    "promotion_record_sha256": "c11c955f46895eb63f34c621c668da315527ca3c9836b1d3c7b9249c6bc9b20d",
+    "promotion_record_sha256": "ec5bcdd9d6599a50774616699a8e3c4d0bba34ebed9dcb90828ab80aa1884097",
     "profile": "ward_moller_sphere_v1",
     "relative_velocity_convention": "medium_moller",
     "calculation_sha": "2465c05d24d07c9c1c34949502e7243c4294bf15",
@@ -54,14 +54,14 @@
       },
       {
         "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_vector",
-        "plot_manifest_sha256": "fc94b8d4095fc9056f657610641f913cd76b1ced0affaec4d1e157519ad1c606",
+        "plot_manifest_sha256": "4c51422edce0a855cd99331d8a5f901e56b6acb1e8b6fac7cc44885e3978ed0e",
         "delivery_stage": "vector_delivery",
         "manuscript_eligible": true,
         "scope": "Mott transport mechanism (2026-12-03 centred-window render; replaces the retired 2026-11-25 figure)"
       },
       {
         "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_vector",
-        "plot_manifest_sha256": "a93053eb6ae50e2f28f726c70309a02cf2c9d4bb2b98b0cd474d942464c443be",
+        "plot_manifest_sha256": "4b42c7bda10535f299e41a6e15bbced7d4fb6c1ce8f8b400ef90b7f92c895cdf",
         "delivery_stage": "vector_delivery",
         "manuscript_eligible": true,
         "scope": "pion/kaon spectra (2026-12-03 render with the corrected Mass axis label; replaces the retired 2026-11-25 figure)"
