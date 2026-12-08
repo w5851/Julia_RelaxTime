@@ -58,8 +58,8 @@
     "connector_policy": "forbidden",
     "external_layout": null,
     "delivery_stage": "vector_delivery",
-    "manuscript_eligible": false,
-    "current_publication_layer": false,
+    "manuscript_eligible": true,
+    "current_publication_layer": true,
     "vector_delivery_pending": false
   },
   "figures": [

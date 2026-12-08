@@ -15,9 +15,10 @@
 3. **表 1（bound vs GBU）可追溯**，但不是一条独立的 run，而是从冻结 shell 归档重建的分项求和：
    `freezeout_defaults_20261017_raw.zip`（sha256 `9955ac30…`）+ `rebuild_density_components.py`，
    重建与冻结版逐字节一致，最大密度差 `2.78e-17`。
-4. **论文图 1 的登记状态与使用状态不一致**：计算侧的图 manifest 明确写
+4. **论文图 1 的登记状态与使用状态曾不一致**：计算侧的图 manifest 原写
    `figure_mode="audit"`、`manuscript_eligible=false`、`current_publication_layer=false`，
-   而论文把它当作正文图使用。这是本轮最需要处理的一项（属登记/语义层，不是数值层）。
+   而论文把它当作正文图使用。**2026-12-08 已由作者授权晋升**，两个布尔置为 `true`
+   （见 §4 第 1 条），`figure_mode` 仍为 `audit`。
 5. 产出这些数据的 run 自身声明 `production_authorized=false`、`diagnostic_only=true`，
    `gate_scope="q0 reference geometry and shell finiteness; full finite-q production gates not applicable"`。
 
@@ -69,9 +70,11 @@
 
 ## 4. 需要决策的三件事
 
-1. **图 1 的登记状态**。`figure_mode=audit` + `manuscript_eligible=false` 与论文按正文图使用相互矛盾。
-   两条出路：(a) 论文标注该图为定性比较并接受 audit 级别；(b) 在计算侧按 `figure_production_v2` 重新出图、
-   重新登记为 `strict`（数据不变，只改样式与登记）。
+1. **图 1 的登记状态：已处理（2026-12-08）。** 原状态 `figure_mode=audit` + `manuscript_eligible=false`
+   与论文按正文图使用相互矛盾。作者在 2026-12-08 审阅后明确授权该图进入正文，据此按仓库既有先例
+   （commit `ab298c0d`，只翻转两个布尔）把 `shared.manuscript_eligible` 与
+   `shared.current_publication_layer` 置为 `true`；`figure_mode` 仍为 `audit`，
+   `validate_plot_artifact.py` 仍返回 OK。晋升不改变数值、样式或 `production_authorized=false` 的事实。
 2. **路线选择**。保留 q0 参考路线（论文现状）还是切到有限 q（本仓已审计）。切换不是换一张表：
    需要重跑 50 点 × 2 条路径 + 分项分解 + 收敛判据 + 重画图，并且 0.4154→0.5437 这样的量级变化会改写
    "绝对值被高估" 的表述方向（0.54 相对实验 0.22 高估更多）。

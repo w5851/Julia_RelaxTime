@@ -48,8 +48,8 @@
     {
       "id": "P5",
       "finding": "Figure 1 is registered audit / manuscript_eligible=false while the paper uses it as a main-text figure",
-      "status": "open_action",
-      "evidence": "plot_manifest shared block"
+      "status": "resolved_author_promotion",
+      "evidence": "author approved manuscript use on 2026-12-08; shared.manuscript_eligible and shared.current_publication_layer set to true in the figure manifest, following the repository precedent commit ab298c0d; validate_plot_artifact.py still returns OK"
     },
     {
       "id": "P6",
@@ -68,7 +68,7 @@
     {
       "path": "data/outputs/figures/relaxtime/meson_density/freezeout_experiment_20261108_vector/plot_manifest.json",
       "bytes": 97580,
-      "sha256": "13d03b51697b9095eddce4eda76601143ec58f098bd12d0f25e9be6cbdf7d9a7",
+      "sha256": "90277a1dacd1f20eb11d3a5032e96a76e8ce6d5438a10907dc55ef0322c1511d",
       "role": "figure registration"
     },
     {
@@ -112,5 +112,7 @@
     "chapter 3 meson partial pressures and the transport chapter",
     "parameter-exploration details behind the polynomial/Andronic envelope figures",
     "consistency of the experimental table with the cited publications"
-  ]
+  ],
+  "revision": 3,
+  "revision_note": "2026-12-08: figure 1 promoted to manuscript_eligible/current_publication_layer on explicit author instruction; recorded manifest hash refreshed"
 }
