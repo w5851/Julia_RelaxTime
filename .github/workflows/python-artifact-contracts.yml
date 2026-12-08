@@ -12,6 +12,7 @@ on:
       - "scripts/analysis/pnjl*/**"
       - "scripts/pnjl/plot_phase_diagram.py"
       - "tests/scripts/python/**"
+      - "data/outputs/results/**"
   push:
     branches: [main]
     paths:
@@ -23,13 +24,14 @@ on:
       - "scripts/analysis/pnjl*/**"
       - "scripts/pnjl/plot_phase_diagram.py"
       - "tests/scripts/python/**"
+      - "data/outputs/results/**"
 
 permissions:
   contents: read
 
 jobs:
   retained-artifacts:
-    name: Archive recovery
+    name: Numerical data and archive contracts
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -42,10 +44,13 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y poppler-utils
           python -m pip install -r requirements.txt pytest
-      - name: Verify retained archive contracts
+      - name: Verify retained archive and numerical payload contracts
         env:
           MPLBACKEND: Agg
-        run: python -m pytest -q -rs tests/scripts/python/test_pnjl_raw_curve_archive.py
+        run: >-
+          python -m pytest -q -rs
+          tests/scripts/python/test_pnjl_raw_curve_archive.py
+          tests/scripts/python/test_numerical_payload_pins.py
 
   vector-delivery:
     name: Manuscript figure contracts (Windows)
