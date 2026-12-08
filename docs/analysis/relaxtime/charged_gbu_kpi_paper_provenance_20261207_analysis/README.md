@@ -64,7 +64,7 @@
 | "The phase ... is zero outside that region by this prescription."（`:66`） | 同上 | **一致**；未声称物理 spacelike 划分 |
 | "The Bose weight uses the external ω without an additional subtraction of μ_M."（`:52`） | `bose_frequency: "external omega"` | **一致** |
 | "Some extrapolated shells have a nonzero static imaginary response; these are recorded"（`:72`） | 端点告警点：Cleymans **33/50**、Andronic **28/50**；`warning_policy` 保留诊断、失败点置 NaN | **一致**，数量可查 |
-| "48 and 50 energy points per path"（`:98`） | 实际各 **50** 点（Cleymans 50 有效，Andronic 49 有效 + 1 失败） | **需校正**（48 与数据不符） |
+| "48 and 50 energy points per path"（`:98`） | standard run 各 **48** 点（已核对 `_standard` 的 CSV），refined run 各 **50** 点（Cleymans 50 有效，Andronic 49 有效 + 1 失败） | **已修正**：PR #2 改为 "standard scans contain 48 energy points per path, while the refined scans contain 50" |
 | "The ratio is therefore undefined at that point"（`:102`） | `status=gate_failed` 1 行，与 `only_missing` 记录一致 | **一致** |
 | 表 1 峰值不变、降幅 1.06% / 1.01% | `evidence_check.json`：−1.0582% / −1.0075% | **一致** |
 

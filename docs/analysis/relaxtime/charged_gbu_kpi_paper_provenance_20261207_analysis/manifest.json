@@ -53,9 +53,9 @@
     },
     {
       "id": "P6",
-      "finding": "density_method.tex states 48 energy points for one path where the data has 50",
-      "status": "open_correction",
-      "evidence": "freezeout_ratios.csv row counts"
+      "finding": "PR #2 states standard = 48 points per path and refined = 50, which matches the two runs",
+      "status": "resolved_in_pr2",
+      "evidence": "freezeout_defaults_20261017_standard has 48 rows per profile; _fine has 50"
     }
   ],
   "inputs": [
@@ -113,6 +113,6 @@
     "parameter-exploration details behind the polynomial/Andronic envelope figures",
     "consistency of the experimental table with the cited publications"
   ],
-  "revision": 3,
-  "revision_note": "2026-12-08: figure 1 promoted to manuscript_eligible/current_publication_layer on explicit author instruction; recorded manifest hash refreshed"
+  "revision": 4,
+  "revision_note": "2026-12-08: P6 (48/50 wording) resolved in PR #2; the standard/refined split is now explicit"
 }
