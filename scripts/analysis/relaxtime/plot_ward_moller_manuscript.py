@@ -17,6 +17,7 @@ from scripts.plotting.plot_style import load_profile, configure_axis_ticks
 from scripts.plotting.plot_manifest import (build_manifest,input_record,
     generator_record,runtime_record,write_manifest)
 from scripts.plotting.plot_quality import export_figure,placement_limits
+from scripts.plotting.plot_meta import deliver_figure,direct_input_records
 from scripts.plotting.plot_accessibility import accessibility_record
 from scripts.plotting.plot_bundle import build_bundle
 from scripts.plotting.validate_plot_artifact import validate_manifest,validate_manifest_record
@@ -50,6 +51,8 @@ MECHANISM_STYLES = SeriesStyleRegistry('ward_moller_mechanism_lines_v1', (
     SeriesStyle('net_species', '#222222', 'None', 'o'),
 ))
 MECHANISM_LINES = {style.series_id: style for style in MECHANISM_STYLES.styles}
+MECHANISM_FILES = ('mechanism_spectrum.csv', 'mechanism_poles.csv', 'mechanism_thermal_areas.csv',
+                   'mechanism_transport.csv', 'mott_window_summary.csv', 'mott_species_decomposition.csv')
 
 def rows(path):
     with path.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
@@ -61,14 +64,17 @@ def declared_legends(quality,scope):
         title=item['title'],labels=item['labels'],placement='in_axes' if item['host_axes_index'] is not None else 'outside_axes',
         location='declared clear panel corner',scope=scope) for item in quality['legend_layout']]
 
-def export_record(fig, stem, profile, input_paths, calculation_sha, *, description, axes,
-                  series, registry, acceptance=None, placements=None, panel_specs=None):
+def prepare_figure_fonts(fig):
     # Legends added after a bound style context inherit Matplotlib defaults.
     # Bind their ordinary and mathematical faces to the same manuscript fonts.
     for artist in fig.findobj(match=Text):
         artist.set_fontfamily('Times New Roman')
         artist.set_math_fontfamily('stix')
     fig.set_dpi(600)
+
+def export_record(fig, stem, profile, input_paths, calculation_sha, *, description, axes,
+                  series, registry, acceptance=None, placements=None, panel_specs=None):
+    prepare_figure_fonts(fig)
     outputs, quality = export_figure(fig, stem, profile, formats=['png'], intended_width_inches=6.75)
     outputs[0]['role'] = 'color_review'
     outputs.append(grayscale_review_record(stem.with_suffix('.png')))
@@ -373,18 +379,64 @@ def mechanism_series(meta):
                     aggregation_rule='species grouped as u+d,s,ubar+dbar,sbar; areas stacked by recorded energy interval'))
     return series
 
+def render_delivery(kind, source, out, profile, prescription):
+    if kind == 'spectra':
+        paths = [source / 'spectra.csv', source / 'mott_temperatures.csv']
+        render = lambda: render_spectra(*paths, profile)
+    elif kind == 'mechanism':
+        paths = [source / name for name in MECHANISM_FILES]
+        render = lambda: render_mechanism(source, profile)[0]
+    else:
+        mode = 'mode_b' if kind == 'fixed_T' else 'mode_a'
+        paths = [source / f'{mode}_grid.csv']
+        gaps = {('mode_a','muB900.0','alpha1.0'):[(-.003,.003)],
+                ('mode_b','T120.0','muB900.0'):[(-.13,-.12)]}
+        def render():
+            data = panels.TransportInputs(panels.validate_rows(rows(paths[0]), mode), gaps, {mode: paths[0]})
+            return render_transport(kind, data, profile)[0]
+    direct = direct_input_records(paths)
+    fig = render()
+    try:
+        prepare_figure_fonts(fig)
+        access = accessibility_record([dict(value=str(i), color=color, noncolor_encoding=style)
+            for i,(color,style) in enumerate(zip(COLORS,('-', '--', '-.')))],
+            backgrounds=['#ffffff'], background_scope='opaque white panel backgrounds')
+        if kind == 'mechanism':
+            access = accessibility_record([
+                dict(value=line.series_id, color=line.color,
+                     noncolor_encoding=f'labeled {line.series_id}, {line.linestyle}/{line.marker}')
+                for line in MECHANISM_STYLES.styles
+            ], backgrounds=['#ffffff'], background_scope='opaque white panel backgrounds')
+        return deliver_figure(fig, out, profile, figure_id=f'ward_moller_{STEMS[kind]}',
+                              prescription_id=prescription, direct_inputs=direct, accessibility=access)
+    finally:
+        plt.close(fig)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--results',type=Path,required=True)
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--kind',choices=(*KINDS,'all'),required=True)
     parser.add_argument('--review-results-dir',type=Path,help='Case results directory for the frozen SOP snapshot')
+    parser.add_argument('--legacy-review', action='store_true', help='Reproduce the historical PNG review workflow')
     add_vector_arguments(parser, multiple=True)
     args=parser.parse_args()
     require_paired_vector_arguments(parser, args)
     wanted = KINDS if args.kind == 'all' else (args.kind,)
     out, meta = args.out.resolve(), args.results.resolve()
     results = args.review_results_dir.resolve() if args.review_results_dir else None
+    profile=load_profile('candidate_aps_v2')
+    palette={**profile.data['palette'],'colors':[*COLORS,*profile.colors[3:]]}
+    profile=replace(profile,data={**profile.data,'palette':palette})
+    numerical=json.loads((meta/'numerical_manifest.json').read_text(encoding='utf-8'))
+    if not (args.legacy_review or args.deliver_vector or results is not None):
+        require_fresh_case(out)
+        prescription = numerical.get('prescription_id') or numerical['calculation_sha']
+        for kind in wanted:
+            folder = out / STEMS[kind] if args.kind == 'all' else out
+            print(render_delivery(kind, meta, folder, profile, prescription))
+        return
     require_fresh_case(out, *([results] if results else []))
     accepted = {}
     if args.deliver_vector:
@@ -399,11 +451,7 @@ def main():
         expected = {f'ward_moller_{STEMS[kind]}' for kind in wanted}
         if set(accepted) != expected:
             parser.error('--deliver-vector requires exactly one acceptance per selected figure: ' + ', '.join(sorted(expected)))
-    profile=load_profile('candidate_aps_v2')
-    palette={**profile.data['palette'],'colors':[*COLORS,*profile.colors[3:]]}
-    profile=replace(profile,data={**profile.data,'palette':palette})
     out.mkdir(parents=True, exist_ok=True)
-    numerical=json.loads((meta/'numerical_manifest.json').read_text(encoding='utf-8'))
     inputs=[(meta/'numerical_manifest.json','frozen numerical provenance'),(profile.path,'plot profile')]
     inputs.extend((ROOT/f'scripts/plotting/{helper}.py','plotting helper') for helper in (
         'publication_review','transport_panels','plot_style','plot_series','plot_manifest','plot_quality',
@@ -439,9 +487,7 @@ def main():
             registry=panels.make_registry(specs[0]['mode_key'],profile),panel_specs=specs)
       else:
         fig,specs=render_mechanism(meta,profile)
-        names=['mechanism_spectrum.csv','mechanism_poles.csv','mechanism_thermal_areas.csv',
-               'mechanism_transport.csv','mott_window_summary.csv','mott_species_decomposition.csv']
-        sources.extend((meta/name,'computed local Mott mechanism') for name in names)
+        sources.extend((meta/name,'computed local Mott mechanism') for name in MECHANISM_FILES)
         axes=[dict(field=field,source_unit=unit,display_unit=unit,label=label) for field,unit,label in (
             ('xi','dimensionless',r'$\xi$'),('mass_threshold','MeV','Energy (MeV)'),
             ('excess_energy','MeV',r'$\sqrt{\hat s}-M_u-M_d$ (MeV)'),('sigma','fm2',r'$\sigma_{d\bar u}$ (fm$^2$)'),

@@ -121,7 +121,7 @@ def deliver(acceptance_path, output):
                 archive = ("andronic" if "andronic" in accepted["asset_id"] else "freezeout") + "_envelope_20261018_raw.zip"
                 available = frozen_directory(summary_dir, ["checksums.json", *checksums], archive, temporary)
                 args = [envelope.__file__, "--summary-dir", str(available), "--experiment", str(experiment),
-                        "--output-dir", str(temporary)]
+                        "--output-dir", str(temporary), "--legacy-review"]
                 with patch.object(sys, "argv", args), patch.object(envelope, "export_review_png", capture), \
                         patch.object(envelope, "prepare_review_directories", lambda *args, **kwargs: None):
                     envelope.main()

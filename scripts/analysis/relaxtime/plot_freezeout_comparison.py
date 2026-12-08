@@ -47,14 +47,17 @@ def checked_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def load_calculation(run_dir):
+def load_calculation(run_dir, *, plot_only=False):
     manifest = checked_json(run_dir / "manifest.json")
     state = checked_json(run_dir / "run.json")
     if manifest["scan_identity"] != state["scan_identity"] or manifest["run_sha256"] != sha256_file(run_dir / "run.json"):
         raise ValueError("calculation run and manifest identities disagree")
     if manifest["density_route"] != "q0_lambda_reference":
         raise ValueError("this comparison requires the q0 reference route")
-    for path, digest in manifest["outputs"].items():
+    outputs = manifest["outputs"]
+    if plot_only:
+        outputs = {"freezeout_ratios.csv": outputs["freezeout_ratios.csv"]}
+    for path, digest in outputs.items():
         if sha256_file(run_dir / path) != digest:
             raise ValueError(f"frozen calculation changed: {path}")
     with (run_dir / "freezeout_ratios.csv").open(encoding="utf-8", newline="") as handle:
@@ -285,7 +288,7 @@ def compare_resolutions(refined, reference):
 
 
 def render(models, experiments, output_dir, result_dir, calculation, state, run_dir, experiment_path,
-           *, series_order=None):
+           *, series_order=None, direct_inputs=None):
     import matplotlib.pyplot as plt
 
     profile = load_profile("candidate_aps_v2")
@@ -298,13 +301,13 @@ def render(models, experiments, output_dir, result_dir, calculation, state, run_
         context.bind(figure)
         try:
             return _render_figure(figure, ax, profile, context.font, profiles, styles, models, experiments,
-                output_dir, result_dir, calculation, state, run_dir, experiment_path)
+                output_dir, result_dir, calculation, state, run_dir, experiment_path, direct_inputs)
         finally:
             plt.close(figure)
 
 
 def _render_figure(figure, ax, profile, font, profiles, styles, models, experiments,
-                   output_dir, result_dir, calculation, state, run_dir, experiment_path):
+                   output_dir, result_dir, calculation, state, run_dir, experiment_path, direct_inputs):
     import matplotlib
     from matplotlib.ticker import FixedLocator, FuncFormatter, MultipleLocator
     from PIL import Image
@@ -351,6 +354,13 @@ def _render_figure(figure, ax, profile, font, profiles, styles, models, experime
     legend_labels = ax.get_legend_handles_labels()[1]
     ax.legend(loc="upper right", fontsize=12, handlelength=2.3, labelspacing=.32,
         borderaxespad=.55, frameon=False)
+    access = accessibility_record(encodings, backgrounds=["#FFFFFF"], background_scope="white axes; no fill")
+    if direct_inputs is not None:
+        from scripts.plotting.plot_meta import deliver_figure
+
+        return deliver_figure(figure, output_dir, profile, figure_id="kplus_piplus_freezeout_defaults",
+                              prescription_id=state.get("prescription_id") or state["git_head"],
+                              direct_inputs=direct_inputs, accessibility=access)
     outputs, quality = export_review_png(figure, output_dir / "kplus_piplus_freezeout_defaults", profile)
     color_path = output_dir / "kplus_piplus_freezeout_defaults.png"
     gray_path = output_dir / "kplus_piplus_freezeout_defaults_gray.png"
@@ -388,7 +398,7 @@ def _render_figure(figure, ax, profile, font, profiles, styles, models, experime
             "legend_layout_reason":"author preference for legends inside the same panel; geometry and curves checked",
             "color_route":"undecided_review","quality":quality,
             "placement_limits":placement_limits(quality,profile,outputs),
-            "accessibility":accessibility_record(encodings,backgrounds=["#FFFFFF"],background_scope="white axes; no fill"),
+            "accessibility":access,
             "connections":"straight segments between adjacent valid direct support only",
             "HADES_error_display":"marker only; pixel uncertainty is not an experimental error bar"},
         calculation_sha=state["git_head"], source_run_id=calculation["scan_identity"])
@@ -417,8 +427,18 @@ def main():
         help="metrics and caption; defaults to the same case under results/relaxtime/meson_density")
     parser.add_argument("--replace-draft", action="store_true",
         help="replace the unaccepted PNG draft in place; no directories or unrelated files are deleted")
+    parser.add_argument("--legacy-review", action="store_true", help="Produce historical PNG and comparison reports")
     args = parser.parse_args()
     output = args.output_dir.resolve()
+    if not (args.legacy_review or args.result_dir or args.reference_run_dir or args.replace_draft):
+        from scripts.plotting.plot_meta import direct_input_records
+
+        run_dir, experiment = args.run_dir.resolve(), args.experiment.resolve()
+        direct = direct_input_records([run_dir / "freezeout_ratios.csv", run_dir / "run.json", experiment])
+        models, calculation, state = load_calculation(run_dir, plot_only=True)
+        print(render(models, load_experiment(experiment), output, None, calculation, state,
+                     run_dir, experiment, direct_inputs=direct))
+        return
     result_dir = (args.result_dir or ROOT / "data/outputs/results/relaxtime/meson_density" / output.name).resolve()
     models, calculation, state = load_calculation(args.run_dir.resolve())
     experiments = load_experiment(args.experiment.resolve())

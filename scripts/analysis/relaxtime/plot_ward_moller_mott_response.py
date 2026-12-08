@@ -156,10 +156,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--legacy", action="store_true", help="Reproduce the historical manifest layout")
     args = parser.parse_args()
+    from scripts.plotting.plot_meta import deliver_figure, direct_input_records
+
+    paths = [args.data / name for name in ("local_slopes.csv", "scalar_curvature.csv", "numerical_manifest.json")]
+    direct = direct_input_records(paths) if not args.legacy else None
     record = frozen_inputs(args.data)
     profile = load_profile("candidate_aps_v2")
     fig, axes, series = render(args.data, record, profile)
+    access = accessibility_record([
+        {"value": "computed response", "color": CURVE, "noncolor_encoding": "solid"},
+        {"value": "threshold or analytic constant", "color": REFERENCE, "noncolor_encoding": "dashed"},
+    ], backgrounds=["#ffffff"], background_scope="opaque white panel backgrounds")
+    if not args.legacy:
+        try:
+            print(deliver_figure(fig, args.out, profile, figure_id=f"ward_moller_{STEM}",
+                                 prescription_id=record.get("prescription_id") or CORE,
+                                 direct_inputs=direct, accessibility=access))
+        finally:
+            plt.close(fig)
+        return
     args.out.mkdir(parents=True, exist_ok=False)
     outputs, quality = export_figure(fig, args.out / STEM, profile,
                                      formats=["png", "pdf"], intended_width_inches=6.75)
@@ -193,10 +210,7 @@ def main():
             "quality": quality, "placement_limits": placement_limits(quality, profile, outputs),
             "legend_policy": "declared_geometry_checked", "legend_placements": [], "legend_outside": True,
             "color_route": "color_print_and_online", "review_contract": "prd_review_v1",
-            "accessibility": accessibility_record([
-                {"value": "computed response", "color": CURVE, "noncolor_encoding": "solid"},
-                {"value": "threshold or analytic constant", "color": REFERENCE, "noncolor_encoding": "dashed"},
-            ], backgrounds=["#ffffff"], background_scope="opaque white panel backgrounds"),
+            "accessibility": access,
             "reference_lines": {"a": 0, "b": 0, "c": 0,
                                 "d": record["scalar_checks"]["analytic_limit_fm2"]},
             "display_secants": {m: value["display_secants"] for m, value in record["transport_checks"].items()},

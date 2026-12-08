@@ -95,7 +95,8 @@ def test_stage1_acceptance_to_vector_delivery(tmp_path, script, base_args, out_o
     with TemporaryDirectory(dir=tmp_path, prefix="stage1-") as scratch:
         root = Path(scratch)
         review_dir, vector_dir = root / "review", root / "vector"
-        _run(script, [*base_args, out_opt, review_dir, results_opt, root / "review-results"])
+        legacy = ["--legacy-review"] if "plot_ward_moller_manuscript.py" in script else []
+        _run(script, [*base_args, *legacy, out_opt, review_dir, results_opt, root / "review-results"])
         review_manifest = review_dir / "plot_manifest.json"
         assert b"\r" not in review_manifest.read_bytes()
         if script == C2:

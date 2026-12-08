@@ -1,27 +1,12 @@
 ---
 name: plotting-sop
-description: 使用 Julia_RelaxTime 的共享绘图工具从冻结结果制作、审阅和交付科研图像，按 figure_production_v2 校验来源、图面质量与交付阶段。
+description: 用 Julia_RelaxTime 的共享样式和数值来源生成或审阅论文图，单步交付 600 dpi PNG、矢量 PDF 和轻量 plot_meta.json。
 ---
 
 # 项目绘图 SOP
 
-执行[图像生产工作流程](../../../docs/guides/sop/workflows/figure_production.md)。
-该页维护输入资格、两阶段交付、尺寸/字体/图例要求与验收契约；本技能只组织执行。
+按[绘图 SOP](../../../docs/guides/sop/workflows/figure_production.md)核对直接数据、处方、失败点和显示变换。草图可在工作区快速迭代。
 
-1. 确定图族、冻结输入、显示变换、输出尺寸和用户已授权的交付阶段。新图使用
-   `candidate_aps_v2.toml`；具备 strict 输入资格时使用 `strict_aps_v2.toml`。
-2. 复用已有图族生成器，以及 `scripts/plotting/` 的样式、系列身份、manifest、
-   质量和交付 helper。接口见[公共样式 API](../../../docs/api/plotting/PlotStyle.md)。
-   显示变换写入 manifest；需要数值重算时按实际计算任务处理。
-3. 图像和唯一 `plot_manifest.json` 放在 `data/outputs/figures/`；数据、图注和
-   必需的交付记录放在 `data/outputs/results/`。多图 case 复用 bundle 的共享来源。
-   已接受的 case 使用新版本；临时失败或未接受的草稿可在确认无消费者后清理重试。
-4. 按 PNG 审阅与 PDF 交付契约推进。已有明确接受及交付授权时继续执行；
-   尚缺作者视觉判断时提交实际 PNG。作者接受记录绑定实际图件，后处理质量检查
-   不能代替科学输入资格。
-5. 运行 `validate_plot_artifact.py` 核对实际输出及来源。历史快照使用
-   `--snapshot --code-ref <full-sha>`。仅检查本批输入、图件和受影响的合同；
-   共享代码变化才运行对应公共测试，图族逻辑变化运行该图族测试。
-
-汇报图件位置、已完成阶段、验证结果及确实剩余的交付项。更新现有入口即可，
-不为每次重试另建状态说明、源码副本或清理回执。
+1. 复用对应图族和[公共样式 API](../../../docs/api/plotting/PlotStyle.md)。新入稿图用 `deliver_figure` 在单图目录一次导出 `fig.png`、`fig.pdf` 与 `plot_meta.json`，自动核对尺寸、字形、线宽、刻度、重叠、对比度和 PDF 实际内容。直接输入保存 CSV/JSON 与 SHA-256，物理选择写进图注。
+2. 看实际 PNG 核对图意与可读性；需要重验时运行 `validate_plot_artifact.py <plot_meta.json>`。变化仅涉及一张图时重做该图，由论文仓用 `sync_figures.py` 更新全部共用位置。
+3. 历史图包只读，按旧 `plot_manifest.json` 或 `--snapshot --code-ref <full-sha>` 复核。论文定稿资格看实际证据和作者决定；图件技术质检通过只证明交付质量。

@@ -96,6 +96,34 @@ def test_bundle_checks_each_output_and_declared_counts(tmp_path):
     assert any("sha256 mismatch" in error for error in validate_manifest(path, repo_root=tmp_path))
 
 
+def test_index_drift_does_not_require_resigning_legacy_bundle(tmp_path):
+    index, records = fixtures(tmp_path)
+    for name in ("numerical_manifest.json", "publication_clean_current.json", "promotion.json", "asset_registry.json"):
+        source = tmp_path / name
+        source.write_text('{"inventory": []}', encoding="utf-8")
+        for record in records:
+            record["inputs"].append(input_record(source, role="index", root=tmp_path))
+        source.write_text('{"inventory": ["unrelated.csv"]}', encoding="utf-8")
+    source = tmp_path / "actual_points.json"
+    source.write_text('{"points": [0, 1]}', encoding="utf-8")
+    for record in records:
+        record["inputs"].append(input_record(source, role="data", root=tmp_path))
+    path = tmp_path / "plot_manifest.json"
+    write_manifest(path, build_bundle(index, records))
+
+    notes = []
+    assert validate_manifest(path, repo_root=tmp_path, notes=notes) == []
+    assert len(set(notes)) == 4
+
+    source.write_text('{"points": [2, 3]}', encoding="utf-8")
+    (tmp_path / "promotion.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "numerical_manifest.json").unlink()
+    errors = "\n".join(validate_manifest(path, repo_root=tmp_path))
+    assert "sha256 mismatch for actual_points.json" in errors
+    assert "cannot read audit JSON numerical_manifest.json" in errors
+    assert "cannot read audit JSON promotion.json: JSON root must be an object" in errors
+
+
 def test_missing_per_figure_evidence_is_not_replaced_by_an_index(tmp_path):
     index, records = fixtures(tmp_path)
     bundle = build_bundle(index, records)

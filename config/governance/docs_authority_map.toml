@@ -100,7 +100,7 @@ status = "active"
 authoritative_for = ["paper_figure_production_contract", "figure_mode_style_profile_governance"]
 entrypoints = [
   "scripts/plotting/validate_plot_artifact.py",
-  "scripts/plotting/inventory_figure_assets.py",
+  "scripts/plotting/plot_meta.py",
 ]
 stable_entrypoints = [
   "scripts/plotting/validate_plot_artifact.py",
@@ -109,13 +109,10 @@ configs = [
   "config/plotting/candidate_aps_v2.toml",
   "config/plotting/strict_aps_v2.toml",
 ]
-last_verified = "2026-10-01"
+last_verified = "2026-12-08"
 verification_commands = [
-  "python -m pytest -q tests/scripts/python/test_plotting_contract.py",
-  "python -m pytest -q tests/scripts/python/test_plotting_quality.py",
-  "python -m pytest -q tests/scripts/python/test_plotting_asset_inventory.py",
-  "python scripts/plotting/inventory_figure_assets.py --root data/outputs/figures --registry docs/analysis/governance/figure_asset_registry_v1/asset_registry.json --candidates docs/analysis/governance/figure_asset_registry_v1/cleanup_candidates.csv",
-  "python scripts/plotting/validate_plot_artifact.py <path-to-plot_manifest.json>",
+  "python -m pytest -q tests/scripts/python/test_plotting_contract.py tests/scripts/python/test_plotting_quality.py tests/scripts/python/test_plot_meta.py",
+  "python scripts/plotting/validate_plot_artifact.py <path-to-plot_meta.json>",
   "julia --project=. scripts/dev/check_docs_consistency.jl",
   "julia --project=. scripts/dev/check_script_entrypoints.jl",
 ]

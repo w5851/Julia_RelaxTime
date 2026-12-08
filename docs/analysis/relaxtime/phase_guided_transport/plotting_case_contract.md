@@ -1,6 +1,6 @@
 # Phase-guided transport 绘图合同（v15 历史记录）
 
-> **历史文档，非当前图件规范。** 本页记录已退役的 `publication_clean_v15`（CM-frame）图层及其复现约束，仅用于解释和恢复该历史交付，不应作为当前论文图件的生成入口或验收标准。当前稿件采用 Ward/Møller 数值层与论文矢量交付包；当前选择、manifest 摘要和晋升状态以 [publication_clean_current.json](publication_clean_current.json) 为准，整体说明见[专题入口](README.md)。
+> **历史文档，非当前图件规范。** 本页记录已退役的 `publication_clean_v15`（CM-frame）图层及其复现约束，仅用于解释和恢复该历史交付，不应作为当前论文图件的生成入口或验收标准。当前稿件采用 Ward/Møller 数值层与论文矢量交付包；当前正文图源以论文仓 `figures_provenance.tsv` 为准；旧 [selector](publication_clean_current.json) 只供历史核对，数值来源见[专题入口](README.md)。
 
 本页后续关于 v15 的面板、输入行、图例、尺寸、字体和输出字节等内容均属于历史合同。公共绘图规则见[绘图 SOP](../../../guides/sop/workflows/figure_production.md)；历史交付的原始字节与冻结源码按其 manifest 和 Git 历史追溯，不在本页改写。
 

@@ -71,7 +71,7 @@ finally:
 `quality.actual_fonts` 逐份保留实际普通／数学字形的源文件、hash 与角色；
 字形高度继续从字体轮廓测量，字体解析成功不能代替 2 mm 检查或 PDF 嵌入检查。
 
-新图在 `rendering.series_styles` 写入 `registry.record(selected_ids)`，在
+历史 manifest 在 `rendering.series_styles` 写入 `registry.record(selected_ids)`，在
 `rendering.quality` 写入公共测量结果。`build_manifest` 自动将绑定字体放入
 `rendering.font`，拒绝与实测字体矛盾的声明；validator 核对实际字体文件及曲线
 artist 编码。新字体／身份字段在 PNG 与后续 PDF 阶段必须一致。
@@ -79,7 +79,14 @@ artist 编码。新字体／身份字段在 PNG 与后续 PDF 阶段必须一致
 缺少 `font_policy` 的历史 v2 配置副本可以读取其尺寸等合同字段；若要渲染这类旧图，
 使用对应冻结代码。现行 `style_context` 仍拒绝无显式策略的新渲染。
 
-## 接受记录引用多图包
+## 单图交付
+
+`plot_meta.direct_input_records(paths)` 捕获实际读取的 CSV/JSON SHA-256。将记录传给
+`plot_meta.deliver_figure(fig, out, profile, figure_id=..., prescription_id=..., direct_inputs=..., accessibility=...)`，
+一次导出 600 dpi PNG、矢量 PDF 和小于 10 KB 的 `plot_meta.json`。输出目录须是新目录，
+使用同一个 figure 测量和导出；输入或质量检查失败时不发布半成品。调试级字体及布局明细不入轻元数据。
+
+## 历史接受记录引用多图包
 
 `plot_delivery.validate_png_delivery` 的 `plot_png_acceptance_v1` 记录可以直接
 引用原始 `plot_manifest_bundle_v1`：`accepted_manifest` 绑定原包的文件哈希，

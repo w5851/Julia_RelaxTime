@@ -135,13 +135,42 @@ def main() -> None:
     parser.add_argument("--results", type=Path, required=True,
                         help="ward_moller_sphere case holding spectra.csv")
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--review-results-dir", type=Path, required=True,
-                        help="Case results directory for the frozen SOP snapshot (required: the "
-                             "snapshot must exist before the first PNG is written)")
+    parser.add_argument("--review-results-dir", type=Path, help="Companion directory for historical review")
+    parser.add_argument("--legacy-review", action="store_true", help="Produce the historical PNG review format")
     add_vector_arguments(parser, multiple=False)
     args = parser.parse_args()
+    if args.deliver_vector != bool(args.acceptance):
+        parser.error("--deliver-vector and --acceptance must be used together")
 
     out, meta = args.out.resolve(), args.results.resolve()
+    legacy = args.legacy_review or args.deliver_vector or args.review_results_dir is not None
+    if not legacy:
+        from scripts.plotting.plot_meta import deliver_figure, direct_input_records
+
+        numerical = json.loads((meta / "numerical_manifest.json").read_text(encoding="utf-8"))
+        source = meta / "spectra.csv"
+        direct = direct_input_records([source])
+        profile = load_profile("candidate_aps_v2")
+        palette = {**profile.data["palette"], "colors": [*COLORS, *profile.colors[3:]]}
+        profile = replace(profile, data={**profile.data, "palette": palette})
+        fig = render(slice_rows(source), profile)
+        try:
+            for artist in fig.findobj(match=Text):
+                artist.set_fontfamily("Times New Roman")
+                artist.set_math_fontfamily("stix")
+            fig.set_dpi(600)
+            access = accessibility_record([
+                {"value": "below pair threshold", "color": COLORS[0], "noncolor_encoding": "open circles"},
+                {"value": "above pair threshold", "color": COLORS[0], "noncolor_encoding": "filled circles"},
+            ], backgrounds=["#ffffff"], background_scope="opaque white axes")
+            print(deliver_figure(fig, out, profile, figure_id=STEM,
+                                 prescription_id=numerical.get("prescription_id") or numerical["calculation_sha"],
+                                 direct_inputs=direct, accessibility=access))
+        finally:
+            plt.close(fig)
+        return
+    if args.review_results_dir is None:
+        parser.error("the historical workflow requires --review-results-dir")
     results = args.review_results_dir.resolve()
     require_fresh_case(out, results)
     acceptance = None

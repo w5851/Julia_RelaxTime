@@ -67,16 +67,29 @@ def main():
         help="optional display-only experimental table; frozen scores and bands are unchanged")
     parser.add_argument("--replace-draft", action="store_true",
         help="replace the unaccepted PNG draft in place; no directories or unrelated files are deleted")
+    parser.add_argument("--legacy-review", action="store_true", help="Produce the historical PNG review format")
     args = parser.parse_args()
     source, output = args.summary_dir.resolve(), args.output_dir.resolve()
     results = ROOT / "data/outputs/results/relaxtime/meson_density" / output.name
-    for name, expected in json.loads((source / "checksums.json").read_text(encoding="utf-8")).items():
+    legacy = args.legacy_review or args.replace_draft
+    checksums = json.loads((source / "checksums.json").read_text(encoding="utf-8"))
+    data_files = ("summary.json", "screen_band.csv", "fine_curves.csv", "baseline_curves.csv")
+    for name in checksums if legacy else data_files:
+        expected = checksums[name]
         if sha256_file(source / name) != expected:
             raise ValueError(f"summary input changed: {name}")
     summary = json.loads((source / "summary.json").read_text(encoding="utf-8"))
     is_andronic = summary.get("family") == "andronic_logistic_rational_v1"
-    experiment_path, scoring_path, experiments = display_experiments(summary, args.experiment)
+    from scripts.plotting.plot_meta import deliver_figure, direct_input_records
+
+    scoring = retained_data_path(summary["experiment"]["path"])
+    display = args.experiment.resolve() if args.experiment is not None else scoring
     screen_path = retained_data_path(summary["screen_assessment"]["path"])
+    direct = None if legacy else direct_input_records([
+        *(source / name for name in data_files),
+        screen_path, display,
+    ])
+    experiment_path, scoring_path, experiments = display_experiments(summary, args.experiment)
     if sha256_file(screen_path) != summary["screen_assessment"]["sha256"]:
         raise ValueError("screening membership input changed")
     screen = json.loads(screen_path.read_text(encoding="utf-8"))
@@ -128,6 +141,23 @@ def main():
     title = "PNJL + GBU\nAndronic freezeout" if is_andronic else "PNJL + GBU\nChemical freezeout"
     ax.text(.026,.962,title,transform=ax.transAxes,va="top",fontsize=12)
     ax.legend(loc="upper right",fontsize=12,handlelength=2.3,labelspacing=.32,borderaxespad=.5,frameon=False)
+    encodings = [dict(value="sampled envelope",color="#595959",noncolor_encoding="dashed boundary"),
+        *([dict(value="near-best envelope",color="#0072B2",noncolor_encoding="hatched fill")] if near_count > 1 else []),
+        dict(value="best sampled",color="#0072B2",noncolor_encoding="solid"),
+        dict(value="Andronic",color="#A04800",noncolor_encoding="dashed"),
+        *[dict(value=g["name"],color=g["color"],
+            noncolor_encoding=f"{g['marker']}; {'filled' if g['filled'] else 'open'}") for g in groups]]
+    access = accessibility_record(encodings, backgrounds=["#FFFFFF", "#E8E8E8"],
+        background_scope="white axes and gray full envelope; dense blue hatching identifies the near-best envelope")
+    if direct is not None:
+        family = "andronic" if is_andronic else "polynomial"
+        try:
+            print(deliver_figure(figure, output, profile, figure_id=f"kplus_piplus_{family}_envelope",
+                                 prescription_id=summary.get("prescription_id") or summary["calculation_sha"],
+                                 direct_inputs=direct, accessibility=access))
+        finally:
+            plt.close(figure)
+        return
     labels = ax.get_legend_handles_labels()[1]
     prepare_review_directories(output, results, replace_draft=args.replace_draft)
     outputs, quality = export_review_png(figure, output / "kplus_piplus_parameter_envelope", profile)
@@ -153,12 +183,6 @@ def main():
         "Fine convergence was checked only on the selected curves, not uniformly over the full screening ensemble. "
         "Finite Bose window, no decay or rapidity-acceptance model. PNG review only.\n")
     (results / "caption.md").write_text(caption, encoding="utf-8")
-    encodings = [dict(value="sampled envelope",color="#595959",noncolor_encoding="dashed boundary"),
-        dict(value="near-best envelope",color="#0072B2",noncolor_encoding="hatched fill"),
-        dict(value="best sampled",color="#0072B2",noncolor_encoding="solid"),
-        dict(value="Andronic",color="#A04800",noncolor_encoding="dashed"),
-        *[dict(value=g["name"],color=g["color"],
-            noncolor_encoding=f"{g['marker']}; {'filled' if g['filled'] else 'open'}") for g in groups]]
     manifest = build_manifest(asset_id="meson_freezeout_"+("andronic_" if is_andronic else "")+"parameter_envelope_20261018",figure_family="charged_meson_freezeout",
         case_slug=output.name,figure_mode="audit",semantic_status="cross_literature_parameter_exploration",
         style_profile=profile.profile_id,publication_scope="internal_review",
@@ -206,7 +230,7 @@ def main():
             legend_placements=[dict(legend_index=0,host_axes_index=0,title="",labels=labels,placement="in_axes",location="upper right",scope="bands, curves and experiments")],
             legend_layout_reason="author requests legends inside one panel; upper-right whitespace retained",
             color_route="undecided_review",quality=quality,placement_limits=placement_limits(quality,profile,outputs),
-            accessibility=accessibility_record(encodings,backgrounds=["#FFFFFF","#E8E8E8"],background_scope="white axes and gray full envelope; dense blue hatching on white identifies the near-best envelope"),
+            accessibility=access,
             connections="straight segments at existing direct support; no additional points"),
         calculation_sha=summary["calculation_sha"],source_run_id=summary["fine_inputs"][0]["scan_identity"])
     manifest.update(delivery_stage="png_review",manuscript_eligible=False,current_publication_layer=False,

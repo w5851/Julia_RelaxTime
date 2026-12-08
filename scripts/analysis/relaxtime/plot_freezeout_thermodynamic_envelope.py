@@ -235,14 +235,19 @@ def _render_figure(args, figure, ax, profile, font):
     from scripts.plotting.publication_review import grayscale_review_record, write_sop_snapshot
 
     source, output = args.prepared_dir.resolve(), args.output_dir.resolve()
-    results = (args.results_dir or ROOT / "data/outputs/results/relaxtime/meson_density" / output.name).resolve()
-    require_fresh_case(output, results)
+    legacy = args.legacy_review or args.deliver_vector or args.results_dir is not None
+    results = (args.results_dir or ROOT / "data/outputs/results/relaxtime/meson_density" / output.name).resolve() if legacy else None
+    require_fresh_case(output, *([results] if results is not None else []))
     acceptance = (read_accepted_review(args.acceptance, root=ROOT, generator=Path(__file__))
                   if args.deliver_vector else None)
     checksums = checked_json(source / "checksums.json")
     for name, digest in checksums.items():
         if sha256_file(source / name) != digest:
             raise ValueError(f"prepared input changed: {name}")
+    from scripts.plotting.plot_meta import deliver_figure, direct_input_records
+
+    direct = (None if legacy else direct_input_records(source / name for name in
+              ("preparation.json", "thermodynamic_band.csv", "energy_anchors.csv")))
     meta = checked_json(source / "preparation.json")
     is_andronic = meta["optimized_family"] == ANDRONIC_FAMILY
     best_label = "Best Andronic" if is_andronic else "Best polynomial"
@@ -296,6 +301,17 @@ def _render_figure(args, figure, ax, profile, font):
     legend_title = r"Markers: $\sqrt{s_{NN}}=7.7\;\mathrm{GeV}$"
     ax.legend(loc="lower left",title=legend_title,title_fontsize=13,fontsize=12,handlelength=2.7,
         labelspacing=.4,borderaxespad=.6,frameon=False)
+    encodings = [dict(value="sampled band",color="#595959",noncolor_encoding="dashed boundary"),
+        dict(value="near-best band",color="#0072B2",noncolor_encoding="hatched fill"),
+        dict(value=best_label.lower(),color="#0072B2",noncolor_encoding="solid and circle"),
+        dict(value="Andronic default",color="#A04800",noncolor_encoding="dashed and square")]
+    access = accessibility_record(encodings,backgrounds=["#FFFFFF","#E8E8E8","#C6DEF0"],
+        background_scope="white axes and light band fills; dark boundaries and hatching carry band semantics")
+    if not legacy:
+        print(deliver_figure(figure, output, profile, figure_id=asset_id,
+                             prescription_id=meta.get("prescription_id") or meta["calculation_sha"],
+                             direct_inputs=direct, accessibility=access))
+        return
     labels = ax.get_legend_handles_labels()[1]
     results.mkdir(parents=True, exist_ok=True)
     stem = output / "chemical_freezeout_T_muB_band"
@@ -316,10 +332,6 @@ def _render_figure(args, figure, ax, profile, font):
         "The old Andronic K+ gate failure does not invalidate the analytic temperature parameterization; the original ratio gap is unchanged. "
         "Bands describe finite sampled parameters, not confidence intervals.\n")
     (results / "caption.md").write_text(caption, encoding="utf-8", newline="\n")
-    encodings = [dict(value="sampled band",color="#595959",noncolor_encoding="dashed boundary"),
-        dict(value="near-best band",color="#0072B2",noncolor_encoding="hatched fill"),
-        dict(value=best_label.lower(),color="#0072B2",noncolor_encoding="solid and circle"),
-        dict(value="Andronic default",color="#A04800",noncolor_encoding="dashed and square")]
     manifest = build_manifest(asset_id=asset_id, figure_family="charged_meson_freezeout",
         case_slug=output.name,figure_mode="audit",semantic_status="analytic_chemical_freezeout_parameter_envelope",
         style_profile=profile.profile_id,publication_scope="internal_review",
@@ -354,8 +366,7 @@ def _render_figure(args, figure, ax, profile, font):
                 placement="in_axes",location="lower left",scope="parameter bands, curve families and collision-energy positions")],
             legend_layout_reason="author requests in-panel legends; lower-left region is empty of curves",
             color_route=COLOR_ROUTE,quality=quality,placement_limits=placement_limits(quality,profile,outputs),
-            accessibility=accessibility_record(encodings,backgrounds=["#FFFFFF","#E8E8E8","#C6DEF0"],
-                background_scope="white axes and light band fills; dark boundaries and hatching carry band semantics"),
+            accessibility=access,
             connections="straight display segments between frozen direct analytic evaluations; no interpolation of ratio data"),
         calculation_sha=meta["calculation_sha"],source_run_id=meta["source_run_id"])
     manifest.update(delivery_stage="png_review",manuscript_eligible=False,current_publication_layer=False,
@@ -381,6 +392,7 @@ def main():
     plot.add_argument("--prepared-dir",type=Path,required=True)
     plot.add_argument("--output-dir",type=Path,required=True)
     plot.add_argument("--results-dir", type=Path, help="Companion case directory for the caption and SOP")
+    plot.add_argument("--legacy-review", action="store_true", help="Produce the historical PNG review format")
     add_vector_arguments(plot)
     args = parser.parse_args()
     if args.command == "prepare":

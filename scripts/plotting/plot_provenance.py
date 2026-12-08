@@ -11,6 +11,21 @@ import zipfile
 from typing import Any
 
 
+AUDIT_JSON_NAMES = {"numerical_manifest.json", "publication_clean_current.json",
+                    "promotion.json", "asset_registry.json"}
+
+
+def is_audit_json(record: dict[str, Any]) -> bool:
+    path = record.get("path")
+    if not isinstance(path, str):
+        return False
+    name = path.replace("\\", "/").rsplit("/", 1)[-1]
+    # The local-response figure consumes a stencil interval and reference value.
+    return name in AUDIT_JSON_NAMES and not (
+        name == "numerical_manifest.json" and record.get("role") == "frozen_numerical_input"
+    )
+
+
 def _artifact_relocations(root: Path) -> list[tuple[str, str]]:
     registry = root / "config/plotting/artifact_locations.toml"
     if not registry.is_file():

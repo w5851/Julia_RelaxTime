@@ -163,18 +163,20 @@ sh scripts/dev/run_with_sysimage.sh scripts/models/run_unified_scan.jl scan tmu 
 | 输运扫描 | `scripts/relaxtime/run_gap_transport_scan.jl` | `run_with_sysimage.ps1` | `run_with_sysimage.sh` |
 | 服务器入口 | `scripts/server/server_full.jl` | `run_with_sysimage.ps1` | `run_with_sysimage.sh` |
 
+未指定输出时，统一扫描、`research` 相图、gap/phase-guided 输运与 RelaxTime 编排使用独立工作目录（`JRT_WORKING_ROOT`，默认 `data/outputs/working/`），并生成 `run_meta.json`。相图正式生产或显式参考晋升、各入口显式输出继续使用各自约定。
+
 ### 论文级绘图合同工具
 
 - [scripts/plotting/validate_plot_artifact.py](../../../scripts/plotting/validate_plot_artifact.py)
-  - 单图或多图总 `plot_manifest.json` 的稳定验证入口；多图包展开 `shared + figures[].record` 后逐记录检查输入/输出 hash、单位、support/mask 和 strict gate；APS v2 还核验实际物理尺寸、有效 DPI、PDF 矢量内容/字体嵌入、最终字形高度、四侧刻度和文字/图例布局
+  - 验证单图 `plot_meta.json` 的直接输入、PNG/PDF 字节和技术质量。历史单图和多图 `plot_manifest.json` 继续兼容。
 - `scripts/plotting/inventory_figure_assets.py`
-  - 只读盘点 Git 已跟踪 PNG/PDF/SVG，生成 registry 和人工审核候选；默认不包含未跟踪 C1/C2/pilot，也不提供删除/移动操作
+  - 按需盘点 Git 已跟踪图件，可输出临时报告。旧 registry 保留为历史清理记录。
 - `scripts/plotting/validate_plot_artifact.py <manifest> --font-sources <json>`
   - 仅在历史字体文件换址时提供“原路径→恢复路径”的JSON映射；仍检查原字节数、SHA-256及字体族。默认直接检查原路径。
 - `scripts/analysis/relaxtime/transport_delivery_archive.py pack|verify|restore --archive <zip> --receipt <json>`
   - 按显式文件清单校验已有输运交付归档；恢复目标必须不存在。本次旧图清理使用Git历史，不另建备份。
-> **历史说明（非当前生产入口）**：以下旧版生成器与渲染依赖仅用于理解或恢复已退役的 publication-clean/v15 图层；不得用于当前 Ward/Møller 论文图件的生成或晋升。当前图件选择入口、数值来源及交付状态以[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)和 `publication_clean_current.json` 为准。需要复核旧 v1–v15 图层时，应在独立 checkout 中恢复对应历史提交及参考包；不要将旧生成器重新加入稳定 CLI 白名单。
-- 详细规则见 [论文级绘图资产与生产 SOP](../sop/workflows/figure_production.md)
+> **历史说明（非当前生产入口）**：以下旧版生成器与渲染依赖仅用于理解或恢复已退役的 publication-clean/v15 图层；不得用于当前 Ward/Møller 论文图件的生成或晋升。当前数值来源见[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)，正文选图以论文仓 `My_Paper/figures_provenance.tsv` 为准。需要复核旧 v1–v15 图层时，应在独立 checkout 中恢复对应历史提交及参考包；不要将旧生成器重新加入稳定 CLI 白名单。
+- 详细规则见[论文级绘图 SOP](../sop/workflows/figure_production.md)；投稿证据归档见 [releases/README.md](../../../releases/README.md)。
 
 ### PNJL
 
@@ -278,9 +280,7 @@ powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scrip
   - 当前 canonical 口径：
     - mode a 固定 `mu_B = 0, 450, 900 MeV`
     - mode b 固定 `T = 120, 160, 200 MeV`
-  - 默认 canonical 输出根目录：
-    - `data/outputs/results/relaxtime/transport/phase_guided/mode_a_fixed_muB_phase_scaled/`
-    - `data/outputs/results/relaxtime/transport/phase_guided/mode_b_fixed_T_sparse_muB/`
+  - 日常扫描默认进入热数据区；已有正式 case 或断点续算时用 `--outdir <dir>` 指定。
   - `compute_bulk` 默认开启；如需更快的预览扫描，可显式传 `--no-compute-bulk`
   - 默认 `--sampling-profile thermal_weighted_v1` 将背景、A、τ 缓存和末端积分绑定。mode a 以旧 phase reference 为初始 bracket，按 profile 的热上限 25 fm⁻¹、`96/24` 节点重新求锚点；crossover 求凝聚温度导数峰，一阶区求两分支等 Ω。当前 profile 不接受 `reference_interpolation` 代替新背景锚定。
   - 一阶可能区每点都使用稳定多初值选优，continuation 只作为候选 seed。bulk 复用主扫描已解析的热力学节点和同一点 equilibrium；导数路径若跨支会显式失败。
@@ -288,14 +288,14 @@ powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scrip
   - 异常诊断仍可显式用 `--propagator-xi-policy isotropic`。默认传播子为 `match_thermo`；σ 缓存只支持 `thermal_weighted`，旧固定网格/扣除参数已退役。独立及联合资格、历史源码重放和当前验证入口见[输运采样指南](transport_sampling_qualification.md)。
   - GitHub Actions 手动入口 `Relaxtime Phase-Guided Transport Production` 默认 `run_tier=dry-run`；数值 tier 使用同一 profile，核对完整计算 SHA、实际配置、完整点集和 17 道预算。结果作为可审阅 artifact 上传，正式数据导入另行记录。
   - 高精度长任务应优先通过 action shard 触发：mode a 可用 `muB_list` + `alpha_t_list` 分片，mode b 可用 `t_list` + `muB_list` 分片，二者都可用 `xi_list` 缩小窗口，并用 `shard_label` 区分 artifact。workflow 会把扫描/绘图日志写入 result artifact；失败或取消时仍尽量上传 partial CSV、`failed_points.csv`、`channel_diagnostics.csv` 和日志，供本地合并与 convergence gate 使用。
-  - 当前已验收数据和图层以[统一状态说明](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)及[绘图专题入口](../../analysis/relaxtime/phase_guided_transport/README.md)为准：
+  - 既有数值批次及其变更见[历史计划](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)和[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)：
     - 原1819点完整网格：`data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_full_grid_v1/`。
     - 最新η加密正式数值1867点：`data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/full_rs_eta_augmented_20261029_v1/`。
-    - 历史正式图层v15：`data/outputs/figures/relaxtime/transport/phase_guided/publication_clean_v15_pdf/`，对应1867点，76份PDF直接引用已接受的76对PNG，作为历史接受记录保留。2026-11-21起审阅数据已切换至Ward/Møller结果（`data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/`）；正式图层入口与现行口径以[输运专题](../../analysis/relaxtime/phase_guided_transport/README.md)及`publication_clean_current.json`为准。
+    - 历史正式图层v15：`data/outputs/figures/relaxtime/transport/phase_guided/publication_clean_v15_pdf/`，对应1867点，76份PDF直接引用已接受的76对PNG，作为历史接受记录保留。2026-11-21起审阅数据已切换至Ward/Møller结果（`data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/`）；论文正文的现行图源以论文仓 `figures_provenance.tsv` 为准。
   - 旧`first_canonical` raw/收敛表、v1–v13图层和v14重复图件已退役；在独立checkout恢复提交`6a3d08663c845587ae457fbe1c90173e0e5dcc25`可复核历史结果。
-    当前 Ward/Møller 数值来源与论文矢量图件由专题入口和 `publication_clean_current.json` 选择；v14/v15 的旧渲染依赖已退役，相关验收与 Mott 机制材料仅按历史证据保留。
+    `publication_clean_current.json` 只保存历史选择。新图复用 Ward/Møller 单图入口。
 - [scripts/relaxtime/run_phase_guided_transport_plots.jl](../../../scripts/relaxtime/run_phase_guided_transport_plots.jl)
-  - canonical case 的 post-processing / plot-review wrapper
+  - 历史数值 case 的诊断或复现 wrapper；入稿图用 [Ward/Møller 单图生成器](../../../scripts/analysis/relaxtime/plot_ward_moller_manuscript.py)。
   - 图层正式落盘到 `data/outputs/figures/relaxtime/transport/phase_guided/<mode>/<case_name>/`
   - `fixed-muB-phase-scaled`：每个固定 `mu_B` 一张图，图内多条 `alpha_T`
   - `fixed-T-sparse-muB`：每个固定 `T` 一张图，图内多条 `mu_B`

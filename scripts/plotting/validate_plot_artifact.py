@@ -17,9 +17,10 @@ if str(_SCRIPT_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_SCRIPT_PROJECT_ROOT))
 
 from scripts.plotting.plot_manifest import MANIFEST_SCHEMA, PROJECT_ROOT
+from scripts.plotting.plot_meta import MAX_META_BYTES, SCHEMA as META_SCHEMA, validate_plot_meta
 from scripts.plotting.plot_style import ALLOWED_PROFILES, load_profile
 from scripts.plotting.plot_quality import inspect_export, placement_limits
-from scripts.plotting.plot_provenance import code_ref_for_manifest, read_manifest_record, resolve_artifact_path, validate_hash_record, validate_snapshot
+from scripts.plotting.plot_provenance import code_ref_for_manifest, is_audit_json, read_manifest_record, resolve_artifact_path, validate_hash_record, validate_snapshot
 from scripts.plotting.plot_bundle import BUNDLE_SCHEMA, expand_bundle
 from scripts.plotting.plot_accessibility import validate_accessibility
 from scripts.plotting.plot_delivery import validate_png_delivery
@@ -108,6 +109,33 @@ def _check_code_record(record: dict[str, Any], *, root: Path, label: str, notes:
             notes.append(f"{label} ({path}): code drifted since delivery; audit only, no failure")
 
 
+def _check_audit_json(record: dict[str, Any], *, root: Path, label: str, errors: list[str],
+                      notes: list[str], cache: dict) -> None:
+    """Validate the index record and JSON shape without pinning its live bytes."""
+    path, digest = record["path"], record.get("sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", digest):
+        errors.append(f"{label}.sha256 must be a 64-character hash")
+        return
+    size = record.get("bytes")
+    if "bytes" in record and (type(size) is not int or size < 0):
+        errors.append(f"{label}.bytes must be a non-negative integer")
+        return
+    key = ("audit_json", path)
+    if key not in cache:
+        try:
+            payload = _resolve_artifact_path(path, root).read_bytes()
+            if not isinstance(json.loads(payload), dict):
+                raise ValueError("JSON root must be an object")
+            cache[key] = (hashlib.sha256(payload).hexdigest(), len(payload))
+        except (OSError, ValueError) as exc:
+            cache[key] = str(exc)
+    result = cache[key]
+    if isinstance(result, str):
+        errors.append(f"{label} cannot read audit JSON {path}: {result}")
+    elif result[0] != digest.lower() or (size is not None and result[1] != size):
+        notes.append(f"{path}: index metadata drifted since delivery; audit only, no failure")
+
+
 def _check_png_dpi(path: Path, declared_dpi: Any, *, label: str, errors: list[str]) -> None:
     if declared_dpi is None:
         errors.append(f"{label}.dpi is required for PNG")
@@ -138,6 +166,10 @@ def validate_manifest(manifest_path: str | Path, *, repo_root: Path = PROJECT_RO
         return [f"cannot read manifest {manifest_path}: {exc}"]
     if not isinstance(manifest, dict):
         return ["manifest root must be a JSON object"]
+    if manifest.get("schema_version") == META_SCHEMA:
+        if path.stat().st_size >= MAX_META_BYTES:
+            return [f"plot_meta.json must be smaller than {MAX_META_BYTES} bytes"]
+        return validate_plot_meta(manifest, folder=path.parent, root=repo_root)
     reference = code_ref or code_ref_for_manifest(path, repo_root)
     if manifest.get("schema_version") == BUNDLE_SCHEMA:
         try:
@@ -150,7 +182,7 @@ def validate_manifest(manifest_path: str | Path, *, repo_root: Path = PROJECT_RO
         for entry, (_, record) in zip(manifest["figures"], pairs):
             if record.get("schema_version") == MANIFEST_SCHEMA:
                 issues = validate_manifest_record(record, repo_root=repo_root, code_ref=reference,
-                                                  hash_cache=hash_cache, font_sources=font_sources)
+                                                  hash_cache=hash_cache, font_sources=font_sources, notes=notes)
             elif record.get("delivery_stage") == "pdf_review_preflight":
                 issues = validate_review_companion(record, repo_root=repo_root, code_ref=reference)
             else:
@@ -177,6 +209,8 @@ def validate_manifest_record(manifest: dict[str, Any], *, repo_root: Path = PROJ
                              notes: list[str] | None = None) -> list[str]:
     """Validate a single record, whether standalone or expanded from a bundle."""
     errors: list[str] = []
+    notes = notes if notes is not None else []
+    hash_cache = hash_cache if hash_cache is not None else {}
     profile = None
 
     missing = sorted(REQUIRED_FIELDS - set(manifest))
@@ -210,7 +244,7 @@ def validate_manifest_record(manifest: dict[str, Any], *, repo_root: Path = PROJ
     historical_code_ref = code_ref or manifest.get("postprocess_sha") or manifest.get("git_commit")
     if isinstance(generator, dict):
         if is_code_input(generator):
-            _check_code_record(generator, root=repo_root, label="generator", notes=notes if notes is not None else [])
+            _check_code_record(generator, root=repo_root, label="generator", notes=notes)
         else:
             _check_hash_record(generator, root=repo_root, label="generator", errors=errors, code_ref=historical_code_ref, hash_cache=hash_cache)
     else:
@@ -227,8 +261,10 @@ def validate_manifest_record(manifest: dict[str, Any], *, repo_root: Path = PROJ
                 continue
             if not record.get("role"):
                 errors.append(f"{label}.role is required")
-            if is_code_input(record):
-                _check_code_record(record, root=repo_root, label=label, notes=notes if notes is not None else [])
+            if is_audit_json(record):
+                _check_audit_json(record, root=repo_root, label=label, errors=errors, notes=notes, cache=hash_cache)
+            elif is_code_input(record):
+                _check_code_record(record, root=repo_root, label=label, notes=notes)
             else:
                 _check_hash_record(record, root=repo_root, label=label, errors=errors, code_ref=historical_code_ref, hash_cache=hash_cache)
 
@@ -689,13 +725,16 @@ def main() -> int:
             parser.error(str(exc))
         if args.snapshot:
             parser.error("--font-sources applies to artifact validation, not --snapshot")
+    notes: list[str] = []
     if args.snapshot:
         if not args.code_ref:
             parser.error("--snapshot requires --code-ref")
         errors = validate_snapshot(args.manifest, root=args.repo_root.resolve(), code_ref=args.code_ref)
     else:
         errors = validate_manifest(args.manifest, repo_root=args.repo_root.resolve(), code_ref=args.code_ref,
-                                   font_sources=font_sources)
+                                   font_sources=font_sources, notes=notes)
+    for note in dict.fromkeys(notes):
+        print(f"[plot-validator] NOTE: {note}")
     if errors:
         print(f"[plot-validator] FAILED: {len(errors)} violation(s)")
         for error in errors:

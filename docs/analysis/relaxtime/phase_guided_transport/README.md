@@ -1,6 +1,19 @@
 # Phase-guided transport
 
-## 当前结果
+## 当前接口
+
+输运稿的实际选图及源路径维护于论文仓 `My_Paper/figures_provenance.tsv`。2026-12-03 的居中 Mott 机制与 π/K 谱已接入稿件，选图应与实际 TeX 一致。
+
+[publication_clean_current.json](publication_clean_current.json) 和
+[Ward/Møller promotion.json](../../../../data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/formal_promotion_v1/promotion.json)
+是冻结的历史选择和晋升记录，不随图件迭代维护；旧清单按原路径追溯。
+数值源说明见 [Ward/Møller 1867 点](../../../../data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/README.md)，
+附录窄窗见 [阈值复算](../../../../data/outputs/results/relaxtime/transport/mott_threshold/ward_moller_manuscript_20261121_v1/README.md)。
+
+## 旧流程记录（迁移前视角）
+
+以下为当时用词和恢复线索；当前论文选图以本页开头为准。
+
 
 2026-11-21 的输运稿审阅已改用
 [Ward/Møller 新结果](../../../../data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/README.md)：

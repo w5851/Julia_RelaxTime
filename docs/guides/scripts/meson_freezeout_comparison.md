@@ -95,20 +95,17 @@ python scripts/analysis/relaxtime/prepare_freezeout_experiment_data.py `
 python scripts/analysis/relaxtime/plot_freezeout_comparison.py `
   --run-dir data/outputs/results/relaxtime/meson_density/example_defaults_fine `
   --reference-run-dir data/outputs/results/relaxtime/meson_density/example_defaults_standard `
-  --output-dir data/outputs/figures/relaxtime/meson_density/example_defaults_png_review
+  --output-dir data/outputs/figures/relaxtime/meson_density/example_defaults_v3
 ```
 
 `--reference-run-dir` 可省略。提供时核对两批的源码、物理配置和积分支撑相同，
 逐点比较共同坐标的比值差，保留失败状态变化；新的细网格点不会增加实验评分权重。
 这检验分辨率变化下的排序稳定性，不代替尾部和端点极限验收。
 
-图像目录只保存彩色/灰度 PNG 与 `plot_manifest.json`。同名 `results` case 保存
+新图目录保存 `fig.png`、`fig.pdf` 与 `plot_meta.json`，可经论文仓的同步脚本拉取。历史格式才使用 `--legacy-review`。同名 `results` case 保存
 比较指标、逐点残差、可选的分辨率差异和图注；可用 `--result-dir`
 指定该目录。生成器和共享绘图代码按当前文件 hash 记录，不再为每次草稿重复保存源码。
-默认拒绝覆盖；两个 ratio 绘图入口可用 `--replace-draft` 原位更新 `png_review` 且
-`author_review=pending` 的未接受草稿。该选项只改写本次生成的图、图注、指标和 manifest，
-不删除目录或其他文件。交付为 `png_review`，图例位于同一子图内，
-不会自动更新论文的 current 图层。
+新图重跑用新目录。历史两阶段草稿的 `--replace-draft` 仅适用于旧入口。
 
 默认比值图固定 `cleymans2006` 为蓝色实线、`andronic2018` 为橙色虚线，子集／重排
 保持身份；未登记参数组须先显式添加样式，不能循环两套编码。比值与解析 T–muB
@@ -140,7 +137,7 @@ python scripts/analysis/relaxtime/summarize_freezeout_envelope.py `
 
 python scripts/analysis/relaxtime/plot_freezeout_envelope.py `
   --summary-dir NEW_SUMMARY_DIRECTORY `
-  --output-dir data/outputs/figures/relaxtime/meson_density/NEW_ENVELOPE_PNG_CASE
+  --output-dir data/outputs/figures/relaxtime/meson_density/NEW_ENVELOPE_V3_CASE
 ```
 
 汇总核对冻结批次及源码快照 hash、物理合同、选定参数与坐标，并将旧默认方案
@@ -154,7 +151,7 @@ python scripts/analysis/relaxtime/plot_freezeout_envelope.py `
 曲线完成 fine 核验而自动获得同等精度；两种带均没有统计置信度。
 数值汇总和已接受图件保留原版本；两个 ratio 入口的未接受 PNG 草稿可用上述 `--replace-draft` 原位更新。
 
-### 已接受图面的矢量导出
+### 2026-11-08 历史矢量交付的复现
 
 2026-11-08 作者接受的三张图已交付于
 `data/outputs/figures/relaxtime/meson_density/freezeout_experiment_20261108_vector/`。
@@ -169,7 +166,7 @@ python scripts/analysis/relaxtime/export_freezeout_pdf.py `
 ```
 
 接受记录使用 `plot_png_acceptance_v1`，绑定作者回复、PNG 和原 manifest 的 hash。
-新 case 仅保存三张 PDF 与一个 bundle manifest，引用原 PNG；不覆盖已接受 case。
+旧格式复现保存三张 PDF 与一个 bundle manifest，引用原 PNG。日常新图用上面的单步入口。
 导出验证包含物理尺寸、字体嵌入、矢量路径和两阶段一致性，不调用密度求解器。
 默认曲线能区为 2.35–5020 GeV，参数包络计算域为 4.87–200 GeV；九点选参能区为 7.7–200 GeV。
 
@@ -181,7 +178,7 @@ python scripts/analysis/relaxtime/plot_freezeout_thermodynamic_envelope.py prepa
 
 python scripts/analysis/relaxtime/plot_freezeout_thermodynamic_envelope.py render `
   --prepared-dir NEW_TMU_TABLE_DIRECTORY `
-  --output-dir data/outputs/figures/relaxtime/meson_density/NEW_TMU_PNG_CASE
+  --output-dir data/outputs/figures/relaxtime/meson_density/NEW_TMU_V3_CASE
 ```
 
 `prepare` 沿用冻结的完整/近最优成员，在共同 muB 处计算各条解析冻结线温度，
