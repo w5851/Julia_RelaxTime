@@ -156,7 +156,7 @@ julia --project=. scripts/models/run_unified_scan.jl scan tmu --model_kind=PNJL 
 julia --project=. scripts/models/run_unified_scan.jl scan magnetic --model_kind=PNJLMagnetic --solver_mode=fixed_mu --T_values=150 --mu_values=0 --eB_values=20000 --xi_values=0 --output_path=data/outputs/results/pnjl/scan/magnetic/selected.csv
 ```
 
-Full parameter examples and the sysimage wrappers for these entrypoints are in the [stable script entrypoints guide](../guides/scripts/README.md).
+Omit `--output_path` for a new working case and `run_meta.json`; set `JRT_WORKING_ROOT` to use external storage. Full parameter examples and the sysimage wrappers for these entrypoints are in the [stable script entrypoints guide](../guides/scripts/README.md).
 
 ## Governance and audit commands
 

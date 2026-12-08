@@ -1,5 +1,8 @@
 module GapTransportScanCLI
 
+include(joinpath(@__DIR__, "..", "utils", "working_runs.jl"))
+using .WorkingRuns: new_working_dir
+
 if !isdefined(Main, :TransportSamplingScanConfig)
     Base.include(Main, joinpath(@__DIR__, "transport_sampling_scan_config.jl"))
 end
@@ -46,7 +49,7 @@ function print_usage()
     println("Usage: julia --project=. scripts/relaxtime/run_gap_transport_scan.jl [options]\n")
     println("Options:")
     println("  --sampling-profile <name|path>  绑定背景、A、热权重缓存及末端积分（default thermal_weighted_v1）")
-    println("  --output <path>             输出 CSV (default data/outputs/results/relaxtime/scan/gap_transport_scan.csv)")
+    println("  --output <path>             输出 CSV；默认在 JRT_WORKING_ROOT 或 data/outputs/working 新建 case")
     println("  --channel-diagnostics-output <path>  可选：输出每点每通道的 τ^-1 贡献明细 CSV")
     println("  --failed-points-output <path>        可选：输出跳过失败点 sidecar CSV")
     println("  --provenance-dir <path>              可选：写入 run_manifest/effective_config 的目录（默认 output 同目录）")
@@ -77,10 +80,10 @@ function print_usage()
     println("  -h, --help                  显示帮助")
 end
 
-function parse_args(args::Vector{String})
+function parse_args(args::Vector{String}; report_working::Bool=false)
     Main.TransportSamplingScanConfig.reject_retired_sampling_flags(args)
     opts = Dict{Symbol,Any}(
-        :output => joinpath("data", "outputs", "results", "relaxtime", "scan", "gap_transport_scan.csv"),
+        :output => nothing,
         :channel_diagnostics_output => nothing,
         :failed_points_output => nothing,
         :provenance_dir => nothing,
@@ -230,7 +233,14 @@ function parse_args(args::Vector{String})
     mubstep > 0 || error("mubstep must be positive")
     opts[:max_iter] > 0 || throw(ArgumentError("--max-iter must be positive"))
 
-    return ScanOptions(
+    working = opts[:output] === nothing
+    if working
+        root = normpath(joinpath(@__DIR__, "..", ".."))
+        folder = new_working_dir(root, "relaxtime", "gap_transport")
+        opts[:output] = joinpath(folder, "scan.csv")
+        opts[:failed_points_output] === nothing && (opts[:failed_points_output] = joinpath(folder, "failed_points.csv"))
+    end
+    parsed = ScanOptions(
         String(opts[:output]),
         isnothing(opts[:channel_diagnostics_output]) ? nothing : String(opts[:channel_diagnostics_output]),
         isnothing(opts[:failed_points_output]) ? nothing : String(opts[:failed_points_output]),
@@ -263,6 +273,7 @@ function parse_args(args::Vector{String})
         Symbol(opts[:phase_reference_mode]),
         opts[:sampling_profile],
     )
+    return report_working ? (parsed, working) : parsed
 end
 
 end # module GapTransportScanCLI

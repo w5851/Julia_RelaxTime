@@ -35,7 +35,7 @@ The returned `PhasePipelineResult` contains the model kind, run ID, CEP result, 
 
 ## CLI
 
-`scripts/pnjl/calculate_phase_structure.jl` maps command-line configuration to `Models.run_phase_pipeline`. The unified CLI exposes the same route as `workflow phase` through `scripts/models/run_unified_scan.jl`.
+`scripts/pnjl/calculate_phase_structure.jl` maps command-line configuration to `Models.run_phase_pipeline`. The unified CLI exposes the same route as `workflow phase` through `scripts/models/run_unified_scan.jl`. Research CLI runs without an explicit destination default to a new case in the [working area](../../../guides/sop/common_scientific_run.md#10-输出目录与产物合同).
 
 ## Implementation
 

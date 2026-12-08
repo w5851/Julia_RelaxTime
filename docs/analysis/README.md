@@ -1,6 +1,6 @@
 # Analysis Artifact Index
 
-`docs/analysis` 保存可追溯的诊断分析、历史比较、研究过程和证据包。这里的文件不是统一的 production result root；每个带 `manifest.json`、`decision.json` 或 `AUDIT.md` 的目录都应按自身 provenance 和 verdict 解读。
+`docs/analysis` 新增 Markdown 结论和少量轻表；用链接指向原始网格、逐点数据、图和日志。大体积中间产物放热数据区；正式证据按[公共 SOP](../guides/sop/common_scientific_run.md)留存。已有证据包保持原路径和字节，按各自记录解读。
 
 整理已有结果、更新实验记录或留存文献复现结论时，遵循[科研分析与实验记录](governance/research_evidence.md)。
 

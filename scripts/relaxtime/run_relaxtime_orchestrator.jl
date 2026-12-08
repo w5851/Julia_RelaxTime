@@ -6,6 +6,9 @@ using Dates
 using JSON3
 using TOML
 
+include(joinpath(@__DIR__, "..", "utils", "working_runs.jl"))
+using .WorkingRuns
+
 const _REPO_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const _DEFAULT_RELAXTIME_CONFIG_PATH = joinpath(_REPO_ROOT, "config", "workflows", "relaxtime", "default.toml")
 const _RELAXTIME_ALIASES_PATH = joinpath(_REPO_ROOT, "config", "workflows", "relaxtime", "schema", "aliases_v1.toml")
@@ -232,7 +235,7 @@ function print_usage()
     println("Usage: julia --project=. scripts/relaxtime/run_relaxtime_orchestrator.jl <transport|cross-section> [options]")
     println("Options:")
     println("  --config <path>             Config path (default config/workflows/relaxtime/default.toml)")
-    println("  --outdir <path>             Output directory (default data/outputs/results/relaxtime/orchestrated/default)")
+    println("  --outdir <path>             Output directory (default new case in JRT_WORKING_ROOT or data/outputs/working)")
     println("  --resume                    Override resume=true")
     println("  --overwrite                 Override overwrite=true")
     println("  --fail-on-fallback          Reserve switch (recorded in manifest)")
@@ -247,7 +250,7 @@ function parse_args(args::Vector{String})
 
     opts = Dict{String,Any}(
         "config_path" => joinpath(_REPO_ROOT, "config", "workflows", "relaxtime", "default.toml"),
-        "outdir" => joinpath(_REPO_ROOT, "data", "outputs", "results", "relaxtime", "orchestrated", "default"),
+        "outdir" => nothing,
         "resume" => nothing,
         "overwrite" => nothing,
         "fail_on_fallback" => false,
@@ -287,18 +290,30 @@ function parse_args(args::Vector{String})
     return cmd, opts
 end
 
-function run_orchestrator(cmd::String, opts::Dict{String,Any})
+function run_orchestrator(cmd::String, opts::Dict{String,Any}; argv=String[])
     kind = cmd == "cross-section" ? :cross_section : Symbol(cmd)
+    working = opts["outdir"] === nothing
+    identity = working ? git_identity(_REPO_ROOT) : nothing
+    outdir = working ? new_working_dir(_REPO_ROOT, "relaxtime", "orchestrated", cmd) : String(opts["outdir"])
     result = run_orchestrator(kind;
-        config_path=String(opts["config_path"]), outdir=String(opts["outdir"]),
+        config_path=String(opts["config_path"]), outdir,
         processes=opts["processes"], resume=opts["resume"], overwrite=opts["overwrite"],
         fail_on_fallback=Bool(opts["fail_on_fallback"]))
+    # This entrypoint prepares the grids/config; it does not evaluate transport points.
+    if working
+        effective = JSON3.read(read(result.effective_config_path, String))
+        write_run_meta(joinpath(result.outdir, "run_meta.json"); identity, argv,
+            prescription_id="PNJL/orchestrator/$(cmd)/$(get(effective, :profile_name, "default"))",
+            effective_config=effective, failed_points_count=nothing, failed_points_source=nothing,
+            failure_scope="not_evaluated")
+    end
     println("[orchestrator] command=$(cmd) outdir=$(result.outdir) run_id=$(result.run_id)")
     return result
 end
 function main()
-    cmd, opts = parse_args(copy(ARGS))
-    run_orchestrator(cmd, opts)
+    argv = copy(ARGS)
+    cmd, opts = parse_args(argv)
+    run_orchestrator(cmd, opts; argv)
 end
 
 end # module

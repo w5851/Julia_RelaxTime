@@ -42,7 +42,7 @@ equilibrium -> A/B0 -> polarization -> propagator -> |M|^2
 
 ## 5. 输入配置及优先级
 
-`run_gap_transport_scan.jl` 以 CLI 选择扫描坐标，数值参数默认由 `config/models/pnjl/transport_sampling/thermal_weighted_v1.toml` 统一配置。与 profile 冲突的参数会被拒绝；有效参数写入 `effective_config.json` 和 `run_manifest.json`，数值源码和逐道预算另有 sampling sidecar。
+`run_gap_transport_scan.jl` 以 CLI 选择扫描坐标，数值参数默认由 `config/models/pnjl/transport_sampling/thermal_weighted_v1.toml` 统一配置。与 profile 冲突的参数会被拒绝；有效参数写入 `effective_config.json` 和 `run_manifest.json`，数值源码和逐道预算另有 sampling sidecar。未指定 `--output` 时，新 case 在热数据区生成，默认保留 `failed_points.csv` 及轻量 `run_meta.json`。
 
 与单点 workflow 相关的物理默认值仍可能来自 `config/physics/<profile>.toml`。正式 case 必须同时记录 physics profile、CLI argv 和 effective config，不能只依赖默认值的文字描述。
 

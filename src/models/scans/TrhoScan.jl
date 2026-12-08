@@ -449,7 +449,13 @@ function run_trho_scan(;
         skipped=stats[:skipped],
         weighted_plugin_enabled=hybrid_weighted_fallback,
         weighted_plugin_rescued=stats[:weighted_plugin_rescued],
-        output=output_path
+        output=output_path,
+        effective_config=(; model_kind, T_values, rho_values, xi_values, overwrite, resume,
+            p_num, t_num, reverse_rho, seed_policy, constraint_mode, asym_ud_ratio_target, asym_s_target,
+            continuation=continuation_mode, palc_options, reuse_temperature_anchor, semantic_mode,
+            hybrid_weighted_fallback, hybrid_weighted_max_seed_candidates,
+            solver_backend=_effective_solver_backend(solver_backend, model_kind; auto_pnjl_backend),
+            solver_options=Base.structdiff(solver_kwargs, (; work_telemetry))),
     )
 end
 

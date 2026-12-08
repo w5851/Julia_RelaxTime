@@ -4,9 +4,10 @@
 数据输出路径门禁（scripts/*.jl）
 
 目的：
-1) 禁止新增默认输出路径回流到根目录 outputs/results，统一要求 data/outputs/results 分层。
+1) 禁止新增默认输出路径回流到根目录 outputs/results。探索输出使用 working，正式数值使用 data/outputs/results。
 2) 禁止新增正式图像资产写入 data/outputs/results；图像应写入 data/outputs/figures。
-3) 禁止新增非图像/非 plot_manifest 资产写入 data/outputs/figures。
+3) 图件目录只接收图像和 plot_meta.json / 历史 plot_manifest.json。
+4) 热数据不入 Git；docs/analysis 新增内容只允许 Markdown 与不超过 1 MiB 的轻表。
 
 检查范围：
 - 默认 working tree vs HEAD
@@ -19,7 +20,7 @@
 3) 新增/复制/重命名 tracked 图像文件位于 `data/outputs/results/**.{png,svg,pdf}`。
    已验收的 immutable charged GBU v2 bundle 是唯一保留的哈希绑定历史包例外；
    新生产运行仍必须把图像写入 `data/outputs/figures/`。
-4) 新增/复制/重命名 tracked 非图像文件位于 `data/outputs/figures/**`，且不是 `plot_manifest.json`。
+4) 新增/复制/重命名 tracked 非图像文件位于 `data/outputs/figures/**`，且不是 `plot_meta.json` 或 `plot_manifest.json`。
 5) 归档策略（config/governance/data_archive_policy.toml）：新增/改名的 `data/outputs/**` 下 .zip
    必须登记在 retained_archives 或 pending_retirement；删除必须登记在 retired_archives；
    任何未被登记的 tracked .zip 都视为 violation（hard fail）；
@@ -83,7 +84,7 @@ function parse_guard_args(args::Vector{String})
 end
 
 function git_read_lines(root::String, args::Vector{String})
-    cmd = Cmd(["git", "-C", root, args...])
+    cmd = Cmd(["git", "-C", root, "-c", "core.quotepath=false", args...])
     out = read(cmd, String)
     return isempty(out) ? String[] : split(chomp(out), '\n')
 end
@@ -111,14 +112,14 @@ function target_changed_result_files(root::String, cfg::GuardConfig)
     return git_read_lines(root, args)
 end
 
-function target_changed_figure_files(root::String, cfg::GuardConfig)
+function target_changed_files(root::String, cfg::GuardConfig, scope::String; filter::String="ACMR")
     args = if cfg.mode === :staged
-        ["diff", "--cached", "--name-status", "--diff-filter=ACMR", "--", "data/outputs/figures"]
+        ["diff", "--cached", "--name-status", "--diff-filter=$(filter)", "--", scope]
     elseif cfg.mode === :range
         range = "$(cfg.base)...$(cfg.head)"
-        ["diff", "--name-status", "--diff-filter=ACMR", range, "--", "data/outputs/figures"]
+        ["diff", "--name-status", "--diff-filter=$(filter)", range, "--", scope]
     else
-        ["diff", "--name-status", "--diff-filter=ACMR", "HEAD", "--", "data/outputs/figures"]
+        ["diff", "--name-status", "--diff-filter=$(filter)", "HEAD", "--", scope]
     end
     return git_read_lines(root, args)
 end
@@ -161,7 +162,7 @@ end
 function is_allowed_figure_asset_path(path::AbstractString)
     normalized = normalize_path(path)
     startswith(normalized, "data/outputs/figures/") || return true
-    basename(normalized) == "plot_manifest.json" && return true
+    basename(normalized) in ("plot_meta.json", "plot_manifest.json") && return true
     ext = lowercase(splitext(normalized)[2])
     return ext in (".png", ".svg", ".pdf")
 end
@@ -219,12 +220,39 @@ end
 
 function collect_figure_asset_violations(root::String, cfg::GuardConfig)
     violations = String[]
-    for line in target_changed_figure_files(root, cfg)
+    for line in target_changed_files(root, cfg, "data/outputs/figures")
         path = changed_path_from_name_status(line)
         path === nothing && continue
         if !is_allowed_figure_asset_path(path)
             push!(violations, path)
         end
+    end
+    return violations
+end
+
+function collect_working_storage_violations(root::String, cfg::GuardConfig)
+    tracked = if cfg.mode === :range
+        git_read_lines(root, ["ls-tree", "-r", "--name-only", cfg.head, "--", "data/outputs/working"])
+    else
+        git_read_lines(root, ["ls-files", "--", "data/outputs/working"])
+    end
+    violations = ["$(path): working outputs must stay outside Git" for path in tracked]
+    # Retained evidence predates the current layout. Check new/moved assets only.
+    for line in target_changed_files(root, cfg, "docs/analysis"; filter="ACR")
+        path = changed_path_from_name_status(line)
+        path === nothing && continue
+        kind = lowercase(splitext(path)[2])
+        kind == ".md" && continue
+        if kind in (".csv", ".tsv", ".json")
+            size = if cfg.mode === :working
+                filesize(joinpath(root, path))
+            else
+                prefix = cfg.mode === :staged ? "" : cfg.head
+                parse(Int, only(git_read_lines(root, ["cat-file", "-s", "$(prefix):$(path)"])))
+            end
+            size <= 1024^2 && continue
+        end
+        push!(violations, "$(path): add Markdown or a small summary table; keep run data in the working area")
     end
     return violations
 end
@@ -441,6 +469,7 @@ function main()
     violations = collect_violations(root, cfg)
     figure_violations = collect_result_figure_violations(root, cfg)
     figure_asset_violations = collect_figure_asset_violations(root, cfg)
+    storage_violations = collect_working_storage_violations(root, cfg)
 
     policy = load_archive_policy(root)
     archive_violations = String[]
@@ -450,7 +479,7 @@ function main()
         archive_advisories = collect_archive_advisories(root, policy)
     end
 
-    if !isempty(violations) || !isempty(figure_violations) || !isempty(figure_asset_violations) || !isempty(archive_violations)
+    if any(v -> !isempty(v), (violations, figure_violations, figure_asset_violations, storage_violations, archive_violations))
         println("[data-output-path-guard] FAILED")
         if !isempty(violations)
             println("  Detected new outputs/results paths outside data/outputs/results:")
@@ -470,14 +499,17 @@ function main()
                 println("   - " * item)
             end
         end
+        for item in storage_violations
+            println("   - " * item)
+        end
         if !isempty(archive_violations)
             println("  Detected archive policy violations ($(ARCHIVE_POLICY_RELATIVE_PATH)):")
             for item in archive_violations
                 println("   - " * item)
             end
         end
-        println("  hint: use data/outputs/results/<domain>/<category>/... as default output path")
-        println("  hint: use data/outputs/figures/<domain>/<category>/... for PNG/SVG/PDF artifacts and plot_manifest.json only")
+        println("  hint: use data/outputs/working for exploration and data/outputs/results/<domain>/<category>/ for formal results")
+        println("  hint: use data/outputs/figures/<domain>/<category>/ for PNG/SVG/PDF, plot_meta.json and legacy plot_manifest.json")
         println("  hint: register archives in $(ARCHIVE_POLICY_RELATIVE_PATH); retired archives need a tombstone with git_blob")
         exit(1)
     end

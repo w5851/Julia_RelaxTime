@@ -339,7 +339,12 @@ function run_tmu_scan(;
         success=stats[:success],
         failure=stats[:failure],
         skipped=stats[:skipped],
-        output=output_path
+        output=output_path,
+        effective_config=(; model_kind, T_values, mu_values, xi_values, overwrite, resume,
+            p_num, t_num, use_phase_aware, bootstrap_multiseed, continuation=continuation_mode,
+            palc_options, reuse_temperature_anchor, semantic_mode,
+            solver_backend=_effective_solver_backend(solver_backend, model_kind; auto_pnjl_backend),
+            solver_options=solver_kwargs),
     )
 end
 

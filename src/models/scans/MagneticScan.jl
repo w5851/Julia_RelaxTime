@@ -431,6 +431,10 @@ function run_magnetic_scan(
         output=String(output_path),
         selected_output=String(output_path),
         candidates_output=String(candidate_path),
+        effective_config=(; model_kind, T_values, mu_values, eB_values, xi_values, overwrite, resume,
+            solver_mode, profile, physics_profile, magnetic_profile, p_num, t_num, pz_max, n_max,
+            cutoff_N, n_max_policy, thermal_tail_factor, n_max_floor, n_max_cap, method, fallback_method,
+            xtol, ftol, iterations, residual_norm_max, finite_difference_step, root_merge_tol, classify_stability),
     )
 end
 

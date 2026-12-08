@@ -203,3 +203,25 @@ end
     @test_throws ErrorException load_archive_policy(root)
     @test load_archive_policy(joinpath(root, "missing")) === nothing
 end
+
+@testset "New report assets exclude raw outputs" begin
+    root = init_repo()
+    paths = ("docs/analysis/说明.md", "docs/analysis/small.csv", "docs/analysis/raw.csv",
+             "docs/analysis/raw.png", "data/outputs/working/run/scan.csv",
+             "data/outputs/figures/new/plot_meta.json")
+    for rel in paths
+        path = joinpath(root, rel)
+        mkpath(dirname(path))
+        write(path, rel == "docs/analysis/raw.csv" ? repeat("x", 1024^2 + 1) : "x")
+    end
+    git_run(root, "add", "-A")
+    for cfg in (GuardConfig(:working, nothing, nothing), GuardConfig(:staged, nothing, nothing))
+        issues = collect_working_storage_violations(root, cfg)
+        @test length(issues) == 3
+        @test all(any(startswith(issue, rel) for issue in issues) for rel in paths[3:5])
+        @test isempty(collect_figure_asset_violations(root, cfg))
+    end
+    git_run(root, "commit", "-q", "-m", "temporary assets")
+    cfg = GuardConfig(:range, git_run(root, "rev-parse", "HEAD~1"), git_run(root, "rev-parse", "HEAD"))
+    @test length(collect_working_storage_violations(root, cfg)) == 3
+end

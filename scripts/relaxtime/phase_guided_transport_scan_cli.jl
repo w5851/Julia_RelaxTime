@@ -1,5 +1,8 @@
 module PhaseGuidedTransportScanCLI
 
+include(joinpath(@__DIR__, "..", "utils", "working_runs.jl"))
+using .WorkingRuns: new_working_dir
+
 if !isdefined(Main, :TransportSamplingScanConfig)
     Base.include(Main, joinpath(@__DIR__, "transport_sampling_scan_config.jl"))
 end
@@ -37,8 +40,8 @@ function print_usage(io::IO=stdout)
     println(io, "Options:")
     println(io, "  --sampling-profile <name|path>  绑定背景、A、热权重缓存及末端积分（default thermal_weighted_v1）")
     println(io, "  --mode <a|b|fixed-muB-phase-scaled|fixed-T-sparse-muB>  扫描模式（推荐使用描述性模式名）")
-    println(io, "  --outdir <dir>               输出目录（可选；默认写入 canonical results 路径）")
-    println(io, "  --case-name <name>           canonical case 名称（default manual_case）")
+    println(io, "  --outdir <dir>               输出目录（默认在工作区新建 case）")
+    println(io, "  --case-name <name>           输出记录中的 case 名称（default manual_case）")
     println(io, "  --xi-list v1,v2,...          连续 xi 采样列表（required）")
     println(io, "  --muB-list v1,v2,...         mode a/b 使用的离散 muB 列表（required）")
     println(io, "  --alphaT-list v1,v2,...      mode a 的 T/T_phase 倍率列表（default 1.0,1.1,1.2)")
@@ -74,7 +77,7 @@ function _parse_float_list(raw::AbstractString)
     return unique(sort(vals))
 end
 
-function parse_args(args::Vector{String})
+function parse_args(args::Vector{String}; report_working::Bool=false)
     Main.TransportSamplingScanConfig.reject_retired_sampling_flags(args)
     opts = Dict{Symbol,Any}(
         :mode => nothing,
@@ -209,11 +212,11 @@ function parse_args(args::Vector{String})
 
     mode_dir = mode == :mode_a_fixed_muB_phase_scaled ? "mode_a_fixed_muB_phase_scaled" : "mode_b_fixed_T_sparse_muB"
     case_name = isempty(strip(String(opts[:case_name]))) ? "manual_case" : String(opts[:case_name])
-    outdir = isnothing(opts[:outdir]) ?
-        joinpath("data", "outputs", "results", "relaxtime", "transport", "phase_guided", mode_dir, case_name) :
-        String(opts[:outdir])
+    working = isnothing(opts[:outdir])
+    root = normpath(joinpath(@__DIR__, "..", ".."))
+    outdir = working ? new_working_dir(root, "relaxtime", "phase_guided", mode_dir) : String(opts[:outdir])
 
-    return PhaseGuidedScanOptions(
+    parsed = PhaseGuidedScanOptions(
         mode,
         outdir,
         case_name,
@@ -240,6 +243,7 @@ function parse_args(args::Vector{String})
         Symbol(opts[:phase_reference_mode]),
         opts[:sampling_profile],
     )
+    return report_working ? (parsed, working) : parsed
 end
 
 export PhaseGuidedScanOptions

@@ -678,7 +678,7 @@ def _c2_review_axis(name, label, unit, transform, limits):
 
 
 def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
-                            results_dir: Path = DEFAULT_C2_REVIEW_RESULTS,
+                            results_dir: Path | None = DEFAULT_C2_REVIEW_RESULTS,
                             source_root: Path = DEFAULT_PHASE_REFERENCE_ROOT,
                             acceptance_path: Path | None = None) -> None:
     """Render the C2 review or export the PDF matching an accepted review."""
@@ -696,6 +696,7 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
     from scripts.plotting.plot_manifest import (
         build_manifest, generator_record, input_record, runtime_record, write_manifest,
     )
+    from scripts.plotting.plot_meta import deliver_figure, direct_input_records
     from scripts.plotting.plot_quality import export_figure, placement_limits
     from scripts.plotting.plot_series import SeriesStyle, SeriesStyleRegistry
     from scripts.plotting.plot_style import configure_axis_ticks, load_profile
@@ -704,7 +705,8 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
     )
     from scripts.plotting.validate_plot_artifact import validate_manifest
 
-    output_dir, results_dir = _Path(output_dir), _Path(results_dir)
+    output_dir = _Path(output_dir)
+    results_dir = _Path(results_dir) if results_dir is not None else None
 
     def _repo_relative(path: _Path) -> str:
         try:
@@ -720,7 +722,7 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
             ("first_order", "-", ""), ("crossover", "--", ""), ("endpoint", "None", marker))
     ))
     styles = {style.series_id: style for style in registry.styles}
-    require_fresh_case(output_dir, results_dir)
+    require_fresh_case(output_dir, *([results_dir] if results_dir is not None else []))
     asset_id = "pnjl.transport.phase.native_issue130_c2"
     acceptance = None
     if acceptance_path is not None:
@@ -728,16 +730,26 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
         if acceptance.record["asset_id"] != asset_id:
             raise ValueError("acceptance must select the C2 phase figure")
     rows, sources, meta = load_c2_review_sources(source_root, _C2_REVIEW_XI)
-    sop = write_sop_snapshot(results_dir)
-    inputs = [input_record(path, role=role) for path, role in (
-        *sources, (profile.path, "APS plot profile"), (sop, "production figure SOP snapshot, LF as in Git"),
-        (PROJECT_ROOT / "scripts/pnjl/phase_reference_adapter.py", "accepted C2 row and density adapter"),
-    )]
-    inputs.extend(input_record(PROJECT_ROOT / f"scripts/plotting/{helper}.py", role="plotting helper")
-                  for helper in ("plot_style", "plot_series", "plot_quality", "plot_accessibility", "plot_manifest",
-                                 "plot_provenance", "publication_review", "plot_bundle", "plot_delivery",
-                                 "review_vector_delivery", "validate_plot_artifact"))
-    output_dir.mkdir(parents=True, exist_ok=True)
+    access = accessibility_record(
+        [dict(value=str(v), color=palette[i], noncolor_encoding=f"endpoint marker {_C2_REVIEW_MARKERS[i]}")
+         for i, v in enumerate(_C2_REVIEW_XI)],
+        backgrounds=["#ffffff"], background_scope="white axes")
+    if results_dir is None:
+        direct = direct_input_records(path for path, _ in sources if path.suffix == ".csv")
+        if {item["sha256"] for item in direct} != {meta["tables"][k]["output"]["sha256"]
+                                                  for k in ("boundary", "crossover", "cep")}:
+            raise ValueError("C2 data changed during selection")
+    else:
+        sop = write_sop_snapshot(results_dir)
+        inputs = [input_record(path, role=role) for path, role in (
+            *sources, (profile.path, "APS plot profile"), (sop, "production figure SOP snapshot, LF as in Git"),
+            (PROJECT_ROOT / "scripts/pnjl/phase_reference_adapter.py", "accepted C2 row and density adapter"),
+        )]
+        inputs.extend(input_record(PROJECT_ROOT / f"scripts/plotting/{helper}.py", role="plotting helper")
+                      for helper in ("plot_style", "plot_series", "plot_quality", "plot_accessibility", "plot_manifest",
+                                     "plot_provenance", "publication_review", "plot_bundle", "plot_delivery",
+                                     "review_vector_delivery", "validate_plot_artifact"))
+        output_dir.mkdir(parents=True, exist_ok=True)
     series, landmarks, slices = [], [], []
     with figure_context(profile, compact=True) as ctx:
         fig, axes = plt.subplots(1, 2, figsize=_C2_REVIEW_SIZE, sharey=True)
@@ -786,7 +798,8 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
                     line, = axes[panel].plot(xx[chunk], yy[chunk], lw=1.2, **styles[style_id].plot_kwargs())
                     if not np.array_equal(line.get_xydata(), np.column_stack((xx[chunk], yy[chunk]))):
                         raise ValueError("rendered vertices differ from the selected native rows")
-                series.append(dict(
+                if results_dir is not None:
+                    series.append(dict(
                     series_id=series_id, style_ids=[style_id], state="native_C2", xi=xi, panel=panel,
                     support_rule="exact xi, native and certified; order by T for coexistence and quark mu for crossover",
                     mask_rule="no omitted vertices; break native Maxwell gaps over 2 MeV; view T >= 60 MeV",
@@ -831,6 +844,14 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
         line_types = ["First order", "Crossover"]
         axes[0].legend([Line2D([], [], ls=style, color="#383838", lw=1.2) for style in ("-", "--")],
                        line_types, loc="upper right", handlelength=1.35, **common)
+        if results_dir is None:
+            try:
+                print(deliver_figure(fig, output_dir, profile, figure_id=asset_id,
+                                     prescription_id=meta.get("prescription_id") or meta["calculation_sha"],
+                                     direct_inputs=direct, accessibility=access))
+            finally:
+                plt.close(fig)
+            return
         placements = [
             dict(legend_index=0, host_axes_index=0, title=cep_title, labels=list(_C2_REVIEW_LABELS),
                  placement="in_axes", location="lower left",
@@ -854,10 +875,7 @@ def render_c2_review_figure(*, output_dir: Path = DEFAULT_C2_REVIEW_OUTPUT,
                      size_override_reason="two side-by-side phase planes with in-panel keys", quality=quality,
                      series_styles=register_shared_series_styles(series, registry),
                      color_route=COLOR_ROUTE,
-                     accessibility=accessibility_record(
-                         [dict(value=str(v), color=palette[i], noncolor_encoding=f"endpoint marker {_C2_REVIEW_MARKERS[i]}")
-                          for i, v in enumerate(_C2_REVIEW_XI)],
-                         backgrounds=["#ffffff"], background_scope="white axes"),
+                     accessibility=access,
                      legend_policy="declared_geometry_checked", legend_outside=False,
                      legend_placements=placements,
                      composite_style_reference="Times/STIX, 13 pt axis labels, 11 pt ticks/keys, 1.2 pt curves",
@@ -943,7 +961,7 @@ def main() -> None:
     parser.add_argument("--no-crossover", action="store_true",
                        help="Don't plot crossover lines")
     parser.add_argument("--review-c2", action="store_true",
-                       help="Render the accepted C2 review figure with an SOP manifest instead of a quick plot")
+                       help="Render the C2 manuscript figure (supply --results-dir for the historical review format)")
     parser.add_argument("--results-dir", type=Path, default=None,
                        help="Metadata directory used by --review-c2 (must accompany --output-dir)")
     
@@ -969,11 +987,11 @@ def main() -> None:
             ignored.append("--no-spinodal/--no-crossover")
         if ignored:
             parser.error("--review-c2 does not accept " + ", ".join(ignored))
-        if (args.output_dir is None) != (args.results_dir is None):
-            parser.error("--review-c2 requires --output-dir and --results-dir together")
+        if args.output_dir is None:
+            parser.error("--review-c2 requires a fresh --output-dir")
         render_c2_review_figure(
-            output_dir=(args.output_dir or DEFAULT_C2_REVIEW_OUTPUT).resolve(),
-            results_dir=(args.results_dir or DEFAULT_C2_REVIEW_RESULTS).resolve(),
+            output_dir=args.output_dir.resolve(),
+            results_dir=args.results_dir.resolve() if args.results_dir is not None else None,
             source_root=(args.phase_reference_root or DEFAULT_PHASE_REFERENCE_ROOT),
             acceptance_path=args.acceptance,
         )

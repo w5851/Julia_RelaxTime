@@ -10,6 +10,8 @@ include(joinpath(PROJECT_ROOT, "scripts", "relaxtime", "phase_guided_transport_s
 include(joinpath(PROJECT_ROOT, "scripts", "relaxtime", "phase_guided_transport_scan_plan.jl"))
 include(joinpath(PROJECT_ROOT, "scripts", "relaxtime", "phase_guided_transport_scan_assets.jl"))
 
+using JSON3
+
 const PhaseGuidedCLI = PhaseGuidedTransportScanCLI
 const PhaseGuidedPlan = PhaseGuidedTransportScanPlan
 const PhaseGuidedAssets = PhaseGuidedTransportScanAssets
@@ -73,9 +75,9 @@ end
 function run_phase_guided_scan(opts::PhaseGuidedCLI.PhaseGuidedScanOptions, ctx;
     phase_reference=nothing,
     phase_reference_mode::Symbol=:runtime,
+    figure_dir::AbstractString=_default_figure_dir(opts),
 )
     paths = _default_output_paths(opts)
-    figure_dir = _default_figure_dir(opts)
     mkpath(opts.outdir)
 
     scan_opts = _build_runtime_scan_opts(paths.result_csv, opts)
@@ -204,14 +206,27 @@ function run_phase_guided_scan(opts::PhaseGuidedCLI.PhaseGuidedScanOptions, ctx;
     return plan
 end
 
-function main()
-    opts = PhaseGuidedCLI.parse_args(copy(ARGS))
-    ctx = Main.ProvenanceMetadata.new_run_context("scripts/relaxtime/run_phase_guided_transport_scan.jl", copy(ARGS))
+function main(argv=copy(ARGS))
+    opts, working = PhaseGuidedCLI.parse_args(argv; report_working=true)
+    identity = working ? PhaseGuidedCLI.WorkingRuns.git_identity(PROJECT_ROOT) : nothing
+    ctx = Main.ProvenanceMetadata.new_run_context("scripts/relaxtime/run_phase_guided_transport_scan.jl", argv)
     phase_reference = Main._load_runtime_phase_reference(opts)
-    run_phase_guided_scan(opts, ctx;
+    plan = run_phase_guided_scan(opts, ctx;
         phase_reference=phase_reference,
         phase_reference_mode=opts.phase_reference_mode,
+        figure_dir=working ? joinpath(opts.outdir, "figures") : _default_figure_dir(opts),
     )
+    if working
+        paths = _default_output_paths(opts)
+        cfg = JSON3.read(read(paths.effective_config, String))["options"]
+        summary = JSON3.read(read(joinpath(opts.outdir, "run_manifest.json"), String))["summary"]
+        PhaseGuidedCLI.WorkingRuns.write_run_meta(joinpath(opts.outdir, "run_meta.json"); identity, argv,
+            prescription_id="PNJL/$(opts.mode)/$(cfg.sampling_profile.id)/$(opts.propagator_xi_policy)",
+            effective_config=cfg, failed_points_count=get(summary, :error_count, nothing),
+            failed_points_source=opts.dry_run ? nothing : paths.failed_points,
+            failure_scope=opts.dry_run ? "not_evaluated" : "current_scan")
+    end
+    return plan
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

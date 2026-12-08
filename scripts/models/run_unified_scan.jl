@@ -15,6 +15,8 @@ Pkg.activate(PROJECT_ROOT)
 
 isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
 Base.include(@__MODULE__, joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
+include(joinpath(PROJECT_ROOT, "scripts", "utils", "working_runs.jl"))
+using .WorkingRuns
 
 function _parse_bool(raw::AbstractString, name::AbstractString)
     lowered = lowercase(strip(raw))
@@ -217,31 +219,39 @@ function _parse_magnetic_args(args::Vector{String})
     return kwargs
 end
 
-function _run_scan_tmu(args::Vector{String})
-    kwargs = _parse_tmu_args(args)
-    _assert_required_keys(kwargs, (:model_kind, :T_values, :mu_values, :xi_values, :output_path), "scan tmu")
-    stats = Models.run_scan_pipeline(:tmu; kwargs...)
-    println("[scan tmu] total=$(stats.total) success=$(stats.success) failure=$(stats.failure) skipped=$(stats.skipped)")
-    println("[scan tmu] output=$(stats.output)")
-    return nothing
-end
-
-function _run_scan_trho(args::Vector{String})
-    kwargs = _parse_trho_args(args)
-    _assert_required_keys(kwargs, (:model_kind, :T_values, :rho_values, :xi_values, :output_path), "scan trho")
-    stats = Models.run_scan_pipeline(:trho; kwargs...)
-    println("[scan trho] total=$(stats.total) success=$(stats.success) failure=$(stats.failure) skipped=$(stats.skipped)")
-    println("[scan trho] output=$(stats.output)")
-    return nothing
-end
-
-function _run_scan_magnetic(args::Vector{String})
-    kwargs = _parse_magnetic_args(args)
-    _assert_required_keys(kwargs, (:model_kind, :T_values, :mu_values, :eB_values, :xi_values, :output_path), "scan magnetic")
-    stats = Models.run_scan_pipeline(:magnetic; kwargs...)
-    println("[scan magnetic] total=$(stats.total) success=$(stats.success) failure=$(stats.failure) skipped=$(stats.skipped)")
-    println("[scan magnetic] selected_output=$(stats.selected_output)")
-    println("[scan magnetic] candidates_output=$(stats.candidates_output)")
+function _run_scan(kind::Symbol, args::Vector{String})
+    parser, coordinates = if kind === :tmu
+        _parse_tmu_args, (:mu_values,)
+    elseif kind === :trho
+        _parse_trho_args, (:rho_values,)
+    elseif kind === :magnetic
+        _parse_magnetic_args, (:mu_values, :eB_values)
+    else
+        throw(ArgumentError("unknown scan subcommand: $(kind); expected: tmu|trho|magnetic"))
+    end
+    kwargs = parser(args)
+    _assert_required_keys(kwargs, (:model_kind, :T_values, coordinates..., :xi_values), "scan $(kind)")
+    working = !haskey(kwargs, :output_path)
+    identity = working ? git_identity(PROJECT_ROOT) : nothing
+    if working
+        kwargs[:output_path] = joinpath(new_working_dir(PROJECT_ROOT, "scans", String(kind)), "scan.csv")
+    end
+    stats = Models.run_scan_pipeline(kind; kwargs...)
+    if working
+        cfg = stats.effective_config
+        definition = get(cfg, :constraint_mode, get(cfg, :solver_mode, :fixed_mu))
+        write_run_meta(joinpath(dirname(stats.output), "run_meta.json"); identity,
+            argv=["scan", String(kind), args...], prescription_id="$(cfg.model_kind)/$(kind)/$(definition)",
+            effective_config=cfg, failed_points_count=stats.failure,
+            failed_points_source=stats.output, failure_scope="current_scan")
+    end
+    println("[scan $(kind)] total=$(stats.total) success=$(stats.success) failure=$(stats.failure) skipped=$(stats.skipped)")
+    if kind === :magnetic
+        println("[scan magnetic] selected_output=$(stats.selected_output)")
+        println("[scan magnetic] candidates_output=$(stats.candidates_output)")
+    else
+        println("[scan $(kind)] output=$(stats.output)")
+    end
     return nothing
 end
 
@@ -258,6 +268,7 @@ function _usage()
     println("  julia --project=. scripts/models/run_unified_scan.jl scan trho [--key=value ...]")
     println("  julia --project=. scripts/models/run_unified_scan.jl scan magnetic [--key=value ...]")
     println("  julia --project=. scripts/models/run_unified_scan.jl workflow phase [--key=value ...]")
+    println("  Without --output_path, scans use a new case under JRT_WORKING_ROOT or data/outputs/working.")
 end
 
 function main(args=ARGS)
@@ -269,14 +280,7 @@ function main(args=ARGS)
     length(args) >= 2 || throw(ArgumentError("missing second-level subcommand"))
 
     if args[1] == "scan"
-        if args[2] == "tmu"
-            return _run_scan_tmu(args[3:end])
-        elseif args[2] == "trho"
-            return _run_scan_trho(args[3:end])
-        elseif args[2] == "magnetic"
-            return _run_scan_magnetic(args[3:end])
-        end
-        throw(ArgumentError("unknown scan subcommand: $(args[2]); expected: tmu|trho|magnetic"))
+        return _run_scan(Symbol(args[2]), args[3:end])
     elseif args[1] == "workflow"
         if args[2] == "phase"
             return _run_workflow_phase(args[3:end])

@@ -1,7 +1,7 @@
 """
 批量扫描 (T, μ) 网格，串联：各向异性 PNJL 平衡求解 → τ → RTA 输运系数。
 
-输出：CSV（默认 data/outputs/results/relaxtime/scan/gap_transport_scan.csv）
+输出：CSV（未传 --output 时写入热数据区的新 case）
 
 单位约定：
 - CLI 的温度/化学势默认使用 MeV（更符合扫描习惯）；脚本内部会换算到 fm⁻¹。
@@ -78,6 +78,7 @@ include(joinpath(PROJECT_ROOT, "scripts", "relaxtime", "gap_transport_scan_phase
 include(joinpath(PROJECT_ROOT, "scripts", "relaxtime", "gap_transport_scan_provenance.jl"))
 
 using .GapTransportScanCLI: ScanOptions, parse_args, print_usage
+using .GapTransportScanCLI.WorkingRuns: git_identity, write_run_meta
 using .GapTransportScanIO: write_channel_diagnostics_header_if_needed,
     write_failed_points_header_if_needed,
     write_failed_point_row!,
@@ -413,20 +414,30 @@ function run_scan(opts::ScanOptions, ctx::ProvenanceMetadata.RunContext;
         end
     end
 
-    write_scan_sidecars(provenance_dir, ctx, opts, stats_success, stats_error, stats_skipped;
+    sidecars = write_scan_sidecars(provenance_dir, ctx, opts, stats_success, stats_error, stats_skipped;
         phase_reference=phase_reference,muB_values=plan.muB_values)
 
     println("Scan finished. Output: $(opts.output)")
+    return sidecars
 end
 
 function main()
-    opts = parse_args(copy(ARGS))
-    ctx = ProvenanceMetadata.new_run_context("scripts/relaxtime/run_gap_transport_scan.jl", copy(ARGS))
+    argv = copy(ARGS)
+    opts, working = parse_args(argv; report_working=true)
+    identity = working ? git_identity(PROJECT_ROOT) : nothing
+    ctx = ProvenanceMetadata.new_run_context("scripts/relaxtime/run_gap_transport_scan.jl", argv)
     phase_reference = _load_runtime_phase_reference(opts)
-    run_scan(opts, ctx;
+    sidecars = run_scan(opts, ctx;
         phase_reference=phase_reference,
         phase_reference_mode=opts.phase_reference_mode,
     )
+    if working
+        profile_id = sidecars.effective_config["sampling_profile"].id
+        write_run_meta(joinpath(dirname(opts.output), "run_meta.json"); identity, argv,
+            prescription_id="PNJL/gap_transport/$(profile_id)/$(opts.propagator_xi_policy)",
+            effective_config=sidecars.effective_config, failed_points_count=sidecars.summary["error_count"],
+            failed_points_source=opts.failed_points_output, failure_scope="current_scan")
+    end
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__

@@ -73,7 +73,7 @@ meson mass / density 后处理。
 
 ## Scan pipeline
 
-`Models.run_scan_pipeline(kind; kwargs...)` 运行内置扫描并写出 run manifest。`kind` 支持 `:tmu`、`:trho` 与 `:magnetic`，返回值包含扫描统计、manifest 路径和诊断状态。需要更细的扫描配置时，直接使用 `Models.run_tmu_scan`、`Models.run_trho_scan` 或 `Models.run_magnetic_scan`。
+`Models.run_scan_pipeline(kind; kwargs...)` 运行内置扫描并写出 run manifest。`kind` 支持 `:tmu`、`:trho` 与 `:magnetic`，返回值包含扫描统计、扫描层已解析的 `effective_config`、manifest 路径和诊断状态。需要更细的扫描配置时，直接使用 `Models.run_tmu_scan`、`Models.run_trho_scan` 或 `Models.run_magnetic_scan`。
 
 Phase 计算通过 `Models.run_phase_pipeline` 或 `Models.run_production_phase_pipeline` 进入；执行细节见 [PhasePipeline.md](PhasePipeline.md)。RelaxTime 编排由 `scripts/relaxtime/run_relaxtime_orchestrator.jl` 直接完成。
 

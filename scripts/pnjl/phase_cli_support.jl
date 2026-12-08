@@ -4,6 +4,9 @@ using Dates
 using TOML
 using JSON3
 
+include(joinpath(@__DIR__, "..", "utils", "working_runs.jl"))
+using .WorkingRuns
+
 export PhaseCliConfig, parse_args, main
 
 const DEFAULT_PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
@@ -368,7 +371,7 @@ function _usage()
     println("  --rho_step=0.05        密度步长")
     println("  --profile=default      运行 profile")
     println("  --run_id=...           指定 run_id")
-    println("  --output_dir=...       指定输出目录（覆盖默认 processed 路径）")
+    println("  --output_dir=...       指定输出目录（research 默认新工作目录，production 保持 processed 路径）")
     println("  --solver_backend=models|auto")
     println("  --continuation=auto|legacy|single_pass|palc|natural")
     println("  --seed_policy=...      扫描初值策略")
@@ -664,6 +667,11 @@ parse_args(args) = parse_args(args, DEFAULT_PROJECT_ROOT)
 function main(models_module, project_root::AbstractString, args::Vector{String}=collect(String.(ARGS)))
     cfg = parse_args(args, project_root)
     cfg === nothing && return 0
+    working = cfg.mode === :research && cfg.output_dir === nothing && !cfg.promote_reference
+    identity = working ? git_identity(project_root) : nothing
+    if working
+        cfg.output_dir = new_working_dir(project_root, "phase")
+    end
 
     T_grid = collect(cfg.T_min:cfg.T_step:cfg.T_max)
     rho_grid = collect(cfg.rho_min:cfg.rho_step:cfg.rho_max)
@@ -744,6 +752,19 @@ function main(models_module, project_root::AbstractString, args::Vector{String}=
 
     output_root = isnothing(cfg.output_dir) ? dirname(result.artifact_paths["phase_summary"]) : cfg.output_dir
     manifest_path = _write_run_manifest(output_root, cfg, collect(String.(args)), result, project_root)
+    if working
+        cli_config = Dict{String,Any}()
+        for key in fieldnames(PhaseCliConfig)
+            value = getfield(cfg, key)
+            cli_config[string(key)] = value isa AbstractFloat && !isfinite(value) ? nothing : value
+        end
+        cli_config["run_id"] = result.run_id
+        write_run_meta(joinpath(output_root, "run_meta.json"); identity, argv=args,
+            prescription_id="$(cfg.model_kind)/phase/$(cfg.profile)",
+            effective_config=merge(cli_config, result.config_snapshot),
+            failed_points_count=get(result.diagnostics, "scan_failure", nothing),
+            failed_points_source=joinpath(output_root, "trho_scan.csv"), failure_scope="background_rho_scan")
+    end
 
     println("\n完成:")
     println("  run_id = $(result.run_id)")

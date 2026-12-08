@@ -5,6 +5,8 @@ on:
     paths:
       - "scripts/**"
       - "data/outputs/results/**"
+      - "data/outputs/working/**"
+      - "docs/analysis/**"
       - "config/governance/data_archive_policy.toml"
       - "tests/scripts/config/test_data_archive_policy.jl"
       - "data/outputs/figures/**"
@@ -17,6 +19,8 @@ on:
     paths:
       - "scripts/**"
       - "data/outputs/results/**"
+      - "data/outputs/working/**"
+      - "docs/analysis/**"
       - "config/governance/data_archive_policy.toml"
       - "tests/scripts/config/test_data_archive_policy.jl"
       - "data/outputs/figures/**"
@@ -39,14 +43,6 @@ jobs:
         uses: julia-actions/setup-julia@v2
         with:
           version: "1.12.5"
-
-      - name: Cache Julia artifacts
-        uses: julia-actions/cache@v2
-        with:
-          cache-name: julia-cache-data-output-path-guard
-
-      - name: Install dependencies
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'
 
       - name: Check data output path guard
         shell: bash
