@@ -44,8 +44,20 @@
     },
     {
       "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector/plot_manifest.json",
-      "plot_manifest_sha256": "8b6933ed7d3cc7faf0d297354e30b8e20b17d8fa9870953fa3491675ba0d3925",
+      "plot_manifest_sha256": "d255c8051e4abf74451026a317a44baebf2912b49024ee66f11791ebaaf56d0c",
       "kind": "bundle",
+      "manuscript_eligible": true
+    },
+    {
+      "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_vector/plot_manifest.json",
+      "plot_manifest_sha256": "faa06c7613a57d6e41687a5fd6c5a7e1975f6de988ba105c7a68da0e1de04c9e",
+      "kind": "single",
+      "manuscript_eligible": true
+    },
+    {
+      "plot_manifest": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_vector/plot_manifest.json",
+      "plot_manifest_sha256": "385afe0d0d841d46fa1b20808d8a54e7eae00f5e9da5cb1a0c7acce781545ad6",
+      "kind": "single",
       "manuscript_eligible": true
     }
   ],
@@ -64,5 +76,5 @@
     }
   },
   "permanent_red_line": "data/inputs/relaxtime/transport/frozen_v15_20261121/ 不随本次退役变动",
-  "updated_at_note": "2026-11-25 收官修复：r3 accepted_png.path 更正并重钉 author_review.record 后，图包 manifest 哈希已更新。"
+  "updated_at_note": "2026-12-08: the 2026-11-25 bundle lost its spectra and Mott figures to the 2026-12-03 stage3/stage4 packages, which are listed here as well."
 }

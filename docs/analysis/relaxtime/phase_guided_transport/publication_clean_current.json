@@ -1,7 +1,7 @@
 {
   "schema": "phase_guided_transport_publication_clean_current_v1",
   "status": "author_accepted_formal_layer",
-  "updated_at": "2026-11-25T08:21:17+00:00",
+  "updated_at": "2026-12-08T06:10:00+00:00",
   "layer_architecture": {
     "model": "two_tier_frozen_numerical_to_manuscript_vector",
     "publication_clean_layer_status": "abolished",
@@ -12,7 +12,7 @@
     "numerical_manifest": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/numerical_manifest.json",
     "numerical_manifest_sha256": "409480c09e900d95a875cdc849c31b002b36e60a052c4b4dc76e28c5706eec42",
     "promotion_record": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/formal_promotion_v1/promotion.json",
-    "promotion_record_sha256": "f2dac572cdccbe31170b0b0c0dc285af8d02326807c1a8306e757a781ea46012",
+    "promotion_record_sha256": "6930c86f2267c730ced7fb0a2da444beca1a9fae3426d8893cf59e1a867f2c2a",
     "profile": "ward_moller_sphere_v1",
     "relative_velocity_convention": "medium_moller",
     "calculation_sha": "2465c05d24d07c9c1c34949502e7243c4294bf15",
@@ -26,10 +26,10 @@
   "current_manuscript_figures": {
     "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261125_vector",
     "analysis_package": "data/outputs/results/relaxtime/transport/ward_moller/ward_moller_manuscript_20261125_vector",
-    "plot_manifest_sha256": "8b6933ed7d3cc7faf0d297354e30b8e20b17d8fa9870953fa3491675ba0d3925",
+    "plot_manifest_sha256": "d255c8051e4abf74451026a317a44baebf2912b49024ee66f11791ebaaf56d0c",
     "delivery_stage": "vector_delivery",
     "manuscript_eligible": true,
-    "scope": "5 manuscript transport figures (Fig. 2-6; pion_kaon_spectra shared with thesis Ch. 3)",
+    "scope": "3 remaining Ward/Moeller transport figures; the pion/kaon spectra and the Mott transport mechanism are delivered by the 2026-12-03 replacement packages listed below",
     "additional_packages": [
       {
         "figure_root": "data/outputs/figures/pnjl/phase_diagram/native_issue130_c2_20261125_vector",
@@ -51,6 +51,20 @@
         "delivery_stage": "vector_delivery",
         "manuscript_eligible": true,
         "scope": "Polynomial T-muB freezeout band (thesis Fig. 4.6 source)"
+      },
+      {
+        "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage3_vector",
+        "plot_manifest_sha256": "faa06c7613a57d6e41687a5fd6c5a7e1975f6de988ba105c7a68da0e1de04c9e",
+        "delivery_stage": "vector_delivery",
+        "manuscript_eligible": true,
+        "scope": "Mott transport mechanism (2026-12-03 centred-window render; replaces the retired 2026-11-25 figure)"
+      },
+      {
+        "figure_root": "data/outputs/figures/relaxtime/transport/phase_guided/ward_moller_manuscript_20261203_stage4_vector",
+        "plot_manifest_sha256": "385afe0d0d841d46fa1b20808d8a54e7eae00f5e9da5cb1a0c7acce781545ad6",
+        "delivery_stage": "vector_delivery",
+        "manuscript_eligible": true,
+        "scope": "pion/kaon spectra (2026-12-03 render with the corrected Mass axis label; replaces the retired 2026-11-25 figure)"
       }
     ]
   },

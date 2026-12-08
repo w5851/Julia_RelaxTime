@@ -153,8 +153,9 @@ def test_stage1_acceptance_to_vector_delivery(tmp_path, script, base_args, out_o
             mechanism = next(item for item in reviewed if item["asset_id"] == "ward_moller_mott_transport_mechanism")
             windows = {p["panel"]: p["window_display"] for p in mechanism["rendering"]["panel_specs"]
                        if "window_display" in p}
-            # The current frozen source contains the strange-channel correction in #365.
+            # The frozen source is the 2026-12-03 centred-window delivery (commit 9b6ca626),
+            # which carries the strange-channel correction from #365 as well.
             assert windows == {
-                "g": {"delta_tau_percent": "+1.62%", "delta_J_percent": "\u22122.38%", "sigma_change_percent": "\u22120.76%"},
-                "h": {"delta_tau_percent": "+1.40%", "delta_J_percent": "\u22121.35%", "sigma_change_percent": "+0.05%"},
+                "g": {"delta_tau_percent": "+1.97%", "delta_J_percent": "\u22122.25%", "sigma_change_percent": "\u22120.28%"},
+                "h": {"delta_tau_percent": "+1.64%", "delta_J_percent": "\u22121.39%", "sigma_change_percent": "+0.25%"},
             }

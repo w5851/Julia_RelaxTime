@@ -43,7 +43,7 @@ def test_pointer_declares_a_two_tier_formal_layer() -> None:
 def test_active_vector_packages_resolve() -> None:
     pointer = json.loads(POINTER.read_text(encoding="utf-8"))
     selected = _selected_packages(pointer)
-    assert len(selected) == 6
+    assert len(selected) == 8
     for package in selected:
         manifest = _manifest_path(package)
         assert manifest.is_file(), f"missing active vector manifest: {manifest}"
