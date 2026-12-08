@@ -1,6 +1,6 @@
 ---
 name: formal-production-artifact
-description: "组织 Julia_RelaxTime 正式数值产物的生产、既有候选产物的晋升或正式产物交付，选择专题 SOP、复核已有精度证据并完成本批结果验收。"
+description: "验收 Julia_RelaxTime 的正式数值产物，判断现有收敛证据能否复用，并在稿件定稿时归档实际使用的数值与证据。"
 disable-model-invocation: true
 ---
 

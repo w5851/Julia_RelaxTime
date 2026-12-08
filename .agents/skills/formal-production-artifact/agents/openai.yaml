@@ -1,4 +1,4 @@
 interface:
   display_name: "Formal Production Artifact"
-  short_description: "Produce or promote numerical artifacts using scoped evidence."
-  default_prompt: "Use $formal-production-artifact to assess reusable evidence, fill relevant gaps, and produce or promote this numerical artifact."
+  short_description: "Qualify numerical results and archive manuscript evidence."
+  default_prompt: "Use $formal-production-artifact to check whether the existing convergence evidence supports these results."

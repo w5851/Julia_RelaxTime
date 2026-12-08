@@ -43,7 +43,9 @@ Repository guidance for `Julia_RelaxTime`. Default user-facing language: Chinese
 | `benchmark/`, `scripts/perf/` | Performance comparisons/optional oracles and profiling |
 | `scripts/analysis/` | Research and diagnostic scripts |
 | `scripts/research_archive/` | Retained entrypoints for completed research studies |
-| `data/outputs/results/`, `data/outputs/figures/` | Numerical results/metadata and rendered figures |
+| `data/outputs/working/` or `JRT_WORKING_ROOT` | Local scans, large grids and diagnostic artifacts; ignored by Git |
+| `data/outputs/results/`, `data/outputs/figures/` | Retained numerical results and figure outputs |
+| `releases/` | Small manuscript release indexes; archived evidence lives outside Git |
 | `docs/api/`, `docs/guides/`, `docs/analysis/` | Public contracts, usage and scientific interpretation |
 | `docs/architecture/`, `docs/decisions/`, `docs/reference/` | Module topology, ADRs and reference material |
 | `docs/notes/`, `docs/superpowers/` | Retired read-only registers (`retired_readonly`; no new files, enforced by `check_active_docs_governance.jl`) |
@@ -56,7 +58,7 @@ Documentation placement (first match wins):
 - How to run a command, workflow or production/plotting SOP → `docs/guides/`.
 - A decision that should not be silently reversed → `docs/decisions/` (ADR).
 - Physics formula, literature mapping, units, capability ledger or long-lived numerical-method derivations → `docs/reference/`.
-- Diagnostics of one specific run or dataset → `docs/analysis/<domain>/<case>_analysis/`.
+- Findings from one run or dataset → Markdown and small summary tables in `docs/analysis/<domain>/<case>_analysis/`. Keep raw grids, image dumps and intermediate logs in the working area.
 - Engineering governance, active designs, backlog → `docs/dev/`.
 - Anything else (one-off plans, debugging notes) → keep it in the conversation, issue or PR.
 
@@ -71,6 +73,8 @@ Documentation placement (first match wins):
 
 - Check formulas, variables, units, implementation and actual evidence before writing a result or caption. Separate observations, conditional derivations and mechanism hypotheses.
 - Use [research evidence guidance](docs/analysis/governance/research_evidence.md) for retained studies, and the relevant production/plotting SOP for formal deliveries.
+- Follow the [science workflow](docs/guides/sop/common_scientific_run.md): explore in `working`, export one PNG/PDF pair with `plot_meta.json` per manuscript figure, and archive the cited data only when the manuscript is frozen. Always retain the effective configuration and failed point evidence.
+- The paper checkout selects figures in `My_Paper/figures_provenance.tsv`. Pull updates with its `sync_figures.py`. Keep legacy figure packages and their acceptance records intact.
 - Document numerical API units, domains, missing/error values and ordering; map HTTP requests to implemented handlers before describing availability.
 - Literature-to-implementation agents are available when explicitly requested; see [the protocol](docs/analysis/governance/literature_to_implementation_protocol.md). Citation/BibTeX curation belongs in the separately maintained paper repository (its `paper/bib` directory), not in this repository.
 
