@@ -9,6 +9,7 @@ export omega, omega_components, grand_potential, number_densities, model_pressur
 # Constrained equilibrium and continuation
 export FixedMu, FixedRho, FixedAsymmetricRho, FixedMuBConservedCharges, FixedEntropy, FixedSigma
 export solve, solve_multi, solve_constraint, SolverResult, SolverConvergence, solver_convergence_view
+export solve_weighted_block_fallback
 export NLsolveGapSolver, DefaultSeed, MultiSeed, HybridContinuitySeed
 export FixedMuPath, FixedRhoPath, FixedAsymmetricRhoPath, ConstraintTPath, solve_path, selected_path_results
 export NaturalContinuation, SeedContinuation, PALCContinuation, SingleSeedAnchor, EndpointAnchor
