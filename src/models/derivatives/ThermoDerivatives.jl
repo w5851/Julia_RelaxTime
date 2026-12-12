@@ -32,6 +32,7 @@ println(md2.d2M_dT2)  # ∂²M/∂T²
 module ThermoDerivatives
 
 using StaticArrays
+import ForwardDiff
 import ..Models
 using ..PNJLChiBTaylorDiff: build_taylor_base_context
 using ..PNJLChiBTaylorDiff: gap_series_parameter_direction, pressure_series_parameter_direction
@@ -551,47 +552,34 @@ function _thermo_derivatives_taylordiff(
     )
 end
 
-function _bulk_viscosity_coefficients_taylordiff(
-    T_fm::Real,
-    mu_fm::Real;
-    xi::Real,
-    p_num::Int,
-    t_num::Int,
-    model::Models.AbstractPNJLModel,
-    series_iterations::Union{Nothing, Int},
-    linear_solve::Symbol,
-    series_residual_tol::Real,
-    base_state,
-    base_masses,
-    base_mu_vec,
-    base_state_source::Symbol,
-    base_residual_tol::Real,
-    allow_local_polish::Bool,
-    polish_max_iterations::Int,
-    thermo_quadrature_kwargs::NamedTuple=(;),
-)
-    symmetric_mu = _symmetric_mu_vec(mu_fm)
-    if base_mu_vec !== nothing
-        supplied_mu = SVector{3, Float64}(Float64(base_mu_vec[1]), Float64(base_mu_vec[2]), Float64(base_mu_vec[3]))
-        supplied_mu == symmetric_mu || throw(ArgumentError("base_mu_vec is inconsistent with the symmetric quark chemical potential mu_fm"))
+# At a stationary state the pressure curvature along a direction v is
+# v' H v. Its field component solves J*dx = -P_xθ*dθ. The term P_x*x''
+# vanishes, so all three second-order series use the same two tangent solves.
+function _stationary_bulk_derivatives(ctx, tol)
+    point = SVector(ctx.x0..., ctx.T_fm, ctx.mu_vec[1])
+    function gradient_and_masses(y)
+        m = Models._pnjl_moments(ctx.model, y, SVector(y[7],y[7],y[7]), y[6],
+            ctx.xi, ctx.p_num, ctx.t_num, Val(true), ctx.thermo_quadrature_kwargs)
+        return SVector(m.gap..., m.entropy, sum(m.rho), m.masses...)
     end
+    base = gradient_and_masses(point)
+    jac = ForwardDiff.jacobian(gradient_and_masses, point)
+    rhs = -jac[1:5,6:7]
+    dx = ctx.factorization \ rhs
+    maximum(abs, ctx.J0*dx-rhs) <= tol || return nothing
+    vT = SVector{7}(dx[:,1]...,1.,0.)
+    vmu = SVector{7}(dx[:,2]...,0.,1.)
+    H = jac[StaticArrays.SOneTo(7),:]
+    curvature(v) = sum(v .* (H*v))
+    TT,mm = curvature(vT),curvature(vmu)
+    Tm = (curvature(vT+vmu)-TT-mm)/2
+    pd = (; P_T=base[6], P_mu=base[7], P_TT=TT, P_mumu=mm, P_Tmu=Tm)
+    mass_jac = jac[SVector(8,9,10),:]
+    md = (; masses=base[SVector(8,9,10)], dM_dT=mass_jac*vT, dM_dmu=mass_jac*vmu)
+    return pd,md
+end
 
-    context = build_taylor_base_context(
-        T_fm,
-        symmetric_mu;
-        xi=xi,
-        p_num=p_num,
-        t_num=t_num,
-        model=model,
-        base_state=base_state,
-        base_masses=base_masses,
-        base_state_source=base_state_source,
-        base_residual_tol=base_residual_tol,
-        allow_local_polish=allow_local_polish,
-        polish_max_iterations=polish_max_iterations,
-        thermo_quadrature_kwargs=thermo_quadrature_kwargs,
-    )
-
+function _bulk_series_derivatives(context,series_iterations,linear_solve,series_residual_tol)
     zero_mu = _zero_mu_direction()
     sym_mu = _symmetric_mu_direction()
     series_T = _bulk_direction_series_taylordiff(
@@ -644,6 +632,59 @@ function _bulk_viscosity_coefficients_taylordiff(
         dM_dmu=_extract_series_vector(series_mu.masses, 1),
     )
 
+    return pd,md
+end
+
+function _bulk_viscosity_coefficients_taylordiff(
+    T_fm::Real,
+    mu_fm::Real;
+    stationary::Bool,
+    xi::Real,
+    p_num::Int,
+    t_num::Int,
+    model::Models.AbstractPNJLModel,
+    series_iterations::Union{Nothing, Int},
+    linear_solve::Symbol,
+    series_residual_tol::Real,
+    base_state,
+    base_masses,
+    base_mu_vec,
+    base_state_source::Symbol,
+    base_residual_tol::Real,
+    allow_local_polish::Bool,
+    polish_max_iterations::Int,
+    thermo_quadrature_kwargs::NamedTuple=(;),
+)
+    symmetric_mu = _symmetric_mu_vec(mu_fm)
+    if base_mu_vec !== nothing
+        supplied_mu = SVector{3, Float64}(Float64(base_mu_vec[1]), Float64(base_mu_vec[2]), Float64(base_mu_vec[3]))
+        supplied_mu == symmetric_mu || throw(ArgumentError("base_mu_vec is inconsistent with the symmetric quark chemical potential mu_fm"))
+    end
+
+    context = build_taylor_base_context(
+        T_fm,
+        symmetric_mu;
+        xi=xi,
+        p_num=p_num,
+        t_num=t_num,
+        model=model,
+        base_state=base_state,
+        base_masses=base_masses,
+        base_state_source=base_state_source,
+        base_residual_tol=base_residual_tol,
+        allow_local_polish=allow_local_polish,
+        polish_max_iterations=polish_max_iterations,
+        thermo_quadrature_kwargs=thermo_quadrature_kwargs,
+    )
+
+    # Dropping P_x*x'' requires stationarity to roundoff. A residual that
+    # merely satisfies the nonlinear solve tolerance can still contribute
+    # at first order to the curvature, notably near coexistence.
+    stationary_tol = min(64eps(Float64),series_residual_tol)
+    direct = stationary && context.base_residual_norm <= stationary_tol ?
+        _stationary_bulk_derivatives(context,series_residual_tol) : nothing
+    pd,md = direct === nothing ?
+        _bulk_series_derivatives(context,series_iterations,linear_solve,series_residual_tol) : direct
     T_val = Float64(T_fm)
     s = pd.P_T
     n_B = pd.P_mu / 3
@@ -890,9 +931,13 @@ function bulk_viscosity_coefficients(T_fm::Real, mu_fm::Real;
     set_config(xi=xi, p_num=p_num, t_num=t_num)
     resolved_model, backend = _resolve_thermo_backend(model, derivative_backend)
     backend === :taylordiff || error("unreachable derivative backend: $backend")
+    stationary = derivative_backend === :auto && resolved_model isa Models.PNJLModel &&
+        series_iterations === nothing && linear_solve === :auto && isfinite(series_residual_tol) &&
+        get(thermo_quadrature_kwargs,:thermo_quadrature_policy,:tensor_gauss) === :tensor_gauss
     return _bulk_viscosity_coefficients_taylordiff(
         T_fm,
         mu_fm;
+        stationary,
         xi=xi,
         p_num=p_num,
         t_num=t_num,

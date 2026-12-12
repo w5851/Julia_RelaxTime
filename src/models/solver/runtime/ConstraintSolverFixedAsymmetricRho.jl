@@ -59,7 +59,7 @@ function _solve_constraint_fixedasymrho(
         t_num=t_num,
         model_kind=model_kind,
     )
-    joint_residual! = _instrument_fixedasymrho_residual(build_residual!(mode, joint_params), work_telemetry)
+    joint_residual! = _instrument_fixedasymrho_residual(Conditions._joint_solver_residual(mode, joint_params, model), work_telemetry)
 
     candidate_seeds = _fixedasymrho_inner_seeds(mode, T_fm, seed_guess, mu0; single_seed)
 

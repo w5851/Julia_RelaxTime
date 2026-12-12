@@ -64,6 +64,21 @@ end
     return nothing
 end
 
+function _trial_gap_residual(exact!, trial)
+    kw = exact!.kwargs
+    mu = normalize_mu_vec(exact!.mu_vec)
+    return (F,x) -> begin
+        m = _pnjl_moments(exact!.model, x, mu, exact!.T, kw.xi, kw.p_num,
+            kw.t_num, Val(false), kw, trial)
+        if _requires_tensor(m.gap)
+            exact!(F,x)
+        else
+            copyto!(F,-m.gap)
+        end
+        return nothing
+    end
+end
+
 @inline function _pnjl_multi_seeds()
     return seed_catalog(FixedMu(), Float64[])
 end
@@ -194,6 +209,9 @@ function gap_residual(
         _as_svec(x, Val(N))
     end
 
+    if _use_pnjl_moments(model, x_state, μ, T, xi, kwargs)
+        return -_pnjl_moments(model, x_state, μ, T, xi, p_num, t_num, Val(false), kwargs).gap
+    end
     omega_fn = GapOmegaFn{N, typeof(model), typeof(T), typeof(μ), typeof(residual_kwargs), typeof(xi)}(
         model,
         T,
@@ -379,7 +397,7 @@ end
 通用 5 维 PNJL 家族求解入口：调用 `gap_residual(model, x, T, mu_vec; ...)` 并用 NLsolve 求根。
 
 说明：
-- 默认 residual 为 ∇Ω=0（AD 梯度），NLsolve 的 Jacobian 策略由 `solver.jacobian` 控制。
+- 默认 residual 为 ∇Ω=0（正温 PNJL 张量网格采用解析热梯度），NLsolve 的 Jacobian 策略由 `solver.jacobian` 控制。
 - 当未提供 initial_guess 时，使用多种子策略（与 legacy MultiSeed 一致）：
   尝试多个初始猜测（含 Newton→Trust-Region 兜底），选择 Ω 最小的物理解。
 - 该方法作为"可用的通用实现"，更具体模型（例如 `PNJLModel`）可继续提供更专用的求解器。
@@ -407,6 +425,15 @@ function solve_gap(
         mu_vec,
         residual_kwargs,
     )
+
+    if model isa PNJLModel && s.jacobian === :forward && s.ftol < 1e-6 &&
+            eltype(normalize_mu_vec(mu_vec)) === Float64
+        trial = _trial_rule(model, T, get(kwargs,:xi,0.), get(kwargs,:p_num,64),
+            get(kwargs,:t_num,8), get(kwargs,:thermo_quadrature_policy,:tensor_gauss))
+        if trial !== nothing
+            residual! = _trial_gap_residual(residual!, trial)
+        end
+    end
 
     # 如果提供了 initial_guess，走单种子路径（与旧行为一致）
     if initial_guess !== nothing

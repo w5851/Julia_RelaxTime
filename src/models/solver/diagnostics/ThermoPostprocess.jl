@@ -31,6 +31,13 @@ function _compute_mode_thermo_quantities_impl(
         thermo_quadrature_atol=thermo_quadrature_atol,
         thermo_quadrature_maxevals=thermo_quadrature_maxevals,
     )
+    if length(x_state) == 5 && _use_pnjl_moments(model, x_state, mu_vec, T_fm, xi, quadrature_kwargs)
+        m = _pnjl_moments(model, x_state, mu_vec, T_fm, xi, p_num, t_num, Val(true), quadrature_kwargs)
+        rho_norm = sum(m.rho) / (3.0 * something(rho0_scale, 1.0))
+        energy = -m.pressure + sum(mu_vec .* m.rho) + T_fm * m.entropy
+        return (; pressure=m.pressure, omega=-m.pressure, rho_vec=m.rho, rho_norm,
+            entropy=m.entropy, energy, masses=m.masses)
+    end
     pressure = -omega(model, x_state, T_fm, mu_vec; p_num=p_num, t_num=t_num, xi=xi, quadrature_kwargs...)
     pressure_mu = μtrial -> -omega(model, x_state, T_fm, μtrial; p_num=p_num, t_num=t_num, xi=xi, quadrature_kwargs...)
     rho_vec = ForwardDiff.gradient(pressure_mu, mu_vec)

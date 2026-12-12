@@ -60,6 +60,12 @@ function model_rho(
     kwargs...
 )
     μ0 = normalize_mu_vec(mu_vec)
+    if model isa PNJLModel && pressure_shift_fn === nothing
+        x = state_vector(x_state)
+        if _use_pnjl_moments(model, x, μ0, T_fm, xi, kwargs)
+            return _pnjl_moments(model, x, μ0, T_fm, xi, p_num, t_num, Val(false), kwargs).rho
+        end
+    end
     pressure_mu = μ -> model_pressure(model, x_state, μ, T_fm; p_num=p_num, t_num=t_num, xi=xi, pressure_shift_fn=pressure_shift_fn, kwargs...)
     grad = ForwardDiff.gradient(pressure_mu, μ0)
     grad_type = typeof(grad[1])
@@ -81,6 +87,14 @@ function model_thermo(
     require_capability(model, :model_thermo)
     ρ0 = _rho0_ref()
     μ0 = normalize_mu_vec(mu_vec)
+    if model isa PNJLModel && pressure_shift_fn === nothing
+        x = state_vector(x_state)
+        if _use_pnjl_moments(model, x, μ0, T_fm, xi, kwargs)
+            m = _pnjl_moments(model, x, μ0, T_fm, xi, p_num, t_num, Val(true), kwargs)
+            energy = -m.pressure + sum(μ0 .* m.rho) + T_fm * m.entropy
+            return m.pressure, sum(m.rho) / (3.0 * ρ0), m.entropy, energy
+        end
+    end
     rho_vec = model_rho(model, x_state, μ0, T_fm; p_num=p_num, t_num=t_num, xi=xi, pressure_shift_fn=pressure_shift_fn, kwargs...)
     rho_norm = sum(rho_vec) / (3.0 * ρ0)
 

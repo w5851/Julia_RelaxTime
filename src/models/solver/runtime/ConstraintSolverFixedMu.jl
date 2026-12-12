@@ -46,7 +46,12 @@ function _solve_constraint_fixedmu(
         end
 
         accepted = false
-        for local_solver in solver_pool
+        # Rescue a stalled Newton search early. If the trust region fails
+        # too, allow the original Newton budget for this seed.
+        early_rescue = model isa PNJLModel && solver isa NLsolveGapSolver &&
+            solver.method === :newton && iterations > 32
+        attempts = early_rescue ? (solver_pool...,solver) : solver_pool
+        for (index,local_solver) in enumerate(attempts)
             try
                 convergence_ref = Ref{Union{Nothing,Bool}}(nothing)
                 st = solve_gap(
@@ -57,7 +62,7 @@ function _solve_constraint_fixedmu(
                     solver=local_solver,
                     initial_guess=seed,
                     residual_norm_max=residual_norm_max,
-                    iterations=iterations,
+                    iterations=early_rescue && index == 1 ? 32 : iterations,
                     xi=xi,
                     p_num=p_num,
                     t_num=t_num,

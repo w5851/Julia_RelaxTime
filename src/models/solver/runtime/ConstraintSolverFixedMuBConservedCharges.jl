@@ -33,7 +33,7 @@ function _solve_constraint_fixedmub_conserved(
         t_num=t_num,
         model_kind=model_kind,
     )
-    joint_residual! = build_residual!(mode, joint_params)
+    joint_residual! = Conditions._joint_solver_residual(mode, joint_params, model)
 
     candidate_seeds = Vector{Vector{Float64}}()
     if length(seed_guess) >= 8

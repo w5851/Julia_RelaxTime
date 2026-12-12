@@ -42,11 +42,22 @@ st = Models.solve_gap(model, T_fm, mu_vec)
 它是最轻量的统一入口，不承担 CSV、扫描或完整 workflow 打包职责。
 
 NJL/PNJL 家族的 `solve_gap(...; iterations=1000)` 将正整数迭代预算传给每次
-NLsolve 尝试。FixedMu 的 `solve` / `solve_constraint` 同样透传 `iterations`，
-包括 Newton 失败后的 trust-region 尝试；预算不是所有种子的累计上限。
-耗尽预算不能绕过残差和物理性判据。未指定时仍为 NLsolve 原默认的 1000；
+NLsolve 尝试。PNJL 的 FixedMu `solve` / `solve_constraint` 在单次预算超过 32 时，
+先给 Newton 最多 32 步，再从该种子按原预算尝试 trust region。两者都失败时，
+Newton 可使用完整预算重试。每个种子的结果仍需通过残差与物理性判据。
+默认每次最多 1000 步。
 输运扫描显式使用每次 40（底层 CLI 可用 `--max-iter` 覆盖）。
 FixedRho 等其他约束模式继续使用各自既有的联合求解合同。
+
+### 正温 PNJL 的求积与约束
+
+在 `:tensor_gauss` 和普通双精度输入下，每个味道的一次热积分同时给出压力导数和
+求解所需的二阶导数。五种非 FixedMu 模式都将五个场方程和三个约束一起求解。
+`ξ=0` 时角度积分只需一个节点。正温 RS 试步可对具有有限截断的离散积分测度
+构造一维 Gaussian 求积。该优化限于 `0<|ξ|≤0.6`、径向阶数 64 至 128、
+角向阶数至少 8 且 `T≥max(0.35,p_max/64) fm⁻¹` 的常用网格。靠近根时重新计算
+原张量网格，最终热力学量、残差检查和隐式导数均使用调用者的网格。
+半无穷积分 `:rs_reduced_adaptive` 仍须单独指定。高阶自动微分使用原始势函数。
 
 ### PNJL 的严格零温入口
 

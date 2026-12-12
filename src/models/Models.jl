@@ -82,6 +82,7 @@ using Main.NumericalErrors: ConvergenceError, is_numerical_failure
 # Ω assembly
 include(joinpath(@__DIR__, "omega.jl"))
 include(joinpath(@__DIR__, "thermo_kernel.jl"))
+include(joinpath(@__DIR__, "pnjl_physics", "PNJLMoments.jl"))
 include(joinpath(@__DIR__, "solver", "topology.jl"))
 include(joinpath(@__DIR__, "derivatives", "TaylorDiffForwardDiffCompat.jl"))
 include(joinpath(@__DIR__, "derivatives", "MixedTaylorJets.jl"))

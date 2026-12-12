@@ -125,6 +125,11 @@ end
     mu_vec::AbstractVector{TM},
     params::GapParams,
 ) where {TF, TM}
+    kw = _thermo_quadrature_kwargs(params)
+    if Models._use_pnjl_moments(model, x_state, mu_vec, params.T_fm, params.xi, kw)
+        return Models._pnjl_moments(model, x_state, mu_vec, params.T_fm,
+            params.xi, params.p_num, params.t_num, Val(false), kw).gap
+    end
     grad = ForwardDiff.gradient(GapPressureFn(model, mu_vec, params), x_state)
     grad_type = typeof(grad[1])
     return SVector{5, grad_type}(Tuple(grad))
@@ -171,37 +176,6 @@ end
         thermo_quadrature_atol,
         thermo_quadrature_maxevals,
     )
-end
-
-@inline function _rho_vec(x_state, mu_vec, T_fm, params::GapParams)
-    return model_rho(
-        _get_model(params.model_kind),
-        x_state,
-        mu_vec,
-        T_fm;
-        p_num=params.p_num,
-        t_num=params.t_num,
-        xi=params.xi,
-        _thermo_quadrature_kwargs(params)...,
-    )
-end
-
-@inline function _thermo_tuple(x_state, mu_vec, T_fm, params::GapParams)
-    return model_thermo(
-        _get_model(params.model_kind),
-        x_state,
-        mu_vec,
-        T_fm;
-        p_num=params.p_num,
-        t_num=params.t_num,
-        xi=params.xi,
-        _thermo_quadrature_kwargs(params)...,
-    )
-end
-
-@inline function _mass_vec(x_state, params::GapParams)
-    phi = SVector{3}(x_state[1], x_state[2], x_state[3])
-    return calculate_mass_vec(_get_model(params.model_kind), phi)
 end
 
 @inline function _safe_density_ratio(num, den; eps::Float64=1e-12)
@@ -322,20 +296,6 @@ function build_conditions(::FixedMu, params::GapParams)
     end
 end
 
-"""
-    build_conditions(mode::FixedRho, params::GapParams) -> Function
-
-构建固定密度模式的条件函数。
-
-返回函数签名：(θ, x) -> residual
-- θ = [T]（参数）
-- x = [φ_u, φ_d, φ_s, Φ, Φ̄, μ_u, μ_d, μ_s]（状态变量）
-"""
-function build_conditions(mode::FixedRho, params::GapParams)
-    schema = schema_for_model(params.model_kind)
-    return build_conditions(mode, params, schema; mu_dim=mu_var_dim(mode))
-end
-
 @inline function _extract_state_mu(schema::ModelStateSchema, x::AbstractVector; mu_dim::Int=3)
     state_slice = state_view(schema, x)
     mu_slice = mu_view(schema, x; mu_dim=mu_dim)
@@ -352,171 +312,92 @@ end
     return nothing
 end
 
-@inline function _gap_conditions_dynamic(
-    mode::ConstraintMode,
-    schema::ModelStateSchema,
-    x_state::AbstractVector,
-    mu_vec::AbstractVector,
-    params::GapParams;
-    mu_dim::Int,
-)
-    _validate_schema_mode_dims(mode, schema, mu_dim)
-    state_n = length(x_state)
-    mu_n = length(mu_vec)
-    if (state_n == 2 || state_n == 3 || state_n == 5) && mu_n == 3
-        Tout = promote_type(eltype(x_state), eltype(mu_vec), typeof(params.T_fm))
-        out = Vector{Tout}(undef, state_n)
-        gap_core_residual!(out, x_state, mu_vec, params)
-        return out
+const JointMode = Union{FixedRho,FixedAsymmetricRho,FixedMuBConservedCharges,FixedEntropy,FixedSigma}
+
+@inline function _joint_tail(mode::FixedAsymmetricRho, mu, rho, entropy)
+    return SVector(sum(rho)/(3ρ0)-mode.rho_target,
+        _safe_density_ratio(rho[1],rho[2])-mode.ud_ratio_target, rho[3]-mode.s_target)
+end
+
+@inline function _joint_tail(mode::FixedMuBConservedCharges, mu, rho, entropy)
+    c = conserved_densities_from_flavor(rho)
+    return SVector(mu[1]+2mu[2]-mode.muB_fm,
+        (c.rho_Q-mode.charge_to_baryon_ratio*c.rho_B)/ρ0,
+        (c.rho_S-mode.strangeness_density_target)/ρ0)
+end
+
+@inline function _joint_tail(mode::Union{FixedRho,FixedEntropy,FixedSigma}, mu, rho, entropy)
+    constraint = if mode isa FixedRho
+        sum(rho)/(3ρ0) - mode.rho_target
+    elseif mode isa FixedEntropy
+        entropy - mode.s_target
+    else
+        nB = sum(rho)/3
+        (nB > 1e-12 ? entropy/nB : zero(entropy)) - mode.sigma_target
     end
-    throw(ArgumentError("schema/mode dimensions currently support state_dim in (2,3,5) and mu_dim=3, got state_dim=$state_n, mu_dim=$mu_n"))
+    return SVector(mu[1]-mu[2], mu[2]-mu[3], constraint)
 end
 
-"""
-    build_conditions(mode::FixedRho, params::GapParams, schema::ModelStateSchema; mu_dim=3) -> Function
-
-基于 schema 的条件函数构建路径（迁移期接口）。
-"""
-function build_conditions(mode::FixedRho, params::GapParams, schema::ModelStateSchema; mu_dim::Int=3)
-    return (θ, x) -> begin
-        T_fm = θ[1]
-        x_state, mu_vec = _extract_state_mu(schema, x; mu_dim=mu_dim)
-        local_params = GapParams(T_fm, params)
-
-        gap = _gap_conditions_dynamic(mode, schema, x_state, mu_vec, local_params; mu_dim=mu_dim)
-        mu_eq1 = mu_vec[1] - mu_vec[2]
-        mu_eq2 = mu_vec[2] - mu_vec[3]
-        rho_vec = _rho_vec(x_state, mu_vec, T_fm, local_params)
-        rho_constraint = sum(rho_vec) / (3.0 * ρ0) - mode.rho_target
-
-        return [gap..., mu_eq1, mu_eq2, rho_constraint]
+# All three adapters (schema, explicit differentiation and NLsolve) must
+# use the same pressure derivatives and the same three constraint rows.
+function _joint_conditions(model, mode::JointMode, x, mu, params, trial=nothing)
+    kw = _thermo_quadrature_kwargs(params)
+    T, xi = params.T_fm, params.xi
+    need_entropy = mode isa Union{FixedEntropy,FixedSigma}
+    if Models._use_pnjl_moments(model, x, mu, T, xi, kw)
+        m = Models._pnjl_moments(model, x, mu, T, xi, params.p_num, params.t_num,
+            Val(need_entropy), kw, trial)
+        return vcat(m.gap, _joint_tail(mode, mu, m.rho, m.entropy))
     end
-end
-
-"""
-    build_conditions(mode::FixedAsymmetricRho, params::GapParams) -> Function
-
-构建固定非对称约束模式的条件函数。
-
-返回函数签名：(θ, x) -> residual
-- θ = [T]（参数）
-- x = [φ_u, φ_d, φ_s, Φ, Φ̄, μ_u, μ_d, μ_s]（状态变量）
-"""
-function build_conditions(mode::FixedAsymmetricRho, params::GapParams)
-    schema = schema_for_model(params.model_kind)
-    return build_conditions(mode, params, schema; mu_dim=mu_var_dim(mode))
-end
-
-function build_conditions(mode::FixedAsymmetricRho, params::GapParams, schema::ModelStateSchema; mu_dim::Int=3)
-    return (θ, x) -> begin
-        T_fm = θ[1]
-        x_state, mu_vec = _extract_state_mu(schema, x; mu_dim=mu_dim)
-        local_params = GapParams(T_fm, params)
-
-        gap = _gap_conditions_dynamic(mode, schema, x_state, mu_vec, local_params; mu_dim=mu_dim)
-
-        rho_vec = _rho_vec(x_state, mu_vec, T_fm, local_params)
-        rho_u, rho_d, rho_s = rho_vec[1], rho_vec[2], rho_vec[3]
-
-        nB_constraint = sum(rho_vec) / (3.0 * ρ0) - mode.rho_target
-        ud_ratio_constraint = _safe_density_ratio(rho_u, rho_d) - mode.ud_ratio_target
-        s_constraint = rho_s - mode.s_target
-
-        return [gap..., nB_constraint, ud_ratio_constraint, s_constraint]
+    gap = _gap_gradient(model, x, mu, params)
+    options = (; p_num=params.p_num, t_num=params.t_num, xi, kw...)
+    if need_entropy
+        _, rho_norm, entropy, _ = model_thermo(model, x, mu, T; options...)
+        # Only the total density enters the specific entropy.
+        rho = SVector(3ρ0*rho_norm)
+    else
+        rho = model_rho(model, x, mu, T; options...)
+        entropy = nothing
     end
+    return vcat(gap, _joint_tail(mode, mu, rho, entropy))
 end
 
-"""
-    build_conditions(mode::FixedMuBConservedCharges, params::GapParams) -> Function
-
-构建固定 `(T,mu_B)` 的守恒荷联合条件。未知量仍为五个平均场与三个 flavor
-chemical potentials；后三个条件分别固定 `mu_B`、`rho_Q/rho_B` 与 `rho_S`。
-"""
-function build_conditions(mode::FixedMuBConservedCharges, params::GapParams)
-    schema = schema_for_model(params.model_kind)
-    return build_conditions(mode, params, schema; mu_dim=mu_var_dim(mode))
-end
-
-function build_conditions(mode::FixedMuBConservedCharges, params::GapParams, schema::ModelStateSchema; mu_dim::Int=3)
+"""Build an eight-variable joint condition function with the selected schema."""
+function build_conditions(mode::JointMode, params::GapParams,
+                          schema::ModelStateSchema=schema_for_model(params.model_kind);
+                          mu_dim::Int=mu_var_dim(mode))
     return (theta, x) -> begin
-        T_fm = theta[1]
-        x_state, mu_vec = _extract_state_mu(schema, x; mu_dim=mu_dim)
-        local_params = GapParams(T_fm, params)
-        gap = _gap_conditions_dynamic(mode, schema, x_state, mu_vec, local_params; mu_dim=mu_dim)
-
-        rho_vec = _rho_vec(x_state, mu_vec, T_fm, local_params)
-        conserved = conserved_densities_from_flavor(rho_vec)
-        muB_constraint = mu_vec[1] + 2 * mu_vec[2] - mode.muB_fm
-        charge_constraint = (
-            conserved.rho_Q - mode.charge_to_baryon_ratio * conserved.rho_B
-        ) / ρ0
-        strangeness_constraint = (
-            conserved.rho_S - mode.strangeness_density_target
-        ) / ρ0
-
-        return [gap..., muB_constraint, charge_constraint, strangeness_constraint]
+        _validate_schema_mode_dims(mode, schema, mu_dim)
+        state, mu = _extract_state_mu(schema, x; mu_dim)
+        return Vector(_joint_conditions(_get_model(params.model_kind), mode,
+            SVector{5}(state), SVector{3}(mu), GapParams(theta[1], params)))
     end
 end
 
-"""
-    build_conditions(mode::FixedEntropy, params::GapParams) -> Function
-
-构建固定熵密度模式的条件函数。
-"""
-function build_conditions(mode::FixedEntropy, params::GapParams)
-    schema = schema_for_model(params.model_kind)
-    return build_conditions(mode, params, schema; mu_dim=mu_var_dim(mode))
+@inline function _joint_residual!(F, x, model, mode, params)
+    state = SVector(x[1],x[2],x[3],x[4],x[5])
+    mu = SVector(x[6],x[7],x[8])
+    copyto!(F, _joint_conditions(model, mode, state, mu, params))
+    return nothing
 end
 
-function build_conditions(mode::FixedEntropy, params::GapParams, schema::ModelStateSchema; mu_dim::Int=3)
-    return (θ, x) -> begin
-        T_fm = θ[1]
-        x_state, mu_vec = _extract_state_mu(schema, x; mu_dim=mu_dim)
-        local_params = GapParams(T_fm, params)
-
-        gap = _gap_conditions_dynamic(mode, schema, x_state, mu_vec, local_params; mu_dim=mu_dim)
-        mu_eq1 = mu_vec[1] - mu_vec[2]
-        mu_eq2 = mu_vec[2] - mu_vec[3]
-
-        _, _, entropy, _ = _thermo_tuple(x_state, mu_vec, T_fm, local_params)
-        s_constraint = entropy - mode.s_target
-
-        return [gap..., mu_eq1, mu_eq2, s_constraint]
+function _joint_solver_residual(mode::JointMode, params, model)
+    trial = Models._trial_rule(model, params.T_fm, params.xi, params.p_num, params.t_num,
+        params.thermo_quadrature_policy)
+    trial === nothing && return build_residual!(mode, params, model)
+    return (F,x) -> begin
+        state = SVector(x[1],x[2],x[3],x[4],x[5])
+        mu = SVector(x[6],x[7],x[8])
+        r = _joint_conditions(model, mode, state, mu, params, trial)
+        copyto!(F, Models._requires_tensor(r) ? _joint_conditions(model, mode, state, mu, params) : r)
+        return nothing
     end
 end
 
-"""
-    build_conditions(mode::FixedSigma, params::GapParams) -> Function
-
-构建固定比熵模式的条件函数。
-"""
-function build_conditions(mode::FixedSigma, params::GapParams)
-    schema = schema_for_model(params.model_kind)
-    return build_conditions(mode, params, schema; mu_dim=mu_var_dim(mode))
+"""Build the in-place NLsolve residual, keeping the supplied model parameters."""
+function build_residual!(mode::JointMode, params::GapParams, model=_get_model(params.model_kind))
+    return (F,x) -> _joint_residual!(F, x, model, mode, params)
 end
-
-function build_conditions(mode::FixedSigma, params::GapParams, schema::ModelStateSchema; mu_dim::Int=3)
-    return (θ, x) -> begin
-        T_fm = θ[1]
-        x_state, mu_vec = _extract_state_mu(schema, x; mu_dim=mu_dim)
-        local_params = GapParams(T_fm, params)
-
-        gap = _gap_conditions_dynamic(mode, schema, x_state, mu_vec, local_params; mu_dim=mu_dim)
-        mu_eq1 = mu_vec[1] - mu_vec[2]
-        mu_eq2 = mu_vec[2] - mu_vec[3]
-
-        _, rho_norm, entropy, _ = _thermo_tuple(x_state, mu_vec, T_fm, local_params)
-        n_B = rho_norm * ρ0
-        sigma = n_B > 1e-12 ? entropy / n_B : 0.0
-        sigma_constraint = sigma - mode.sigma_target
-
-        return [gap..., mu_eq1, mu_eq2, sigma_constraint]
-    end
-end
-
-# ============================================================================
-# NLsolve 兼容的残差函数构建
-# ============================================================================
 
 """
     build_residual!(mode::FixedMu, mu_vec, params::GapParams) -> Function
@@ -525,130 +406,11 @@ end
 
 返回函数签名：(F, x) -> nothing（原地修改 F）
 """
-function build_residual!(::FixedMu, mu_vec::SVector{3}, params::GapParams)
+function build_residual!(::FixedMu, mu_vec::SVector{3}, params::GapParams, model=_get_model(params.model_kind))
     return (F, x) -> begin
         eltp = typeof(x[1])
         x_state = SVector{5, eltp}(Tuple(x))
-        gap_core_residual!(F, x_state, mu_vec, params)
-        return nothing
-    end
-end
-
-"""
-    build_residual!(mode::FixedRho, params::GapParams) -> Function
-
-构建 NLsolve 兼容的残差函数（固定密度模式）。
-"""
-function build_residual!(mode::FixedRho, params::GapParams)
-    return (F, x) -> begin
-        eltp = typeof(x[1])
-        x_state = SVector{5, eltp}(Tuple(x[1:5]))
-        mu_state = SVector{3, eltp}(x[6], x[7], x[8])
-        
-        gap_core_residual!(@view(F[1:5]), x_state, mu_state, params)
-        
-        # 化学势相等
-        F[6] = x[6] - x[7]
-        F[7] = x[7] - x[8]
-        
-        # 密度约束
-        rho = _rho_vec(x_state, mu_state, params.T_fm, params)
-        F[8] = sum(rho) / (3.0 * ρ0) - mode.rho_target
-        
-        return nothing
-    end
-end
-
-"""
-    build_residual!(mode::FixedAsymmetricRho, params::GapParams) -> Function
-
-构建 NLsolve 兼容的残差函数（固定非对称约束模式）。
-"""
-function build_residual!(mode::FixedAsymmetricRho, params::GapParams)
-    return (F, x) -> begin
-        eltp = typeof(x[1])
-        x_state = SVector{5, eltp}(Tuple(x[1:5]))
-        mu_state = SVector{3, eltp}(x[6], x[7], x[8])
-
-        gap_core_residual!(@view(F[1:5]), x_state, mu_state, params)
-
-        rho = _rho_vec(x_state, mu_state, params.T_fm, params)
-        rho_u, rho_d, rho_s = rho[1], rho[2], rho[3]
-
-        F[6] = sum(rho) / (3.0 * ρ0) - mode.rho_target
-        F[7] = _safe_density_ratio(rho_u, rho_d) - mode.ud_ratio_target
-        F[8] = rho_s - mode.s_target
-
-        return nothing
-    end
-end
-
-"""构建固定 `mu_B` 守恒荷模式的 8 维 unified joint residual。"""
-function build_residual!(mode::FixedMuBConservedCharges, params::GapParams)
-    return (F, x) -> begin
-        eltp = typeof(x[1])
-        x_state = SVector{5, eltp}(Tuple(x[1:5]))
-        mu_state = SVector{3, eltp}(x[6], x[7], x[8])
-
-        gap_core_residual!(@view(F[1:5]), x_state, mu_state, params)
-        rho_vec = _rho_vec(x_state, mu_state, params.T_fm, params)
-        conserved = conserved_densities_from_flavor(rho_vec)
-
-        F[6] = mu_state[1] + 2 * mu_state[2] - mode.muB_fm
-        F[7] = (conserved.rho_Q - mode.charge_to_baryon_ratio * conserved.rho_B) / ρ0
-        F[8] = (conserved.rho_S - mode.strangeness_density_target) / ρ0
-        return nothing
-    end
-end
-
-"""
-    build_residual!(mode::FixedEntropy, params::GapParams) -> Function
-
-构建 NLsolve 兼容的残差函数（固定熵密度模式）。
-"""
-function build_residual!(mode::FixedEntropy, params::GapParams)
-    return (F, x) -> begin
-        eltp = typeof(x[1])
-        x_state = SVector{5, eltp}(Tuple(x[1:5]))
-        mu_state = SVector{3, eltp}(x[6], x[7], x[8])
-        
-        gap_core_residual!(@view(F[1:5]), x_state, mu_state, params)
-        
-        # 化学势相等
-        F[6] = x[6] - x[7]
-        F[7] = x[7] - x[8]
-        
-        # 熵密度约束
-        _, _, entropy, _ = _thermo_tuple(x_state, mu_state, params.T_fm, params)
-        F[8] = entropy - mode.s_target
-        
-        return nothing
-    end
-end
-
-"""
-    build_residual!(mode::FixedSigma, params::GapParams) -> Function
-
-构建 NLsolve 兼容的残差函数（固定比熵模式）。
-"""
-function build_residual!(mode::FixedSigma, params::GapParams)
-    return (F, x) -> begin
-        eltp = typeof(x[1])
-        x_state = SVector{5, eltp}(Tuple(x[1:5]))
-        mu_state = SVector{3, eltp}(x[6], x[7], x[8])
-        
-        gap_core_residual!(@view(F[1:5]), x_state, mu_state, params)
-        
-        # 化学势相等
-        F[6] = x[6] - x[7]
-        F[7] = x[7] - x[8]
-        
-        # 比熵约束
-        _, rho_norm, entropy, _ = _thermo_tuple(x_state, mu_state, params.T_fm, params)
-        n_B = rho_norm * ρ0
-        sigma = n_B > 1e-12 ? entropy / n_B : 0.0
-        F[8] = sigma - mode.sigma_target
-        
+        gap_core_residual!(F, model, x_state, mu_vec, params)
         return nothing
     end
 end
@@ -665,7 +427,7 @@ function build_residual!(model::AbstractQCDModel, mode::FixedMu, T_fm::Real, μ_
         model_kind=_model_kind_symbol(model),
     )
     mu_vec = SVector{3}(Float64(μ_fm), Float64(μ_fm), Float64(μ_fm))
-    return build_residual!(mode, mu_vec, params)
+    return build_residual!(mode, mu_vec, params, model)
 end
 
 function build_residual!(model::AbstractQCDModel, mode::Union{FixedRho, FixedAsymmetricRho, FixedMuBConservedCharges, FixedEntropy, FixedSigma}, T_fm::Real;
@@ -679,44 +441,10 @@ function build_residual!(model::AbstractQCDModel, mode::Union{FixedRho, FixedAsy
         t_num=t_num,
         model_kind=_model_kind_symbol(model),
     )
-    return build_residual!(mode, params)
+    return build_residual!(mode, params, model)
 end
 
-@inline function _local_gap_params(T_fm, params::GapParams)
-    return GapParams(T_fm, params)
-end
-
-@inline function explicit_residual(mode::FixedMu, x::AbstractVector, θ::AbstractVector, params::GapParams)
-    out = zeros(promote_type(eltype(x), eltype(θ)), state_dim(mode))
-    explicit_residual!(out, x, θ, params, mode)
-    return out
-end
-
-@inline function explicit_residual(mode::FixedRho, x::AbstractVector, θ::AbstractVector, params::GapParams)
-    out = zeros(promote_type(eltype(x), eltype(θ)), state_dim(mode))
-    explicit_residual!(out, x, θ, params, mode)
-    return out
-end
-
-@inline function explicit_residual(mode::FixedAsymmetricRho, x::AbstractVector, θ::AbstractVector, params::GapParams)
-    out = zeros(promote_type(eltype(x), eltype(θ)), state_dim(mode))
-    explicit_residual!(out, x, θ, params, mode)
-    return out
-end
-
-@inline function explicit_residual(mode::FixedMuBConservedCharges, x::AbstractVector, theta::AbstractVector, params::GapParams)
-    out = zeros(promote_type(eltype(x), eltype(theta)), state_dim(mode))
-    explicit_residual!(out, x, theta, params, mode)
-    return out
-end
-
-@inline function explicit_residual(mode::FixedEntropy, x::AbstractVector, θ::AbstractVector, params::GapParams)
-    out = zeros(promote_type(eltype(x), eltype(θ)), state_dim(mode))
-    explicit_residual!(out, x, θ, params, mode)
-    return out
-end
-
-@inline function explicit_residual(mode::FixedSigma, x::AbstractVector, θ::AbstractVector, params::GapParams)
+function explicit_residual(mode::Union{FixedMu,JointMode}, x::AbstractVector, θ::AbstractVector, params::GapParams)
     out = zeros(promote_type(eltype(x), eltype(θ)), state_dim(mode))
     explicit_residual!(out, x, θ, params, mode)
     return out
@@ -727,7 +455,7 @@ end
     μ_fm = θ[2]
     x_state = SVector{5}(x[1], x[2], x[3], x[4], x[5])
     mu_vec = SVector{3}(μ_fm, μ_fm, μ_fm)
-    gap = gap_conditions(x_state, mu_vec, _local_gap_params(T_fm, params))
+    gap = gap_conditions(x_state, mu_vec, GapParams(T_fm, params))
 
     @inbounds for i in 1:5
         F[i] = gap[i]
@@ -735,98 +463,8 @@ end
     return nothing
 end
 
-@inline function explicit_residual!(F::AbstractVector, x::AbstractVector, θ::AbstractVector, params::GapParams, mode::FixedRho)
-    T_fm = θ[1]
-    x_state = SVector{5}(x[1], x[2], x[3], x[4], x[5])
-    mu_vec = SVector{3}(x[6], x[7], x[8])
-    local_params = _local_gap_params(T_fm, params)
-
-    gap = gap_conditions(x_state, mu_vec, local_params)
-    @inbounds for i in 1:5
-        F[i] = gap[i]
-    end
-    @inbounds begin
-        F[6] = x[6] - x[7]
-        F[7] = x[7] - x[8]
-    end
-    rho_vec = _rho_vec(x_state, mu_vec, T_fm, local_params)
-    F[8] = sum(rho_vec) / (3.0 * ρ0) - mode.rho_target
-    return nothing
-end
-
-@inline function explicit_residual!(F::AbstractVector, x::AbstractVector, θ::AbstractVector, params::GapParams, mode::FixedAsymmetricRho)
-    T_fm = θ[1]
-    x_state = SVector{5}(x[1], x[2], x[3], x[4], x[5])
-    mu_vec = SVector{3}(x[6], x[7], x[8])
-    local_params = _local_gap_params(T_fm, params)
-
-    gap = gap_conditions(x_state, mu_vec, local_params)
-    @inbounds for i in 1:5
-        F[i] = gap[i]
-    end
-    rho_vec = _rho_vec(x_state, mu_vec, T_fm, local_params)
-    rho_u, rho_d, rho_s = rho_vec[1], rho_vec[2], rho_vec[3]
-    F[6] = sum(rho_vec) / (3.0 * ρ0) - mode.rho_target
-    F[7] = _safe_density_ratio(rho_u, rho_d) - mode.ud_ratio_target
-    F[8] = rho_s - mode.s_target
-    return nothing
-end
-
-@inline function explicit_residual!(F::AbstractVector, x::AbstractVector, theta::AbstractVector, params::GapParams, mode::FixedMuBConservedCharges)
-    T_fm = theta[1]
-    x_state = SVector{5}(x[1], x[2], x[3], x[4], x[5])
-    mu_vec = SVector{3}(x[6], x[7], x[8])
-    local_params = _local_gap_params(T_fm, params)
-
-    gap = gap_conditions(x_state, mu_vec, local_params)
-    @inbounds for i in 1:5
-        F[i] = gap[i]
-    end
-    conserved = conserved_densities_from_flavor(_rho_vec(x_state, mu_vec, T_fm, local_params))
-    F[6] = mu_vec[1] + 2 * mu_vec[2] - mode.muB_fm
-    F[7] = (conserved.rho_Q - mode.charge_to_baryon_ratio * conserved.rho_B) / ρ0
-    F[8] = (conserved.rho_S - mode.strangeness_density_target) / ρ0
-    return nothing
-end
-
-@inline function explicit_residual!(F::AbstractVector, x::AbstractVector, θ::AbstractVector, params::GapParams, mode::FixedEntropy)
-    T_fm = θ[1]
-    x_state = SVector{5}(x[1], x[2], x[3], x[4], x[5])
-    mu_vec = SVector{3}(x[6], x[7], x[8])
-    local_params = _local_gap_params(T_fm, params)
-
-    gap = gap_conditions(x_state, mu_vec, local_params)
-    @inbounds for i in 1:5
-        F[i] = gap[i]
-    end
-    @inbounds begin
-        F[6] = x[6] - x[7]
-        F[7] = x[7] - x[8]
-    end
-    _, _, entropy, _ = _thermo_tuple(x_state, mu_vec, T_fm, local_params)
-    F[8] = entropy - mode.s_target
-    return nothing
-end
-
-@inline function explicit_residual!(F::AbstractVector, x::AbstractVector, θ::AbstractVector, params::GapParams, mode::FixedSigma)
-    T_fm = θ[1]
-    x_state = SVector{5}(x[1], x[2], x[3], x[4], x[5])
-    mu_vec = SVector{3}(x[6], x[7], x[8])
-    local_params = _local_gap_params(T_fm, params)
-
-    gap = gap_conditions(x_state, mu_vec, local_params)
-    @inbounds for i in 1:5
-        F[i] = gap[i]
-    end
-    @inbounds begin
-        F[6] = x[6] - x[7]
-        F[7] = x[7] - x[8]
-    end
-    _, rho_norm, entropy, _ = _thermo_tuple(x_state, mu_vec, T_fm, local_params)
-    n_B = rho_norm * ρ0
-    sigma = n_B > 1e-12 ? entropy / n_B : 0.0
-    F[8] = sigma - mode.sigma_target
-    return nothing
+function explicit_residual!(F::AbstractVector, x::AbstractVector, θ::AbstractVector, params::GapParams, mode::JointMode)
+    return _joint_residual!(F, x, _get_model(params.model_kind), mode, GapParams(θ[1], params))
 end
 
 @inline function explicit_residual!(F::AbstractVector, x::AbstractVector, θ::AbstractVector, params::GapParams, mode::ConstraintMode)

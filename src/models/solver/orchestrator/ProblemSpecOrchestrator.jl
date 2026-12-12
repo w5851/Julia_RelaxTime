@@ -358,7 +358,8 @@ function _fixedrho_joint_problem_spec_forward_solve(model::AbstractQCDModel, mod
         thermo_quadrature_atol=thermo_quadrature_atol,
         thermo_quadrature_maxevals=thermo_quadrature_maxevals,
     )
-    residual_fn! = build_residual!(mode, params)
+    residual_fn! = Conditions._joint_solver_residual(mode, params, model)
+    exact_residual! = build_residual!(mode, params, model)
 
     local_nls_kwargs = Dict{Symbol,Any}(kwargs)
     _strip_problemspec_forwardsolve_kwargs!(local_nls_kwargs)
@@ -389,7 +390,7 @@ function _fixedrho_joint_problem_spec_forward_solve(model::AbstractQCDModel, mod
             t_num=t_num,
             state_n=5,
             mu_n=3,
-            residual_fn=residual_fn!,
+            residual_fn=exact_residual!,
             thermo_quadrature_policy=thermo_quadrature_policy,
             thermo_quadrature_rtol=thermo_quadrature_rtol,
             thermo_quadrature_atol=thermo_quadrature_atol,

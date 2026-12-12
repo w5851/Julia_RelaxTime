@@ -30,9 +30,11 @@
 
 这组结果面向下游 transport 或 bulk viscosity 公式装配，而不是新用户的最短入门接口。
 
-PNJL 默认后端同样是 TaylorDiff series gap：先从压强 Taylor series 解析得到 `ds/dT`、`ds/dμB`、`dn/dT`、`dn/dμB`，再装配 bulk viscosity 所需组合。旧 `ForwardDiff + ImplicitDifferentiation` 路线已不再作为本接口 fallback。
+正温 `PNJLModel` 的 `derivative_backend=:auto` 在默认张量网格和默认求解控制下使用驻点压强的 Hessian。令 `x` 表示五个场，`θ=(T,μq)`。在锁定的分支上解 `P_xx x_θ = -P_xθ`。沿切向量 `v=(x_θ dθ,dθ)` 的二阶压强导数为 `v' H v`，因为驻点处 `P_x=0`。质量导数沿相同方向计算，返回的 `dM_dμB` 含 `1/3` 因子。
 
-未提供 `base_state` 时，接口保持独立调用兼容性并自行求一次零阶 gap 解。已经有主平衡态的 workflow 应同时传入 `base_state`、`base_masses` 和 `base_mu_vec`：该路径不会重新进行全局 gap 求解，而是锁定输入分支，最多执行不允许跨支的局部 Newton polish。三个二阶方向 `T`、`mu`、`T+mu` 复用同一个 Jacobian 与一次分解，并同时读出压力和质量 series。
+显式选择 `:taylordiff`、使用其他求积策略或自定义级数迭代控制时保留 Taylor 级数求解。基态残差须不超过 `min(64eps(Float64), series_residual_tol)`。否则二阶导数中与一阶场梯度成正比的项可能仍有贡献，需要回到级数路径。切向线性方程的残差超出 `series_residual_tol` 时也使用级数路径。`derivative_series_count=3` 统计 `T`、`μq` 和 `T+μq` 三个方向。驻点路径只需求解两列右端项。
+
+未提供 `base_state` 时，接口保持独立调用兼容性并自行求一次零阶 gap 解。已经有主平衡态的 workflow 应同时传入 `base_state`、`base_masses` 和 `base_mu_vec`：该路径不会重新进行全局 gap 求解，而是锁定输入分支，最多执行不允许跨支的局部 Newton polish。三个二阶方向 `T`、`mu`、`T+mu` 复用同一个 Jacobian 与一次分解，并同时给出压强和质量的导数。
 
 `solve_transport_from_equilibrium` 已采用上述复用路径，并要求 bulk 返回质量与主 equilibrium 质量一致；不匹配时该点的 bulk 计算失败，不会静默拼接两个相分支。
 
