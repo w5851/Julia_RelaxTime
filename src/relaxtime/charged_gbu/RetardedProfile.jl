@@ -51,6 +51,123 @@ function threshold_value(t,z)
     return (t.positive*plus-t.negative*minus)/pi
 end
 
+# Hierarchical Cauchy transform of the same piecewise-linear residual.
+# A distant block uses the Taylor series of 1/(x-z) about its midpoint c.
+# For |(x-c)/(c-z)| <= 1/4 the discarded kernel is bounded by
+# (1/4)^20 / ((1-1/4)*abs(c-z)). Near cells retain their analytic log and PV.
+const _N_MOMENTS = 20
+struct CauchyBlock
+    center::Float64
+    radius::Float64
+    lo::Int
+    hi::Int
+    after::Int
+    moments::NTuple{_N_MOMENTS,Float64}
+end
+
+function _cauchy_blocks(left,right,yl,yr)
+    blocks = CauchyBlock[]
+    sums = zeros(_N_MOMENTS)
+    function append_block(lo,hi)
+        index = length(blocks)+1
+        resize!(blocks,index)
+        if hi-lo >= 12
+            mid = (lo+hi)÷2
+            append_block(lo,mid)
+            append_block(mid+1,hi)
+        end
+        center = (left[lo]+right[hi])/2
+        radius = max(center-left[lo],right[hi]-center)
+        fill!(sums,0.)
+        @inbounds for i in lo:hi
+            # Integrate each linear cell exactly in normalized coordinates.
+            # S_n = sum(a^j*b^(n-j),j=0:n). Its mean monomial is S_n/(n+1)
+            # and the right basis weight is (d/db S_(n+1))/((n+1)(n+2)).
+            a,b = (left[i]-center)/radius,(right[i]-center)/radius
+            span = right[i]-left[i]
+            l,r = span*yl[i],span*(yr[i]-yl[i])
+            power,series,derivative = 1.,1.,0.
+            for j in 1:_N_MOMENTS
+                derivative = j*power+a*derivative
+                sums[j] += (l*series+r*derivative/(j+1))/j
+                power *= b
+                series = power+a*series
+            end
+        end
+        blocks[index] = CauchyBlock(center,radius,lo,hi,length(blocks)+1,Tuple(sums))
+        return nothing
+    end
+    append_block(1,length(left))
+    return blocks
+end
+
+@inline function _far_cauchy(block,d)
+    t = -block.radius/d
+    coeffs = block.moments
+    value = coeffs[end]*one(t)
+    @inbounds for j in (_N_MOMENTS-1):-1:1
+        value = muladd(value,t,coeffs[j])
+    end
+    return value/d
+end
+
+@inline function _near_cauchy(p,lo,hi,z::ComplexF64,r)
+    value = 0.0im
+    @inbounds for j in lo:hi
+        t = (p.right[j]-p.left[j])/(p.left[j]-z)
+        lg = log1p(t)
+        value += p.yleft[j]*lg+(p.yright[j]-p.yleft[j])*CausalSpectralBubble._cauchy_cell_moment(t,lg)
+    end
+    return value
+end
+
+@inline function _near_cauchy(p,lo,hi,w::Float64,r)
+    # Subtract the shared value only on blocks touching the pole. Split
+    # logarithms give the finite parts when w is exactly a block boundary.
+    left,right = p.left[lo],p.right[hi]
+    shared = left <= w <= right ? r : 0.
+    value = 0.
+    @inbounds for j in lo:hi
+        a,b,ya,yb = p.left[j],p.right[j],p.yleft[j],p.yright[j]
+        if w==a || w==b
+            abs((w==a ? ya : yb)-r)<1e-9 || throw(ArgumentError("PV jump at $(w)"))
+            value += yb-ya
+        else
+            t = (b-a)/(a-w)
+            lg = t > -1 ? log1p(t) : log(abs((b-w)/(a-w)))
+            value += (ya-shared)*lg+(yb-ya)*CausalSpectralBubble._cauchy_cell_moment(t,lg)
+        end
+    end
+    if !iszero(shared)
+        w==right || (value += shared*log(right-w))
+        w==left || (value -= shared*log(w-left))
+    end
+    return value
+end
+
+function _profile_integral(p,z,r)
+    i = 1
+    value = zero(z)
+    while i <= length(p.blocks)
+        block = @inbounds p.blocks[i]
+        d = block.center-z
+        if abs2(d) >= 16block.radius^2
+            value += _far_cauchy(block,d)
+            i = block.after
+        elseif block.after == i+1
+            value += _near_cauchy(p,block.lo,block.hi,z,r)
+            i += 1
+        else
+            i += 1
+        end
+    end
+    tail = zero(z)
+    @inbounds for j in eachindex(p.tailx)
+        tail += p.tailpositive[j]/(p.tailx[j]-z)+p.tailnegative[j]/(-p.tailx[j]-z)
+    end
+    return value/pi+tail
+end
+
 struct Profile{K,T}
     kernel::K
     threshold::T
@@ -58,6 +175,7 @@ struct Profile{K,T}
     right::Vector{Float64}
     yleft::Vector{Float64}
     yright::Vector{Float64}
+    blocks::Vector{CauchyBlock}
     tailx::Vector{Float64}
     tailpositive::Vector{Float64}
     tailnegative::Vector{Float64}
@@ -102,7 +220,7 @@ function profile(k;mesh=256,tail_nodes=96)
     ts,ws=gauleg(0.,1.,tail_nodes); scale=2k.bg.T
     xx=k.split .+ scale.*ts./(1 .-ts)
     ww=ws.*scale./(1 .-ts).^2 ./pi
-    return Profile(k,th,aa,bb,yy,zz,xx,ww.*k.rho.(xx),ww.*k.rho.(-xx))
+    return Profile(k,th,aa,bb,yy,zz,_cauchy_blocks(aa,bb,yy,zz),xx,ww.*k.rho.(xx),ww.*k.rho.(-xx))
 end
 
 function residual_cut(p,x)
@@ -118,7 +236,6 @@ function polarization(p::Profile,z)
     z=ComplexF64(z)
     isfinite(z) && imag(z)>=0 && abs(real(z))<p.kernel.split ||
         throw(ArgumentError("closed UHP inside split window required"))
-    value=0.0im
     w=real(z); r=imag(z)==0 ? residual_cut(p,w) : 0.
     if imag(z)==0 && p.kernel.q==0
         i,j=charged_rpa_spec(p.kernel.ch).pair
@@ -126,26 +243,7 @@ function polarization(p::Profile,z)
         edge=hypot(bg.m[i],bg.vacuum)+hypot(bg.m[j],bg.vacuum)
         abs(abs(w)-edge)>8eps(edge) || throw(ArgumentError("PV at vacuum jump is undefined"))
     end
-    for j in eachindex(p.left)
-        a,b=p.left[j],p.right[j]; ya,yb=p.yleft[j],p.yright[j]
-        if imag(z)>0
-            t=(b-a)/(a-z); lg=log1p(t)
-            value+=ya*lg+(yb-ya)*CausalSpectralBubble._cauchy_cell_moment(t,lg)
-        elseif w==a || w==b
-            abs((w==a ? ya : yb)-r)<1e-9 ||
-                throw(ArgumentError("PV jump at $(w): endpoint=$(w==a ? ya : yb), shared=$(r)"))
-            value+=yb-ya
-        else
-            t=(b-a)/(a-w)
-            lg=t > -1 ? log1p(t) : log(abs((b-w)/(a-w)))
-            value+=(ya-r)*lg+(yb-ya)*CausalSpectralBubble._cauchy_cell_moment(t,lg)
-        end
-    end
-    if imag(z)==0
-        value+=r*log(abs((last(p.right)-w)/(first(p.left)-w)))+im*pi*r
-    end
-    tail=sum(p.tailpositive[j]/(p.tailx[j]-z)+p.tailnegative[j]/(-p.tailx[j]-z)
-        for j in eachindex(p.tailx))
-    return value/pi+threshold_value(p.threshold,z)+tail
+    integral = imag(z)==0 ? complex(_profile_integral(p,w,r),r) : _profile_integral(p,z,r)
+    return integral+threshold_value(p.threshold,z)
 end
 inverse_propagator(p,z)=1-4p.kernel.bg.coupling[p.kernel.ch]*polarization(p,z)

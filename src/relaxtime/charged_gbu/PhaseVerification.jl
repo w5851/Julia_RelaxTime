@@ -115,7 +115,10 @@ function topology(p;scan_nodes=32)
     disks=map(windows) do window
         a,b=window.left,window.right
         h=min(0.02,(b-a)/20)
-        contour_count(reflect,a,b,-h,h;nodes=32,max_nodes=2048)
+        # Near Mott a zero can lie O(1e-8) from a cut. Allow further
+        # refinement only on failed counts, keeping the rectangle and
+        # both winding/phase-step criteria unchanged.
+        contour_count(reflect,a,b,-h,h;nodes=32,max_nodes=16384)
     end
     return (cut_crossings=length(cs),minimum_crossing_inverse=minimum(values;init=1.),
         positive_count=disks[2].count,negative_count=disks[1].count,

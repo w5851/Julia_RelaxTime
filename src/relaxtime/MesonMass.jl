@@ -11,7 +11,7 @@ using ..GaussLegendre: gauleg, DEFAULT_COSΘ_NODES, DEFAULT_COSΘ_WEIGHTS
 using Main.Constants_PNJL: G_fm2, K_fm5
 using ..AFieldBuilder: ensure_quark_params_has_A
 using ..EffectiveCouplings: calculate_G_from_A, calculate_effective_couplings, mixing_matrix_elements
-using ..PolarizationAniso: polarization_with_width
+using ..PolarizationAniso: polarization_with_width, mass_loop_cache
 using NLsolve
 
 export ensure_quark_params_has_A
@@ -36,7 +36,7 @@ end
 
 @inline function _mixed_matrix_elements(channel::Symbol, k0::Float64, gamma::Float64, k_norm::Float64,
                                         quark_params::NamedTuple, thermo_params::NamedTuple,
-                                        K_coeffs::NamedTuple)
+                                        K_coeffs::NamedTuple, caches=(nothing,nothing))
     ξ = _get_xi(thermo_params)
 
     Πuu_re, Πuu_im = polarization_with_width(
@@ -46,7 +46,7 @@ end
         thermo_params.T, thermo_params.Φ, thermo_params.Φbar, ξ,
         quark_params.A.u, quark_params.A.u,
         0;
-        b0_direction=get(thermo_params, :b0_direction, :aligned),
+        b0_direction=get(thermo_params, :b0_direction, :aligned), _cache=caches[1],
     )
     Πss_re, Πss_im = polarization_with_width(
         channel, k0, gamma, k_norm,
@@ -55,7 +55,7 @@ end
         thermo_params.T, thermo_params.Φ, thermo_params.Φbar, ξ,
         quark_params.A.s, quark_params.A.s,
         0;
-        b0_direction=get(thermo_params, :b0_direction, :aligned),
+        b0_direction=get(thermo_params, :b0_direction, :aligned), _cache=caches[2],
     )
 
     Πuu = ComplexF64(Πuu_re, Πuu_im)
@@ -193,12 +193,12 @@ end
 """
 function meson_mass_equation(meson::Symbol, k0::Float64, gamma::Float64, k_norm::Float64,
                              quark_params::NamedTuple, thermo_params::NamedTuple,
-                             K_coeffs::NamedTuple)
+                             K_coeffs::NamedTuple, caches=(nothing,nothing))
     ξ = _get_xi(thermo_params)
 
     if _is_mixed_meson(meson)
         channel = _mixed_channel(meson)
-        elems = _mixed_matrix_elements(channel, k0, gamma, k_norm, quark_params, thermo_params, K_coeffs)
+        elems = _mixed_matrix_elements(channel, k0, gamma, k_norm, quark_params, thermo_params, K_coeffs, caches)
         which = ((meson == :eta) || (meson == :sigma)) ? :light : :heavy
         return _mixed_inverse(channel, which, elems)
     end
@@ -213,7 +213,7 @@ function meson_mass_equation(meson::Symbol, k0::Float64, gamma::Float64, k_norm:
         thermo_params.T, thermo_params.Φ, thermo_params.Φbar, ξ,
         pol_params.A1, pol_params.A2,
         pol_params.num_s_quark;
-        b0_direction=get(thermo_params, :b0_direction, :aligned),
+        b0_direction=get(thermo_params, :b0_direction, :aligned), _cache=caches[1],
     )
     Π = ComplexF64(Π_real, Π_imag)
     return 1.0 - 4.0 * K * Π
@@ -222,10 +222,10 @@ end
 @inline function _mass_residual!(fvec::Vector{Float64}, x::Vector{Float64},
                                  meson::Symbol, k_norm::Float64,
                                  quark_params::NamedTuple, thermo_params::NamedTuple,
-                                 K_coeffs::NamedTuple)
+                                 K_coeffs::NamedTuple, caches)
     k0 = x[1]
     gamma = x[2]
-    f = meson_mass_equation(meson, k0, gamma, k_norm, quark_params, thermo_params, K_coeffs)
+    f = meson_mass_equation(meson, k0, gamma, k_norm, quark_params, thermo_params, K_coeffs, caches)
     fvec[1] = real(f)
     fvec[2] = imag(f)
     return nothing
@@ -250,7 +250,18 @@ function solve_meson_mass(meson::Symbol, quark_params::NamedTuple, thermo_params
     m0 = initial_mass === nothing ? default_meson_mass_guess(meson, quark_params) : initial_mass
     x0 = [m0, initial_gamma]
 
-    result = nlsolve((f, x) -> _mass_residual!(f, x, meson, k_norm, quark_params, thermo_params, K_coeffs), x0;
+    tp = thermo_params
+    ξ = _get_xi(tp)
+    m, μ = quark_params.m, quark_params.μ
+    caches = if _is_mixed_meson(meson)
+        (mass_loop_cache(k_norm,m.u,m.u,μ.u,μ.u,tp,ξ),
+         mass_loop_cache(k_norm,m.s,m.s,μ.s,μ.s,tp,ξ))
+    else
+        p = _meson_polarization_params(meson,quark_params)
+        (mass_loop_cache(k_norm,p.m1,p.m2,p.μ1,p.μ2,tp,ξ), nothing)
+    end
+
+    result = nlsolve((f, x) -> _mass_residual!(f, x, meson, k_norm, quark_params, thermo_params, K_coeffs, caches), x0;
                      nlsolve_kwargs...)
 
     mass = result.zero[1]

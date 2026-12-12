@@ -128,6 +128,11 @@ g(\omega)
 - `converged_flags`
 - `accepted_flags`
 
+**精度边界**　`accepted_flags` 只描述极点求解。对 `μ=0`、`T>0` 和非零宽度，当前能量核在零频的值是
+`(Γ/2)/(E²+(Γ/2)²)`，玻色因子则按 `T/ω` 增长。因此该壳层积分的低频端有对数发散。
+有限阶 Gauss 节点不含端点，能给出有限数值。加密节点无法据此认证连续极限下的密度或 K/π。
+零宽度走稳定粒子分支。计算保留原积分区间和失败标记，未加入隐含红外截断。
+
 ### `strict_bw_qpole_density_summary(pi_mass, pi_gamma, k_mass, k_gamma, quark_params, thermo_params; ...)`
 
 基于 `strict_bw_qpole_meson_number_density` 聚合 `π/K` 两个通道，返回：

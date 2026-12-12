@@ -207,7 +207,7 @@ function _polarization_components(
             pol.m1, pol.m2,
             pol.μ1, pol.μ2,
             tp.T, tp.Φ, tp.Φbar, tp.ξ,
-            pol.A1, pol.A2, pol.num_s_quark,
+            pol.A1, pol.A2, pol.num_s_quark; _combine=true,
         )
     else
         polarization_aniso(

@@ -158,9 +158,26 @@ end
     return p===nothing ? Float64[] : [p]
 end
 
+# At fixed mass the k=0 power rules and p*f(E) are independent of both
+# trial energy and width. Use the same nodes, weights and arithmetic as the
+# uncached rule, including its derivative limit and endpoint exceptions.
+function prepare_zero_line(sign,m,mu,T,phi,bar)
+    len = energy_cutoff(m)-m
+    function rule(t,w,dt)
+        return map(eachindex(t)) do i
+            E = m + len*t[i]
+            num = internal_momentum(E,m)*distribution_value_b0(sign,E,mu,T,phi,bar)
+            (E, w[i]*len*dt[i], isfinite(num) ? num : 0.0)
+        end
+    end
+    smooth = rule(_POWER_LEFT_T_16,_STD_16_WEIGHTS,_POWER_LEFT_T_PRIME_16)
+    pv = rule(_POWER_LEFT_T_32,_STD_32_WEIGHTS,_POWER_LEFT_T_PRIME_32)
+    return (; smooth,pv)
+end
+
 """三动量大小k=0(小于EPS_K)时的 B0分量 积分计算"""
 @inline function tilde_B0_k_zero(sign_flag::Symbol, λ::T, m::Real, m_prime::Real, μ::Real, T0::Real,
-    Φ::Real, Φbar::Real) where {T<:Real}
+    Φ::Real, Φbar::Real, table=nothing) where {T<:Real}
     Tout = promote_type(T, typeof(T0), typeof(Φ), typeof(Φbar))
     m_pos = max(m, 0.0)
     m_prime_pos = max(m_prime, 0.0)
@@ -172,7 +189,17 @@ end
         μ, T0, Φ, Φbar, E) # 闭包被积函数
 
     if pole===nothing # 无奇点
-        real_part = integrate_hybrid_interval(integrand_fun, Emin, Emax, SING_NONE; n=HYBRID_N_SMOOTH)
+        if table === nothing
+            real_part = integrate_hybrid_interval(integrand_fun, Emin, Emax, SING_NONE; n=HYBRID_N_SMOOTH)
+        else
+            real_part = 0.0
+            @inbounds @simd for i in eachindex(table.smooth)
+                E,w,num = table.smooth[i]
+                den = λ*E+denominator_term
+                value = abs(den)<EPS_SEGMENT ? 0.0 : num/den
+                isfinite(value) && (real_part += w*value)
+            end
+        end
         return real_part * Tout(2), zero(Tout)
     end
 
@@ -221,7 +248,17 @@ end
             return (numer(E) - f0) / d
         end
 
-        regular = integrate_hybrid_interval(regular_integrand, Emin, Emax, SING_NONE; n=HYBRID_N_SING)
+        if table === nothing
+            regular = integrate_hybrid_interval(regular_integrand, Emin, Emax, SING_NONE; n=HYBRID_N_SING)
+        else
+            regular = 0.0
+            @inbounds @simd for i in eachindex(table.pv)
+                E,w,num = table.pv[i]
+                d = E-E0
+                value = abs(d)<64eps(E0) ? regular_integrand(E) : (num-f0)/d
+                isfinite(value) && (regular += w*value)
+            end
+        end
         logterm = f0 * (log(abs(Emax - E0)) - log(abs(Emin - E0)))
         pv_integral = (regular + logterm) / λ
     end
@@ -510,9 +547,9 @@ end
 
 """计算单个 ̃B0 分量的函数"""
 @inline function tilde_B0(sign_flag::Symbol, λ::T, k::Real, m::Real, m_prime::Real, μ::Real, T0::Real,
-    Φ::Real, Φbar::Real) where {T<:Real}
+    Φ::Real, Φbar::Real, table=nothing) where {T<:Real}
     if abs(k) < EPS_K
-        return tilde_B0_k_zero(sign_flag, λ, m, m_prime, μ, T0, Φ, Φbar)
+        return tilde_B0_k_zero(sign_flag, λ, m, m_prime, μ, T0, Φ, Φbar, table)
     else
         return tilde_B0_k_positive(sign_flag, λ, k, m, m_prime, μ, T0, Φ, Φbar)
     end
@@ -524,11 +561,11 @@ end
 λ = k0 + μ1 - μ2, 其中k0是传播子能量
 """
 function B0(λ::T, k::Real, m1::Real, μ1::Real, m2::Real, μ2::Real, T0::Real;
-    Φ::Real=0.0, Φbar::Real=0.0) where {T<:Real}
-    term1 = tilde_B0(:plus, -λ, k, m1, m2, μ1, T0, Φ, Φbar)
-    term2 = tilde_B0(:minus, λ, k, m1, m2, μ1, T0, Φ, Φbar)
-    term3 = tilde_B0(:plus, λ, k, m2, m1, μ2, T0, Φ, Φbar)
-    term4 = tilde_B0(:minus, -λ, k, m2, m1, μ2, T0, Φ, Φbar)
+    Φ::Real=0.0, Φbar::Real=0.0, _tables=ntuple(_ -> nothing,4)) where {T<:Real}
+    term1 = tilde_B0(:plus, -λ, k, m1, m2, μ1, T0, Φ, Φbar, _tables[1])
+    term2 = tilde_B0(:minus, λ, k, m1, m2, μ1, T0, Φ, Φbar, _tables[2])
+    term3 = tilde_B0(:plus, λ, k, m2, m1, μ2, T0, Φ, Φbar, _tables[3])
+    term4 = tilde_B0(:minus, -λ, k, m2, m1, μ2, T0, Φ, Φbar, _tables[4])
 
     real_part = term1[1] - term2[1] + term3[1] - term4[1]
     imag_part = term1[2] - term2[2] + term3[2] - term4[2]

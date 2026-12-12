@@ -161,6 +161,10 @@ function phase_shift_meson_number_density(
     max_abs_high_energy_phase_before_anchor = 0.0
     max_abs_phase_anchor_shift = 0.0
     max_high_energy_tail_span = 0.0
+    bose_weights = map(omega_grid, omega_w) do ω,w
+        g = bose_distribution(Float64(ω), μ, T_fm)
+        w * g * (1.0 + g)
+    end
     @inbounds for iq in eachindex(q_grid, q_w)
         q = q_grid[iq]
         phases = [
@@ -218,8 +222,7 @@ function phase_shift_meson_number_density(
         end
         omega_val = 0.0
         for iω in eachindex(omega_grid, omega_w, effective_phases)
-            gω = bose_distribution(Float64(omega_grid[iω]), μ, T_fm)
-            omega_val += omega_w[iω] * gω * (1.0 + gω) * _phase_shift_weighted_phase(effective_phases[iω], scheme_sym)
+            omega_val += bose_weights[iω] * _phase_shift_weighted_phase(effective_phases[iω], scheme_sym)
         end
         omega_val *= measure_factor
         q_shell = (q^2 / (2.0 * π^2)) * omega_val

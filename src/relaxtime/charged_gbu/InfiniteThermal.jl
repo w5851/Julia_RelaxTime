@@ -36,6 +36,20 @@ function infinite_intervals(A,B,C0,lo)
          (A*x+B)*x+C0<0)]
 end
 
+# Integral from E to infinity of the PNJL occupation. The inverted
+# polynomial avoids overflow in a filled Fermi sea. log1p keeps dilute tails.
+@inline function _occupation_tail(E,mu,T,phi,bar)
+    x = (mu-E)/T
+    z = exp(-abs(x))
+    a,b = x > 0 ? (bar,phi) : (phi,bar)
+    return max(mu-E,zero(x)) + (T/3)*log1p(z*(3a+z*(3b+z)))
+end
+
+@inline function _occupation_range(lo,hi,mu,T,phi,bar,anti)
+    u,a,b = anti ? (-mu,bar,phi) : (mu,phi,bar)
+    return _occupation_tail(lo,u,T,a,b) - _occupation_tail(hi,u,T,a,b)
+end
+
 """Pereira on-shell thermal difference on the FULL internal momentum space.
 
 lambda is internal. q0 uses the exact radial Jacobian. Finite-q Landau
@@ -53,17 +67,18 @@ function thermal_cut(bg,ch,q,lambda;nodes=48)
         if Q>0
             interval=S>0 ? LoopQuadratures.epsilon_interval(S/2,Q,a,b,oftype(z,Inf)) : nothing
             if interval!==nothing
-                total-=eta*pi/(2Q)*integrate_range(interval...;nodes=nodes) do epsilon
-                    n1,n2,_=LoopQuadratures.weights((S-epsilon)/2,(S+epsilon)/2,u,v,T,phi,bar,:thermal)
-                    eta==1 ? -n1.anti-n2.quark : -n1.quark-n2.anti
-                end
+                l,h=interval
+                # epsilon=E2-E1 at fixed S=E1+E2. Both Jacobians are 2.
+                n1=_occupation_range((S-h)/2,(S-l)/2,u,T,phi,bar,eta==1)
+                n2=_occupation_range((S+l)/2,(S+h)/2,v,T,phi,bar,eta==-1)
+                total+=eta*pi/Q*(n1+n2)
             end
+            abs(S) < hypot(Q,a-b) || continue
             lo=max(a+S/2,b-S/2);d=a^2-b^2
             for (l,h) in infinite_intervals(4*(S^2-Q^2),4S*d,Q^4+2Q^2*(a^2+b^2)-Q^2*S^2+d^2,lo)
-                total+=eta*pi/Q*thermal_range(l,h,T;nodes=nodes) do en
-                    n1,n2,_=LoopQuadratures.weights(en-S/2,en+S/2,u,v,T,phi,bar,:thermal)
-                    eta==1 ? n1.quark-n2.quark : n1.anti-n2.anti
-                end
+                n1=_occupation_range(l-S/2,h-S/2,u,T,phi,bar,eta==-1)
+                n2=_occupation_range(l+S/2,h+S/2,v,T,phi,bar,eta==-1)
+                total+=eta*pi/Q*(n1-n2)
             end
         elseif z!=0
             if S>a+b
@@ -89,33 +104,25 @@ function total_cut(bg,ch,q,lambda;nodes=48)
     # Exact geometric zero, including continuous threshold endpoints. This
     # prevents a rounded squared invariant from manufacturing gap support.
     hypot(q0,a0-b0)<=abs(z0)<=hypot(q0,a0+b0) && return zero(z0)
-    # A generic one-sided vacuum cut for roundoff-scale endpoint coordinates.
-    if lambda isa BigFloat
-        i,j=charged_rpa_spec(ch).pair
-        # Explicit generic q0/finite-q vacuum has no Landau contribution.
-        a,b,Q,z,L=BigFloat.((bg.m[i],bg.m[j],q,lambda,bg.vacuum))
-        vacuum=zero(z)
-        if Q<2L && z!=0
-            if Q==0
-                S=abs(z)
-                if S>a+b
-                    e1=(S^2+a^2-b^2)/(2S);e2=S-e1
-                    if a<e1<hypot(a,L) && b<e2<hypot(b,L)
-                        vacuum=sign(z)*2pi*sqrt((S^2-(a+b)^2)*(S^2-(a-b)^2))/(2S^2)
-                    end
+    # Vacuum weight is constant on the allowed pair interval and vanishes
+    # on the Landau cut. This also handles BigFloat endpoint coordinates.
+    a,b,Q,z,L=promote(a0,b0,q0,z0,bg.vacuum)
+    vacuum=zero(z)
+    if Q<2L && z!=0
+        if Q==0
+            S=abs(z)
+            if S>a+b
+                e1=(S^2+a^2-b^2)/(2S);e2=S-e1
+                if a<e1<hypot(a,L) && b<e2<hypot(b,L)
+                    vacuum=sign(z)*2pi*sqrt((S^2-(a+b)^2)*(S^2-(a-b)^2))/(2S^2)
                 end
-            else
-                interval=LoopQuadratures.epsilon_interval(abs(z)/2,Q,a,b,L)
-                interval===nothing || (vacuum=sign(z)*pi/(2Q)*(interval[2]-interval[1]))
             end
+        else
+            interval=LoopQuadratures.epsilon_interval(abs(z)/2,Q,a,b,L)
+            interval===nothing || (vacuum=sign(z)*pi/(2Q)*(interval[2]-interval[1]))
         end
-        return 3/(8pi^2)*(z^2-Q^2-(a-b)^2)*vacuum+thermal_cut(bg,ch,q,lambda;nodes=nodes)
     end
-    i,j=charged_rpa_spec(ch).pair
-    v=LoopQuadratures.reference_cut(lambda,q,bg.m[i],bg.mu[i],bg.m[j],bg.mu[j],bg.T,bg.vacuum;
-        Phi=bg.Phi,PhiBar=bg.PhiBar,component=:vacuum,nodes=nodes)
-    return 3/(8pi^2)*(lambda^2-q^2-(bg.m[i]-bg.m[j])^2)*v.imaginary+
-        thermal_cut(bg,ch,q,lambda;nodes=nodes)
+    return 3/(8pi^2)*(z^2-Q^2-(a-b)^2)*vacuum+thermal_cut(bg,ch,q,lambda;nodes=nodes)
 end
 
 """Independent radial Dirac-projector integral on the infinite thermal domain.

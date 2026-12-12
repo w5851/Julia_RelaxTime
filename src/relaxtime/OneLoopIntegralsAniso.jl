@@ -166,9 +166,16 @@ function imag_integrand_k_positive(sign_::Symbol, λ::R, k::Float64, m::Float64,
     return imag_
 end
 
+function prepare_zero_correction(sign,m,mu,T,phi,bar,xi)
+    scale = (energy_cutoff(m)-m)/2
+    center = (energy_cutoff(m)+m)/2
+    return [real_integrand_k_zero_numer(sign,0.,m,m,center+scale*t,xi,T,mu,phi,bar)
+        for t in _STD_32_NODES]
+end
+
 """k=0时的 B0分量 含各向异性修正项的积分计算"""
 function tilde_B0_correction_k_zero(sign_::Symbol, λ::T, m::Float64, m_prime::Float64, μ::Float64, T0::Float64,
-    Φ::Float64, Φbar::Float64, ξ::Float64) where {T<:Real}
+    Φ::Float64, Φbar::Float64, ξ::Float64, table=nothing) where {T<:Real}
     Emin = m
     Emax = energy_cutoff(m)
     # 采用奇点减法：f(E) = (4/3)*p(E)*correction(...) ，integrand = f(E) / (coeff_E*E + denominator_const)
@@ -201,7 +208,9 @@ function tilde_B0_correction_k_zero(sign_::Symbol, λ::T, m::Float64, m_prime::F
         @inbounds for i in eachindex(_STD_32_NODES)
             E = center + scale*_STD_32_NODES[i]
             den = coeff_E * E + denominator_const
-            v = (real_integrand_k_zero_numer(sign_, λ, m, m_prime, E, ξ, T0, μ, Φ, Φbar) - A)
+            num = table === nothing ?
+                real_integrand_k_zero_numer(sign_, λ, m, m_prime, E, ξ, T0, μ, Φ, Φbar) : table[i]
+            v = num - A
             if isfinite(den) && isfinite(v)
                 real_part += scale*_STD_32_WEIGHTS[i] * (v / den)
             end
@@ -219,8 +228,9 @@ function tilde_B0_correction_k_zero(sign_::Symbol, λ::T, m::Float64, m_prime::F
         real_part = zero(T)
         @inbounds for i in eachindex(_STD_32_NODES)
             E = center + scale*_STD_32_NODES[i]
-            v = real_integrand_k_zero(sign_, λ, m, m_prime, E,
-                ξ, T0, μ, Φ, Φbar)
+            v = table === nothing ?
+                real_integrand_k_zero(sign_, λ, m, m_prime, E, ξ, T0, μ, Φ, Φbar) :
+                table[i] / (coeff_E*E + denominator_const)
             if isfinite(v)
                 real_part += scale*_STD_32_WEIGHTS[i] * v
             end
@@ -378,13 +388,13 @@ end
 
 """含各向异性修正项的 B0分量 积分计算"""
 function tilde_B0_correction(sign_::Symbol, λ::T, k::Float64, m::Float64, m_prime::Float64, μ::Float64, T0::Float64,
-    Φ::Float64, Φbar::Float64, ξ::Float64; b0_direction::Symbol=:aligned) where {T<:Real}
+    Φ::Float64, Φbar::Float64, ξ::Float64; b0_direction::Symbol=:aligned, table=nothing) where {T<:Real}
     if k > EPS_K
         return tilde_B0_correction_k_positive(sign_, λ, k, m, m_prime, μ, T0,
             Φ, Φbar, ξ; b0_direction)
     else
         return tilde_B0_correction_k_zero(sign_, λ, m, m_prime, μ, T0,
-            Φ, Φbar, ξ)
+            Φ, Φbar, ξ, table)
     end
 end
 
@@ -393,14 +403,14 @@ end
 动量各向异性下B0的一阶修正
 """
 function B0_correction(λ::T, k::Float64, m1::Float64, m2::Float64, μ1::Float64, μ2::Float64, T0::Float64,
-    Φ::Float64, Φbar::Float64, ξ::Float64; b0_direction::Symbol=:aligned) where {T<:Real}
+    Φ::Float64, Φbar::Float64, ξ::Float64; b0_direction::Symbol=:aligned, _tables=ntuple(_ -> nothing,4)) where {T<:Real}
 
     normalize_b0_direction(b0_direction)
 
-    term1 = tilde_B0_correction(:quark, -λ, k, m1, m2, μ1, T0, Φ, Φbar, ξ; b0_direction)
-    term2 = tilde_B0_correction(:antiquark, λ, k, m1, m2, μ1, T0, Φ, Φbar, ξ; b0_direction)
-    term3 = tilde_B0_correction(:quark, λ, k, m2, m1, μ2, T0, Φ, Φbar, ξ; b0_direction)
-    term4 = tilde_B0_correction(:antiquark, -λ, k, m2, m1, μ2, T0, Φ, Φbar, ξ; b0_direction)
+    term1 = tilde_B0_correction(:quark, -λ, k, m1, m2, μ1, T0, Φ, Φbar, ξ; b0_direction, table=_tables[1])
+    term2 = tilde_B0_correction(:antiquark, λ, k, m1, m2, μ1, T0, Φ, Φbar, ξ; b0_direction, table=_tables[2])
+    term3 = tilde_B0_correction(:quark, λ, k, m2, m1, μ2, T0, Φ, Φbar, ξ; b0_direction, table=_tables[3])
+    term4 = tilde_B0_correction(:antiquark, -λ, k, m2, m1, μ2, T0, Φ, Φbar, ξ; b0_direction, table=_tables[4])
 
     # 注意：B0 的 pm=-1(antiquark) 分支语义是 NJL 中的f(-E-μ)=1-f(E+μ)
     # 这里f(E+μ)是NJL中反粒子的分布函数，为避免 PNJL 分布在负能量下的数值溢出，

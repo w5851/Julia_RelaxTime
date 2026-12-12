@@ -31,7 +31,8 @@ function _solve_qpole_at_q(
     )
 
     best = nothing
-    for (m0, g0) in seeds
+    for (i,(m0,g0)) in enumerate(seeds)
+        any(j -> seeds[j] == (m0,g0), 1:i-1) && continue
         for method in (:trust_region, :newton)
             rr = try
                 solve_meson_mass(
@@ -172,6 +173,7 @@ function strict_bw_qpole_meson_number_density(
     q_grid, q_w = _sorted_gauleg(0.0, qmax, q_nodes)
     ω_grid, ω_w = gauleg(0.0, omega_max, omega_nodes)
 
+    bose_weights = ω_w .* bose_distribution.(ω_grid, μ, T)
     q_values = Float64[]
     E_values = Float64[]
     gamma_values = Float64[]
@@ -211,7 +213,7 @@ function strict_bw_qpole_meson_number_density(
             omega_val = 0.0
             for iω in eachindex(ω_grid, ω_w)
                 ω = ω_grid[iω]
-                omega_val += ω_w[iω] * bose_distribution(ω, μ, T) * _strict_bw_energy_kernel(ω, E_q, gamma_q)
+                omega_val += bose_weights[iω] * _strict_bw_energy_kernel(ω, E_q, gamma_q)
             end
             omega_val /= (2.0 * π)
             q_shell = (q^2 / (2.0 * π^2)) * omega_val
