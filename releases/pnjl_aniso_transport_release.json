@@ -1,0 +1,13 @@
+{
+  "schema_version": "manuscript_release_v1",
+  "manuscript": "pnjl_aniso_transport",
+  "release_id": "20261212-r1",
+  "state": "release",
+  "created_at_utc": "2026-12-12T10:00:57+00:00",
+  "paper_commit": "e5bd6e81e750607719da51e7b40f6c270322e58e",
+  "calculation_checkout_commit": "1a0e91eac6dbe0ff81631be6ff15befa94656df4",
+  "figure_count": 7,
+  "archive": "D:\\DevData\\Julia_RelaxTime\\releases\\pnjl_aniso_transport_release_20261212-r1.zip",
+  "archive_sha256": "81cac144f831b12f55a2ae0247a7b62892253a818ee48097d73e3e4aa1fbe31d",
+  "archive_bytes": 3296313
+}
