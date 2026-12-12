@@ -14,7 +14,7 @@ using ..GaussLegendre: transform_standard16, transform_standard32, gauleg, gauss
 using Main.PNJLQuarkDistributions_Aniso: correction_cos_theta_coefficient, distribution_aniso
 using Main.PNJLQuarkDistributions: quark_distribution, antiquark_distribution
 using ..OneLoopIntegrals: internal_momentum, EPS_K,
-    energy_cutoff, singularity_k_positive, const_integral_term_A
+    energy_cutoff, singularity_k_positive, _cut_intervals, const_integral_term_A
 
 @inline _primal_value(x::Float64) = x
 @inline _primal_value(x::ForwardDiff.Dual) = ForwardDiff.value(x)
@@ -41,6 +41,12 @@ end
 @inline _imag_direction_kernel(a::Float64, b::Real, direction::Symbol) =
     direction === :aligned ? imag_integral_tool(a, b) : π / (3a)
 
+@inline function _loop_correction(sign_,p,m,μ,T,Φ,Φbar,ξ)
+    sign_===:combined && return correction_cos_theta_coefficient(:quark,p,m,μ,T,Φ,Φbar,ξ)+
+        correction_cos_theta_coefficient(:antiquark,p,m,μ,T,Φ,Φbar,ξ)
+    return correction_cos_theta_coefficient(sign_,p,m,μ,T,Φ,Φbar,ξ)
+end
+
 """ k>0时
 对x积分所得结果的Sokhotski–Plemelj formula实部部分(柯西主值积分)
 被积函数展开到一阶,与x相关的项只多了x^2
@@ -50,6 +56,11 @@ A对应的形参名:coeff_x
 B对应的形参名:denominator_const
 """
 function real_integral_tool(coeff_x::Float64, denominator_const::T) where {T<:Real}
+    # Integral x²/(b+a*x): avoid subtracting the two O(b/a²) terms.
+    if abs(coeff_x)<1e-3*abs(_primal_value(denominator_const))
+        r2=(coeff_x/denominator_const)^2
+        return (2/denominator_const)*(1/3+r2*(1/5+r2*(1/7+r2/9)))
+    end
     term1 = -2*denominator_const/coeff_x^2
     term2 = denominator_const^2/coeff_x^3
     log_arg = (coeff_x + denominator_const) / (coeff_x - denominator_const)
@@ -121,7 +132,7 @@ function real_integrand_k_positive(sign_::Symbol, λ::R, k::Float64, m::Float64,
     p = internal_momentum(E,m)
     # 含各向异性修正项
     real_ = 2.0*p*_real_direction_kernel(coeff_x, denominator_const, b0_direction)*
-        correction_cos_theta_coefficient(sign_, p, m, μ, T, Φ, Φbar, ξ)
+        _loop_correction(sign_, p, m, μ, T, Φ, Φbar, ξ)
     return real_
 end
 
@@ -151,7 +162,7 @@ function imag_integrand_k_positive(sign_::Symbol, λ::R, k::Float64, m::Float64,
     p = internal_momentum(E,m)
     # 含各向异性修正项
     imag_ = 2.0*p*_imag_direction_kernel(coeff_x, denominator_const, b0_direction)*
-            correction_cos_theta_coefficient(sign_, p, m, μ, T, Φ, Φbar, ξ)
+            _loop_correction(sign_, p, m, μ, T, Φ, Φbar, ξ)
     return imag_
 end
 
@@ -178,7 +189,8 @@ function tilde_B0_correction_k_zero(sign_::Symbol, λ::T, m::Float64, m_prime::F
 
     # 使用模块内预计算的标准 32 节点并仿射映射到 [Emin, Emax]
     # 提升默认节点数到 32 以提高在奇点附近的近似精度
-    nodes, weights = transform_standard32(Emin, Emax)
+    scale = (Emax-Emin)/2
+    center = (Emax+Emin)/2
 
     # 如果存在奇点，仍做奇点减法（计算 A），但不在节点处特殊替代极限值。
     # 使用 GL 节点处直接评估剩余函数 (f(E)-A)/den，节点恰好命中奇点的概率极小。
@@ -186,12 +198,12 @@ function tilde_B0_correction_k_zero(sign_::Symbol, λ::T, m::Float64, m_prime::F
         # 直接调用分子函数计算 A = f(E0)
         A = real_integrand_k_zero_numer(sign_, λ, m, m_prime, E0, ξ, T0, μ, Φ, Φbar)
         real_part = zero(T)
-        @inbounds for i in eachindex(nodes)
-            E = nodes[i]
+        @inbounds for i in eachindex(_STD_32_NODES)
+            E = center + scale*_STD_32_NODES[i]
             den = coeff_E * E + denominator_const
             v = (real_integrand_k_zero_numer(sign_, λ, m, m_prime, E, ξ, T0, μ, Φ, Φbar) - A)
             if isfinite(den) && isfinite(v)
-                real_part += weights[i] * (v / den)
+                real_part += scale*_STD_32_WEIGHTS[i] * (v / den)
             end
         end
         # 将常数项 A 的主值积分解析部分加回：
@@ -205,12 +217,12 @@ function tilde_B0_correction_k_zero(sign_::Symbol, λ::T, m::Float64, m_prime::F
     else
         # 无奇点或 coeff_E == 0：直接用 GL 对原始实部被积函数求积
         real_part = zero(T)
-        @inbounds for i in eachindex(nodes)
-            E = nodes[i]
+        @inbounds for i in eachindex(_STD_32_NODES)
+            E = center + scale*_STD_32_NODES[i]
             v = real_integrand_k_zero(sign_, λ, m, m_prime, E,
                 ξ, T0, μ, Φ, Φbar)
             if isfinite(v)
-                real_part += weights[i] * v
+                real_part += scale*_STD_32_WEIGHTS[i] * v
             end
         end
         imag_part = imag_integrand_k_zero(sign_, λ, m, m_prime,
@@ -234,64 +246,27 @@ end
 
 返回在 [Emin, Emax] 范围内的有效根。
 """
-function find_roots_AB(λ::T, k::Float64, m::Float64, m_prime::Float64, Emin::Float64, Emax::Float64) where {T<:Real}
-    λ0 = _primal_value(λ)
-    C = λ0^2 + m^2 - m_prime^2 - k^2
-    
-    a = k^2 - λ0^2
-    b = -λ0 * C
-    c = -(k^2 * m^2 + C^2 / 4)
-    
-    # 处理 a ≈ 0 的情况 (k ≈ |λ|)
-    if abs(a) < 1e-14
-        if abs(b) < 1e-14
-            return Float64[]  # 无解或恒等式
-        end
-        E = -c / b
-        # 检查是否在范围内且满足原方程
-        if E >= Emin && E <= Emax && E >= m
-            # 验证原方程
-            p = sqrt(max(0.0, E^2 - m^2))
-            A = 2*k*p
-            B = λ0^2 + 2*λ0*E + m^2 - m_prime^2 - k^2
-            if abs(A + B) < 1e-10 || abs(A - B) < 1e-10
-                return [E]
-            end
-        end
-        return Float64[]
+@inline function _ab_roots(λ, k, m, mp, emin, emax)
+    w=_primal_value(λ); c0=w*w + m*m - mp*mp - k*k
+    a=k*k-w*w; b=-w*c0; c=-(k*k*m*m+c0*c0/4)
+    valid(e)=emin<=e<=emax && min(abs(c0+2w*e-2k*sqrt(max(0.,e*e-m*m))),
+        abs(c0+2w*e+2k*sqrt(max(0.,e*e-m*m)))) < 1e-10
+    if abs(a)<1e-14
+        abs(b)<1e-14 && return (NaN,NaN)
+        e=-c/b
+        return (valid(e) ? e : NaN, NaN)
     end
-    
-    Δ = b^2 - 4*a*c
-    
-    if Δ < 0
-        return Float64[]  # 无实根
+    d=b*b-4a*c
+    d<0 && return (NaN,NaN)
+    r=sqrt(d); x,y=minmax((-b-r)/(2a),(-b+r)/(2a))
+    if valid(x)
+        return (x, y!=x && valid(y) ? y : NaN)
     end
-    
-    sqrt_Δ = sqrt(Δ)
-    E1 = (-b - sqrt_Δ) / (2*a)
-    E2 = (-b + sqrt_Δ) / (2*a)
-    
-    # 筛选有效根：
-    # 1. E >= m (物理约束，确保 p = sqrt(E²-m²) 为实数)
-    # 2. E 在 [Emin, Emax] 范围内
-    # 3. 验证原方程（平方可能引入伪根）
-    valid_roots = Float64[]
-    
-    for E in [E1, E2]
-        if E >= m && E >= Emin && E <= Emax
-            # 验证原方程 A ± B = 0
-            p = sqrt(E^2 - m^2)
-            A = 2*k*p
-            B = λ0^2 + 2*λ0*E + m^2 - m_prime^2 - k^2
-            
-            # A + B = 0 或 A - B = 0
-            if abs(A + B) < 1e-10 || abs(A - B) < 1e-10
-                push!(valid_roots, E)
-            end
-        end
-    end
-    
-    return sort(unique(valid_roots))
+    return (valid(y) ? y : NaN,NaN)
+end
+
+function find_roots_AB(λ,k,m,mp,emin,emax)
+    return Float64[e for e in _ab_roots(λ,k,m,mp,emin,emax) if isfinite(e)]
 end
 
 """根据根位置构建分割区间"""
@@ -334,7 +309,7 @@ function tilde_B0_correction_k_positive(sign_::Symbol, λ::T, k::Float64, m::Flo
 
     normalize_b0_direction(b0_direction)
     
-    t_start = time()
+    t_start = diagnostics ? time_ns() : UInt64(0)
     Emin = m
     Emax = energy_cutoff(m)
 
@@ -343,41 +318,31 @@ function tilde_B0_correction_k_positive(sign_::Symbol, λ::T, k::Float64, m::Flo
     integrand_imag(E) = imag_integrand_k_positive(sign_, λ, k, m, m_prime, E, ξ, T0, μ, Φ, Φbar; b0_direction)
 
     # 获取虚部积分区间
-    intervals_imag, _ = singularity_k_positive(λ, k, m, m_prime, Emin, Emax)
+    intervals_imag, _ = _cut_intervals(λ, k, m, m_prime, Emin, Emax)
     
     # 固定 hybrid：根据 A±B=0 的根分段，并按奇点位置选择映射
     real_part = 0.0
-    roots = Float64[]
-    intervals_real = Tuple{Float64,Float64}[]
-
     # 查找 A±B=0 的根并构造分段
-    roots = find_roots_AB(λ, k, m, m_prime, Emin, Emax)
-    intervals_real = build_intervals_from_roots(roots, Emin, Emax)
-
-    # 混合策略：根据奇点位置选择映射与节点数
-    n_intervals = length(intervals_real)
-    for (idx, (a, b)) in enumerate(intervals_real)
-        sing_pos = if n_intervals == 1
-            isempty(roots) ? SING_NONE : SING_BOTH
-        elseif idx == 1
-            SING_RIGHT
-        elseif idx == n_intervals
-            SING_LEFT
-        else
-            SING_BOTH
-        end
-
-        n_nodes = if isempty(roots)
-            16
-        elseif sing_pos == SING_LEFT
-            16
-        else
-            32
-        end
-
-        real_part += integrate_hybrid_interval(integrand_real, a, b, sing_pos; n=n_nodes)
+    # Two roots give at most three regular integration intervals. Preserve the
+    # historical hole and endpoint mappings, and materialize vectors only for
+    # callers requesting the diagnostics.
+    x,y=_ab_roots(λ,k,m,m_prime,Emin,Emax)
+    δ=max(1e-10,1e-8*(Emax-Emin))
+    has_x=isfinite(x); has_y=isfinite(y)
+    spans=((Emin,has_x ? x-δ : Emax),
+           (has_x ? x+δ : Emax,has_y ? y-δ : Emax),
+           (has_y ? y+δ : Emax,Emax))
+    n_intervals=count(ab->ab[2]>ab[1]+1e-16,spans)
+    idx=0
+    for (a,b) in spans
+        b>a+1e-16 || continue
+        idx+=1
+        mode=!has_x ? SING_NONE : n_intervals==1 ? SING_BOTH :
+             idx==1 ? SING_RIGHT : idx==n_intervals ? SING_LEFT : SING_BOTH
+        real_part+=integrate_hybrid_interval(integrand_real,a,b,mode;
+            n=(!has_x || mode==SING_LEFT) ? 16 : 32)
     end
-    
+
     # 计算虚部（使用标准 16 节点 GL，无分配）
     imag_part = zero(T)
     if !isempty(intervals_imag)
@@ -385,9 +350,9 @@ function tilde_B0_correction_k_positive(sign_::Symbol, λ::T, k::Float64, m::Flo
             half = (E2 - E1) / 2
             center = (E1 + E2) / 2
             @inbounds @simd for i in eachindex(_STD_16_NODES)
-                x = center + half * _STD_16_NODES[i]
+                energy = center + half * _STD_16_NODES[i]
                 w = _STD_16_WEIGHTS[i] * half
-                v = integrand_imag(x)
+                v = integrand_imag(energy)
                 if isfinite(v)
                     imag_part += w * v
                 end
@@ -396,9 +361,10 @@ function tilde_B0_correction_k_positive(sign_::Symbol, λ::T, k::Float64, m::Flo
         imag_part *= sign(λ)
     end
     
-    t_elapsed = (time() - t_start) * 1000  # ms
-    
     if diagnostics
+        t_elapsed = (time_ns() - t_start) * 1e-6
+        roots=Float64[e for e in (x,y) if isfinite(e)]
+        intervals_real=build_intervals_from_roots(roots,Emin,Emax)
         diag = IntegrationDiagnostics(
             STRATEGY_HYBRID, length(roots), roots,
             length(intervals_real), intervals_real,

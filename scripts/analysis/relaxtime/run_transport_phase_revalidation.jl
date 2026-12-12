@@ -113,7 +113,7 @@ function combine_phase_candidates(candidate_a,candidate_b)
 end
 
 function phase_revalidation(inputdir,outdir;anchor_source=nothing)
-    profile=Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     args=["--mode","fixed-muB-phase-scaled","--sampling-profile",profile.source_path,
         "--muB-list","0,450,900","--alphaT-list","1,1.1,1.2",
         "--xi-list",join(collect(-50:50)./100,','),"--outdir",outdir,"--dry-run"]

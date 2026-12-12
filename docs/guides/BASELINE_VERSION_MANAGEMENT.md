@@ -37,7 +37,7 @@
 
 根据待维护的基线读取对应领域说明，确认生成参数、数据契约与消费测试。例如，维护输运固定点基线时参阅[输运固定点基线候选](../../scripts/dev/README.md#输运固定点基线候选)；其他领域按各自生成入口和读取器处理。
 
-κ/λ 的 thermal-weighted 四点回归及旧散射表偏差见[专用基线说明](../../tests/baselines/relaxtime/kappa_lambda_thermal_weighted.md)。它复用历史低阶背景，不与固定τ末端基线或v3正式生产基线混用。
+κ/λ 的四点回归（现行 `baseline_kappa_lambda_invariant_mass_v1`，保留历史 `thermal_weighted` `v2/v3`）及旧散射表偏差见[专用基线说明](../../tests/baselines/relaxtime/kappa_lambda_thermal_weighted.md)。它复用历史低阶背景，不与固定τ末端基线或十二点生产回归基线（现行 `baseline_invariant_mass_transport_v1`）混用。
 
 ## 接受、并行修改与保留
 

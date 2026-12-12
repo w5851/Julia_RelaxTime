@@ -15,7 +15,7 @@ function mode_b_audit_indices(traced,n)
 end
 
 function mode_b_background_validation(inputdir,outdir)
-    profile=Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     args=["--mode","fixed-T-sparse-muB","--sampling-profile",profile.source_path,
         "--T-list","120,160,200","--muB-list","0,450,900",
         "--xi-list",join(collect(-50:50)./100,','),"--outdir",outdir,"--dry-run"]

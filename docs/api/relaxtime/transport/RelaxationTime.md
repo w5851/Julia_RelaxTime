@@ -21,18 +21,18 @@
 `REQUIRED_RATE_KEYS_FOR_TAU` 的 17 道顺序，其中包含反粒子过程。
 
 `existing_rates` 足够时直接复用。过程别名与 `rate_lookup -> rate_value` 的既有兼容关系保留；
-它们与被移除的截面采样算法是不同的接口。
+它们与被移除的旧截面采样算法是不同的接口。
 
 ## 采样默认值
 
-缺失通道现在仅使用 `ThermalWeightedCache`。按 `REQUIRED_RATE_KEYS_FOR_TAU` 的顺序处理；
-新建每道缓存前回收内存并重置极化缓存，避免跨道的有效位量化复用改变已验收路径。
-已经存在的缓存强制校验物理上下文、节点、权重和误差预算。
+缺失通道使用 `InvariantMassRateCache`，按 `REQUIRED_RATE_KEYS_FOR_TAU` 的顺序处理；
+单点计算内共享 `PointScatteringContext`（含静态单圈分段三次表）和入射对热权重，并在满足严格对称条件时共享等价通道率，不再在通道间执行强制 `GC.gc()` 或清空全局极化缓存。
+已经存在的缓存强制校验物理上下文、节点、权重、相对速度口径和误差预算。
 
-默认外层为半无穷 p48/cos36/phi36，t 积分 24 点，截面的物理支持使用 Λ。
-`sampling_config=ThermalSamplingConfig(rtol=1e-3)` 控制固定外层求积上的插值预算。
-`sigma_cache_policy` 只接受 `:thermal_weighted`，`interpolation_mode` 接受 `:auto|:thermal_weighted`。
-旧 w0cdf 网格、扣除/加回参数、`CrossSectionCache` 和无身份的两列 CSV 缓存加载已移除。
+默认外层为半无穷 p48/cos36/phi36，t 积分 48 点（按转移折点分段），截面的物理支持使用 Λ。
+`sampling_config=InvariantMassSamplingConfig(rtol=6e-5)` 控制不变量质量积分的收敛预算。
+`sigma_cache_policy` 只接受 `:invariant_mass`，`interpolation_mode` 接受 `:auto|:invariant_mass`。
+旧 5 维事件枚举（`ThermalWeightedCache` / `ThermalSamplingConfig`）、w0cdf 网格、扣除/加回参数、`CrossSectionCache` 和无身份的两列 CSV 缓存加载已移除。
 
 `densities` 由调用方提供，须与背景及尾项约定相符。低层默认值不会自动配置背景、A 或末端输运；
 生产使用 [TransportSamplingProfiles](TransportSamplingProfiles.md) 统一配置这些积分层。
@@ -55,4 +55,4 @@ result.rates
 可配合显式 `propagator_quark_params`。细节与失败语义见 [AverageScatteringRate](AverageScatteringRate.md)。
 
 旧 Fortran/C++ 的有限积分与旧截面表不能当作新算法的收敛参考。
-保留同点分层比较；外部读图的 5% 标准与新配置最终量的 1% 收敛目标分别记录。
+保留同点分层比较；外部读图的 5% 标准与新配置最终量的 0.1% 独立收敛目标分别记录。

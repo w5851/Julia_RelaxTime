@@ -59,9 +59,16 @@ end
 @testset "prescription identities and actual propagation" begin
     sp = Models.TransportSamplingProfiles
     rt = Main.RelaxTime
-    aligned = sp.load_profile("ward_moller_aligned_v1")
-    sphere = sp.load_profile("ward_moller_sphere_v1")
-    legacy = sp.load_profile("thermal_weighted_v1")
+    sphere = sp.load_profile("ward_moller_sphere_invariant_v1")
+    legacy = sp.load_profile("invariant_mass_v1")
+    aligned = mktempdir() do dir
+        data = TOML.parsefile(sphere.source_path)
+        data["id"] = "ward_moller_aligned_test"
+        data["physics"]["b0_direction"] = "aligned"
+        path = joinpath(dir, "aligned.toml")
+        open(io -> TOML.print(io, data), path, "w")
+        sp.load_profile(path)
+    end
     @test aligned.sampling.relative_velocity === sphere.sampling.relative_velocity === :medium_moller
     @test aligned.background == sphere.background == legacy.background
     @test aligned.a_integral == sphere.a_integral == legacy.a_integral
@@ -86,8 +93,8 @@ end
     @test pc.get_cache_stats().cache_hits == 1
     options = (p_nodes=4,angle_nodes=3,phi_nodes=5,n_sigma_points=4)
     as = rt.AverageScatteringRate
-    prob1 = as._prepare_thermal_cache_problem(:us_to_us,st1.quark_params,st1.thermo_params,st1.K_coeffs;options...)
-    prob2 = as._prepare_thermal_cache_problem(:us_to_us,st2.quark_params,st2.thermo_params,st2.K_coeffs;options...)
+    prob1 = as._prepare_rate_problem(:us_to_us,st1.quark_params,st1.thermo_params,st1.K_coeffs;options...)
+    prob2 = as._prepare_rate_problem(:us_to_us,st2.quark_params,st2.thermo_params,st2.K_coeffs;options...)
     @test prob1.identity != prob2.identity
     # Check that the thermo field reaches the public scattering entrypoint.
     s = (qp.m.u+qp.m.s+0.5)^2

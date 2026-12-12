@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "purpose": "stable-background production entrypoint regression on invariant_mass_v1 with tightened companion reference",
+  "profile_sha256": "c4ce8d4184aa14af7b8497affd8899c99152afa4960e74b1deedfe34006a7b44",
+  "reference_profile": "config/models/pnjl/transport_sampling/invariant_mass_reference_v1.toml",
+  "reference_profile_sha256": "e5dd299b8fa23c735567cd5cada7c516740761cb05c8eb3f1c39e0fa7359dfbc",
+  "qualification_status": "verified_against_tightened_invariant_mass_reference_and_v4_reference",
+  "numeric_commitment_change": "下线旧 5D thermal_weighted 栈并统一切换至连续不变量质量积分 invariant_mass_v1（相对新加密参考最大差 3.99e-4，相对旧 v4 参考最大差 4.11e-4，相对旧 v4 离散 p48 候选最大差 1.77e-3）",
+  "supersedes": "baseline_thermal_weighted_transport_v4.csv",
+  "regenerated_by": "scripts/dev/export_phase_guided_twelve_point_baseline.jl",
+  "host": "LAPTOP-CF56VT42",
+  "julia_version": "1.12.5",
+  "threads": 1,
+  "source_commit": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+  "source_files": {
+    "src/relaxtime/AverageScatteringRate.jl": "5212c0f33d8f05f4c6d94d24de0ae44afce846424e5e1a5141a373a24a938bb7",
+    "src/relaxtime/InvariantMassRates.jl": "a4847765e5426d6e951f0132e4cede90aa5df57eb505f0a8e430d964098cbbd5",
+    "src/relaxtime/StaticLoopTable.jl": "c3e3b2e914c99fcd69db3c5b1bde7ce381d25acdbfc0be7aaf6d5a1ff47fb10c",
+    "src/relaxtime/RelaxationTime.jl": "bb01ba5afc256fe2621abd7974e990d33f78eafa3157f6ea5a4d97be17a888f0",
+    "src/models/workflow_apps/TransportWorkflow.jl": "f958730bddcaccf2fb15e03961362fc14f4b83b378fb212ac01ecebd6dcb2f5e",
+    "src/models/workflow_apps/TransportSamplingProfiles.jl": "fb8991ac4a8368e5b074380d0c05e1e03403b473b7d112654fe0e59a90fac56c",
+    "config/physics/default.toml": "6e09dd509ddbb36db6979033e6171b9f46b81cf6df5840f8deb54fd2e897695e",
+    "Manifest.toml": "7f7e14f58af8380366c9f331d14c441680b6e78ad7aacf02ddfc1c2a29bfc1f0"
+  },
+  "configurations": {
+    "candidate": {
+      "profile": "invariant_mass_v1",
+      "profile_sha256": "c4ce8d4184aa14af7b8497affd8899c99152afa4960e74b1deedfe34006a7b44"
+    },
+    "reference": {
+      "profile": "invariant_mass_reference_v1",
+      "profile_sha256": "e5dd299b8fa23c735567cd5cada7c516740761cb05c8eb3f1c39e0fa7359dfbc",
+      "scope": "tighter background, A, tau, t_nodes, terminal quadrature and rtol=1.5e-5"
+    }
+  },
+  "points": 12,
+  "comparisons": 108,
+  "regression_rtol": 1e-06,
+  "regression_atol": 1e-08,
+  "independent_relative_target": 0.01,
+  "baseline_semantics": "production_entrypoint",
+  "baseline_sha256": "2e2fd267be17f92fad125533ff51b872a4d98212defad47088f6798ed3027b7a"
+}

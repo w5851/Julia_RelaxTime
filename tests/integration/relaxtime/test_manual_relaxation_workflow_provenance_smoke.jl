@@ -21,7 +21,7 @@ end
     @test isfile(WORKFLOW_PATH)
 
     base_output_dir = mktempdir()
-    config=TOML.parsefile(joinpath(REPO_ROOT,"config","models","pnjl","transport_sampling","thermal_weighted_v1.toml"))
+    config=TOML.parsefile(joinpath(REPO_ROOT,"config","models","pnjl","transport_sampling","invariant_mass_v1.toml"))
     config["background"]["p_nodes"]=12
     config["background"]["cos_nodes"]=6
     config["tau_integral"]["p_nodes"]=4

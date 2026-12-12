@@ -43,12 +43,14 @@ struct ScanOptions
     phase_reference_layer::Symbol
     phase_reference_mode::Symbol
     sampling_profile::Union{Nothing,String}
+    channel_workers::Int
 end
 
 function print_usage()
     println("Usage: julia --project=. scripts/relaxtime/run_gap_transport_scan.jl [options]\n")
     println("Options:")
-    println("  --sampling-profile <name|path>  绑定背景、A、热权重缓存及末端积分（default thermal_weighted_v1）")
+    println("  --sampling-profile <name|path>  背景、A、热平均及末端积分（默认 $(Main.TransportSamplingScanConfig.DEFAULT_SCAN_PROFILE)）")
+    println("  --channel-workers <n>  invariant_mass 各散射道并发数（默认 1）")
     println("  --output <path>             输出 CSV；默认在 JRT_WORKING_ROOT 或 data/outputs/working 新建 case")
     println("  --channel-diagnostics-output <path>  可选：输出每点每通道的 τ^-1 贡献明细 CSV")
     println("  --failed-points-output <path>        可选：输出跳过失败点 sidecar CSV")
@@ -70,7 +72,7 @@ function print_usage()
     println("  --tau-phi-nodes <int>       τ 平均散射率 φ 节点 (default $(Main.MODULE_DEFAULT_PHI_NODES))")
     println("  --tau-n-sigma <int>         σ(s) 的 t 积分点数 (default $(Main.RT_ASR.DEFAULT_N_SIGMA_POINTS))")
     println("  --propagator-xi-policy <match_thermo|isotropic>  σ(s)/propagator 的 ξ 口径；isotropic 表示传播子用 ξ=0，外层分布仍用真实 ξ (default match_thermo)")
-    println("  --sigma-cache-policy <thermal_weighted>  唯一支持的热权重缓存策略")
+    println("  --sigma-cache-policy <invariant_mass>    唯一支持的连续不变质量缓存策略")
     println("  --mode <semi_infinite>      生产配置使用半无穷动量积分")
     println("  --gc-every-n <int>          每 N 个点触发一次 GC (default 5; 0 表示关闭)")
     println("  --tr-p-nodes <int>          输运积分动量节点（须与 profile 一致，default 32）")
@@ -105,8 +107,9 @@ function parse_args(args::Vector{String}; report_working::Bool=false)
         :tau_phi_nodes => Main.MODULE_DEFAULT_PHI_NODES,
         :tau_n_sigma => Main.RT_ASR.DEFAULT_N_SIGMA_POINTS,
         :propagator_xi_policy => :match_thermo,
-        :sigma_cache_policy => :thermal_weighted,
-        :sampling_profile => "thermal_weighted_v1",
+        :sigma_cache_policy => :invariant_mass,
+        :sampling_profile => Main.TransportSamplingScanConfig.DEFAULT_SCAN_PROFILE,
+        :channel_workers => 1,
         :integration_mode => :semi_infinite,
         :gc_every_n => 5,
         :tr_p_nodes => 24,
@@ -189,9 +192,11 @@ function parse_args(args::Vector{String}; report_working::Bool=false)
             opts[:propagator_xi_policy] = policy
         elseif arg == "--sampling-profile"
             opts[:sampling_profile] = require_value()
+        elseif arg == "--channel-workers"
+            opts[:channel_workers] = parse(Int,require_value())
         elseif arg == "--sigma-cache-policy"
             policy = Symbol(require_value())
-            policy === :thermal_weighted || throw(ArgumentError("only thermal_weighted sampling is supported"))
+            policy === :invariant_mass || throw(ArgumentError("only invariant_mass sampling is supported"))
             opts[:sigma_cache_policy] = policy
         elseif arg == "--mode"
             mode_str = require_value()
@@ -272,6 +277,7 @@ function parse_args(args::Vector{String}; report_working::Bool=false)
         Symbol(opts[:phase_reference_layer]),
         Symbol(opts[:phase_reference_mode]),
         opts[:sampling_profile],
+        opts[:channel_workers],
     )
     return report_working ? (parsed, working) : parsed
 end

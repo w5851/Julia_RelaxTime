@@ -15,14 +15,14 @@ end
         gs=rt.EffectiveCouplings.calculate_G_from_A(av.s,qp.m.s)
         kc=rt.EffectiveCouplings.calculate_effective_couplings(Main.Constants_PNJL.G_fm2,Main.Constants_PNJL.K_fm5,gu,gs)
         options=(p_nodes=4,angle_nodes=3,phi_nodes=5,n_sigma_points=4,sigma_cutoff=2.0,
-            sampling_config=as.ThermalSamplingConfig(seed_order=8))
-        cache=as.build_thermal_weighted_cache(:us_to_us,qp,tp,kc;options...)
+            sampling_config=as.InvariantMassSamplingConfig(rtol=1e-3))
+        cache=as.build_invariant_mass_cache(:us_to_us,qp,tp,kc;options...)
         value=as.average_scattering_rate(:us_to_us,qp,tp,kc;options...,cs_cache=cache)
         qstruct=Main.ParameterTypes.QuarkParams(qp)
         tstruct=Main.ParameterTypes.ThermoParams(tp)
         @test value==cache.rate
         @test as.average_scattering_rate(:us_to_us,qstruct,tstruct,kc;options...,cs_cache=cache)==value
-        for policy in (:default,:validated_anchored)
+        for policy in (:default,:validated_anchored,:thermal_weighted)
             @test_throws ArgumentError as.average_scattering_rate(:us_to_us,qp,tp,kc;
                 options...,cs_cache=cache,sigma_cache_policy=policy)
         end

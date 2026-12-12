@@ -376,6 +376,26 @@ end
     @test isapprox(result, result_fine; rtol=5e-5, atol=1e-6)
 end
 
+@testset "tilde_B0_k_zero subthreshold endpoint pole (E0 < Emin) and lambda=0" begin
+    m = 0.73
+    μ = 0.0
+    T = 1.0135461428624034
+    Φ = 0.52
+    Φbar = 0.52
+    λ_sub = 2.0 * m - 2.0e-10
+    for sf in (:plus, :minus, :combined)
+        re_val, im_val = OneLoopIntegrals.tilde_B0_k_zero(sf, λ_sub, m, m, μ, T, Φ, Φbar)
+        @test isfinite(re_val)
+        @test im_val == 0.0
+    end
+    b0_re, b0_im = B0(λ_sub, 0.0, m, μ, m, μ, T; Φ=Φ, Φbar=Φbar)
+    @test isfinite(b0_re)
+    @test b0_im == 0.0
+    re0, im0 = OneLoopIntegrals.tilde_B0_k_zero(:plus, 0.0, m, m, μ, T, Φ, Φbar)
+    @test isfinite(re0)
+    @test im0 == 0.0
+end
+
 println("\n" * "="^70)
 println("OneLoopIntegrals 模块测试完成！")
 println("="^70)

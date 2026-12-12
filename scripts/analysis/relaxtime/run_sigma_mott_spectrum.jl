@@ -9,7 +9,7 @@ const SIG_CS = Main.RelaxTime.TotalCrossSection
 const SIG_SA = Main.RelaxTime.ScatteringAmplitude
 const SIG_TP = Main.RelaxTime.TotalPropagator
 const SIG_PC = Main.RelaxTime.PolarizationCache
-const SIG_TS = AS.ThermalWeightedSampling
+const SIG_TS = isdefined(AS, :ThermalWeightedSampling) ? AS.ThermalWeightedSampling : nothing
 
 function sigma_inverse_pair(state, x, plans)
     s = 4state.qp.m.u^2 + x
@@ -184,6 +184,7 @@ function run_sigma_spectrum()
                               if 1e-10<r.x_inv_fm2+y*width<0.05])
         end
         sort!(unique!(detailed))
+        SIG_TS === nothing && error("run_sigma_spectrum requires the retired ThermalWeightedSampling module from commit 2e5c411c716d5cbc524c3fc6cfb335fe05b39444")
         problem=AS._prepare_thermal_cache_problem(:uubar_to_uubar,state.qp,state.tp,state.kc;runtime.tau_kwargs...)
         measure=SIG_TS.thermal_measure(problem.plan,problem.context.bounds;relative_velocity=:cm)
         for r in found["native"]

@@ -90,17 +90,45 @@ all_σ = calculate_all_total_cross_sections(
 using Main.ParameterTypes: QuarkParams, ThermoParams
 using Main.ParameterAdapters: normalize_quark_input, normalize_thermo_input
 
-using Main.Constants_PNJL: SCATTERING_MESON_MAP
+using Main.Constants_PNJL: SCATTERING_MESON_MAP, Λ_inv_fm
 using ..KinematicChecks: check_kinematic_threshold, kinematic_error_mode, emit_runtime_failure_notice
 using ..GaussLegendre: standard_nodes_weights
 using Main.PNJLQuarkDistributions_Aniso: quark_distribution_aniso, antiquark_distribution_aniso
-using ..ScatteringAmplitude: scattering_amplitude_squared, prepare_scattering_context, scattering_amplitude_squared_prepared
+using ..ScatteringAmplitude: scattering_amplitude_squared, prepare_scattering_context, scattering_amplitude_squared_prepared, prepare_s_propagator
 using ..ParticleSymbols: parse_scattering_process, is_antiquark
 using ..DifferentialCrossSection: differential_cross_section
 using ..OneLoopIntegrals: distribution_value
 
 # 默认积分点数
 const DEFAULT_T_INTEGRAL_POINTS = 6
+
+# In a K exchange a logarithmic branch point of either ordered light/strange
+# line can cross p=0 or p=Λ inside the angular integral. At fixed s the
+# transferred energy is constant and k²=k0²-t (or k0²-u).
+function _transfer_edges(ctx,s,q,lo,hi)
+    edges=Float64[lo,hi]
+    m1,m2,m3,m4=ctx.m1,ctx.m2,ctx.m3,ctx.m4
+    w=sqrt(s); mass_sum=m1^2+m2^2+m3^2+m4^2
+    for channel in (ctx.scattering_type===:qqbar ? (:t,) : (:t,:u))
+        info=SCATTERING_MESON_MAP[ctx.process][:channels][channel]
+        :K in info[:simple] || continue
+        k0=abs((m1^2-m2^2+(channel===:u ? m3^2-m4^2 : m4^2-m3^2))/(2w))
+        dmu=q.μ.u-q.μ.s
+        for (m,mp) in ((q.m.u,q.m.s),(q.m.s,q.m.u)), ω in (k0+dmu,-k0+dmu),
+            λ in (-ω,ω), p in (0.,Λ_inv_fm)
+            e=hypot(m,p)+λ
+            r2=(e-mp)*(e+mp)
+            r2>=0 || continue
+            r=sqrt(r2)
+            for k in (p+r,p-r)
+                v=k0^2-k^2
+                t=channel===:t ? v : mass_sum-s-v
+                lo+64eps(max(1.,abs(lo)))<t<hi-64eps(max(1.,abs(hi))) && push!(edges,t)
+            end
+        end
+    end
+    return sort!(unique!(edges))
+end
 
 # 导出函数
 export calculate_t_bounds
@@ -669,8 +697,8 @@ function _total_cross_section_core(
     
     # 步骤4: 使用标准区间节点/权重并做仿射变换（避免分配 t_nodes/t_weights）
     nodes_std, weights_std = standard_nodes_weights(n_points)
-    scale_t = (t_max - t_min) / 2.0
-    shift_t = (t_max + t_min) / 2.0
+    edges = get(thermo_params,:split_transfer,false) ?
+        _transfer_edges(ctx,s,quark_params,t_min,t_max) : (t_min,t_max)
     
     # 步骤5: 预计算 s 依赖的 Mandelstam 变量
     s_12_plus = s - (mi + mj)^2
@@ -696,15 +724,20 @@ function _total_cross_section_core(
     ) : 0.0
     
     # 步骤7: 对 t 积分（高斯求积）
+    s_propagator = fast_path && ctx.scattering_type === :qqbar ?
+        prepare_s_propagator(process,s,quark_params,thermo_params,K_coeffs) : nothing
     σ = 0.0
-    @inbounds for i in 1:n_points
+    @inbounds for j in 1:length(edges)-1
+      scale_t=(edges[j+1]-edges[j])/2
+      shift_t=edges[j]+scale_t
+      for i in 1:n_points
         t = scale_t * nodes_std[i] + shift_t
         w = scale_t * weights_std[i]
         
         # 7.1 计算散射矩阵元
         M_squared = if fast_path
             scattering_amplitude_squared_prepared(
-                ctx, s, t, quark_params, thermo_params, K_coeffs
+                ctx, s, t, quark_params, thermo_params, K_coeffs, s_propagator
             )
         else
             scattering_amplitude_squared(
@@ -713,6 +746,8 @@ function _total_cross_section_core(
         end
 
         if !isfinite(M_squared)
+            get(thermo_params,:split_transfer,false) && throw(DomainError((process,s,t,M_squared),
+                "nonfinite squared amplitude in the invariant mass integral"))
             continue
         end
         if M_squared < 0.0
@@ -759,6 +794,7 @@ function _total_cross_section_core(
         if isfinite(term)
             σ += term
         end
+      end
     end
     
     return σ

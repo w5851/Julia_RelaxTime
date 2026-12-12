@@ -21,7 +21,7 @@ on:
         description: "Physical prescription with original quadrature"
         required: true
         type: choice
-        options: [ward_moller_aligned_v1, ward_moller_sphere_v1]
+        options: [ward_moller_sphere_invariant_v1, invariant_mass_v1]
       shards:
         description: "Comma-separated shard indices from 1 to 64"
         required: true

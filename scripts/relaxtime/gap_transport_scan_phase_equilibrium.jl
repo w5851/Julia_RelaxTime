@@ -483,6 +483,9 @@ function _normalize_equilibrium_result(raw; solver_backend::Symbol=:models)
         residual_norm=Float64(raw.residual_norm),
         solver_backend=solver_backend,
         omega=Float64(raw.omega),
+        pressure=Float64(raw.pressure),
+        entropy=Float64(raw.entropy),
+        energy=Float64(raw.energy),
     )
 end
 

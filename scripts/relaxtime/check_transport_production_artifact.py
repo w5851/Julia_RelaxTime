@@ -6,6 +6,7 @@ import csv
 import hashlib
 import json
 import math
+import tomllib
 from pathlib import Path
 
 RATE_KEYS = {
@@ -33,8 +34,13 @@ def check_artifact(directory: Path, profile: Path, calculation_sha: str, tier: s
     cfg = json.loads((directory / "effective_config.json").read_text(encoding="utf-8"))["options"]
     if manifest["git_commit"] != calculation_sha:
         raise ValueError("artifact calculation commit differs from the requested source")
+    profile_bytes = profile.read_bytes()
+    profile_data = tomllib.loads(profile_bytes.decode("utf-8"))
     sampling = cfg["sampling_profile"]
-    if sampling["algorithm"] != "thermal_weighted" or sampling["source_sha256"] != hashlib.sha256(profile.read_bytes()).hexdigest():
+    if (profile_data.get("algorithm") != "invariant_mass"
+            or sampling["algorithm"] != "invariant_mass"):
+        raise ValueError("unsupported sampling profile algorithm: expected invariant_mass")
+    if sampling["source_sha256"] != hashlib.sha256(profile_bytes).hexdigest():
         raise ValueError("artifact does not use the requested sampling profile")
     plan = read_rows(directory / "sampling_plan.csv")
     expected = {key(row) for row in plan}

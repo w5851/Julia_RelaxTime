@@ -1,16 +1,9 @@
-"""Regenerate the twelve-point phase-guided transport baseline after a physics change.
+"""Regenerate the twelve-point phase-guided transport baseline.
 
-`tests/baselines/relaxtime/baseline_thermal_weighted_transport_v3.csv` records
-three numbers per (point, observable): `candidate`/`qualified_candidate` from the
-default sampling profile and `reference`/`qualified_reference` from the tighter
-companion profile.  Both are driven here through the same production entrypoint
-the regression exercises, so a numeric commitment change (for example `#365`,
-which corrected the strange-quark scattering partner) can be re-established
-without hand-editing the fixture.
-
-The reference configuration lives in
-`config/models/pnjl/transport_sampling/thermal_weighted_reference_v1.toml`, which
-reproduces `configurations.reference` of the recorded v3 metadata.
+`tests/baselines/relaxtime/baseline_invariant_mass_transport_v1.csv` records
+`candidate`/`qualified_candidate` from the default `invariant_mass_v1` profile
+and `reference` from the tighter companion `invariant_mass_reference_v1`. Both
+are driven through the same production entrypoint that the regression exercises.
 
 The script never writes into `tests/baselines/`: the target must not exist yet,
 so every run produces a reviewable candidate.
@@ -22,25 +15,20 @@ using SHA
 
 const _ROOT = normpath(joinpath(@__DIR__, "..", ".."))
 const _BASELINE_DIR = joinpath(_ROOT, "tests", "baselines", "relaxtime")
-const _SOURCE_CSV = joinpath(_BASELINE_DIR, "baseline_thermal_weighted_transport_v3.csv")
+const _SOURCE_CSV = let cur = joinpath(_BASELINE_DIR, "baseline_invariant_mass_transport_v1.csv")
+    isfile(cur) ? cur : joinpath(_BASELINE_DIR, "baseline_thermal_weighted_transport_v4.csv")
+end
 const _REFERENCE_PROFILE = joinpath(_ROOT, "config", "models", "pnjl", "transport_sampling",
-                                    "thermal_weighted_reference_v1.toml")
+                                    "invariant_mass_reference_v1.toml")
 
 Base.include(Main, joinpath(_ROOT, "scripts", "relaxtime", "run_phase_guided_transport_scan.jl"))
 
-# Exactly the nine columns recorded in the v3 fixture: six relaxation times plus
-# three dimensionless ratios.  Keeping the set identical matters — the regression
-# asserts `length(expected) == 9` per point, and `eta`/`sigma` are not part of the
-# contract even though the scan CSV carries them.
 const OBSERVABLES = ("tau_u", "tau_d", "tau_s", "tau_ubar", "tau_dbar", "tau_sbar",
                      "eta_over_s", "zeta_over_s", "sigma_over_T")
 
 function scan_point(; outdir, T_MeV, muB_MeV, xi, profile=nothing)
     mkpath(outdir)
     path = joinpath(outdir, "phase_guided_transport_scan.csv")
-    # A 12-point sweep takes hours, so an interrupted run must be resumable: a
-    # finished point is read back instead of recomputed.  Only a header-only CSV
-    # (the orchestrator skipped the point) is rescanned.
     if isfile(path)
         cached = collect(CSV.File(path; comment="#"))
         if !isempty(cached)
@@ -56,13 +44,8 @@ function scan_point(; outdir, T_MeV, muB_MeV, xi, profile=nothing)
     Main.run_phase_guided_scan(opts, context; phase_reference=Main._load_runtime_phase_reference(opts))
     isfile(path) || error("scan produced no CSV at $path")
     scanned = collect(CSV.File(path; comment="#"))
-    # A point the orchestrator skipped leaves a header-only CSV and logs
-    # `SCAN POINT FAILED ... skipped`, so the failure surfaces here rather than
-    # in the scan.  The usual causes are an exhausted thermal-measure event
-    # budget or a multi-threaded run changing how many events are consumed.
     if isempty(scanned)
-        error("scan skipped the point (empty CSV) at T=$T_MeV muB=$muB_MeV xi=$xi; " *
-              "check sampling.max_events and run with JULIA_NUM_THREADS=1")
+        error("scan skipped the point (empty CSV) at T=$T_MeV muB=$muB_MeV xi=$xi")
     end
     row = only(scanned)
     Bool(row.converged) || error("point did not converge: T=$T_MeV muB=$muB_MeV xi=$xi")
@@ -76,10 +59,6 @@ function main(args)
     isfile(_SOURCE_CSV) || error("missing recorded baseline: $_SOURCE_CSV")
     isfile(_REFERENCE_PROFILE) || error("missing reference profile: $_REFERENCE_PROFILE")
 
-    # The thermal measure draws from one seeded event stream: extra threads change
-    # how many events are consumed and can exhaust `sampling.max_events` on points
-    # that converge single-threaded (observed on quote-remote at 8 threads).  The
-    # regression and CI both run single-threaded, so the baseline must too.
     Threads.nthreads() == 1 || error("run the baseline export with JULIA_NUM_THREADS=1 " *
                                      "(current nthreads = $(Threads.nthreads()))")
     recorded = collect(CSV.File(_SOURCE_CSV))
@@ -112,9 +91,9 @@ function main(args)
 
     sort!(rows, by=row -> (row.point_id, row.observable))
     CSV.write(target, rows; header=[:point_id, :T_MeV, :muB_MeV, :xi, :observable,
-                                   :candidate, :reference, :qualified_candidate])
-    println("  wrote $(length(rows)) rows to $target")
-    println("  candidate sha256 = ", bytes2hex(sha256(read(target))))
+                                    :candidate, :reference, :qualified_candidate])
+    println("wrote $(length(rows)) candidate rows to $target")
+    println("candidate sha256 = ", bytes2hex(sha256(read(target))))
 end
 
 main(ARGS)

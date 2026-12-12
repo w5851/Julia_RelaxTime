@@ -7,9 +7,9 @@ end
 module KappaLambdaThermalWeightedRegression
 using Test, CSV, JSON3, SHA
 
-const BASELINE = joinpath(@__DIR__, "..", "..", "baselines", "relaxtime", "baseline_kappa_lambda_thermal_weighted_v3.csv")
+const BASELINE = joinpath(@__DIR__, "..", "..", "baselines", "relaxtime", "baseline_kappa_lambda_invariant_mass_v1.csv")
 
-@testset "Thermal-weighted kappa/lambda fixed-point regression" begin
+@testset "Invariant-mass kappa/lambda fixed-point regression" begin
     rows = collect(CSV.File(BASELINE))
     metadata = JSON3.read(read(splitext(BASELINE)[1] * ".json", String))
     @test bytes2hex(sha256(read(BASELINE))) == metadata.baseline_sha256

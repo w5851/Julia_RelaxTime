@@ -70,6 +70,7 @@ end
 因此这里必须使用稳定恒等式把 `fd(-E,mu)` 映射回正能量表达。
 """
 @inline function distribution_value_b0(sign_flag::Symbol, E::Real, μ::Real, T::Real, Φ::Real, Φbar::Real)
+    sign_flag===:combined && return quark_distribution(E,μ,T,Φ,Φbar)+antiquark_distribution(E,μ,T,Φ,Φbar)-1
     @assert sign_flag === :plus || sign_flag === :minus "sign_flag must be :plus or :minus"
 
     # 重要：这里的 μ 具有“真实物理含义”，允许为负；不能用 μ 的正负来暗示粒子/反粒子。
@@ -86,6 +87,8 @@ end
 
 @inline function distribution_integral_b0(sign_flag::Symbol, E_min::Real, E_max::Real,
     μ::Real, T::Real, Φ::Real, Φbar::Real)
+    sign_flag===:combined && return quark_distribution_integral(E_min,E_max,μ,T,Φ,Φbar)+
+        antiquark_distribution_integral(E_min,E_max,μ,T,Φ,Φbar)-(E_max-E_min)
     @assert sign_flag === :plus || sign_flag === :minus "sign_flag must be :plus or :minus"
 
     # 与 distribution_value_b0 保持一致：
@@ -134,21 +137,25 @@ end
 
 """k=0时的奇点计算函数
 返回位于 (Emin, Emax) 内的 E 奇点值列表；若无奇点则返回空列表"""
-@inline function singularity_k_zero(λ::T, Emin::Float64, Emax::Float64, denominator_term::T)::Vector{Float64} where {T<:Real}
+@inline function _zero_pole(λ::T, Emin::Float64, Emax::Float64, denominator_term::T) where {T<:Real}
     λ0 = _primal_value(λ)
     denominator0 = _primal_value(denominator_term)
     E0 = -denominator0 / λ0
     if !isfinite(E0)
-        return Float64[]
+        return nothing
     end
 
     # 允许 E0 贴近端点（数值误差内）也被识别出来
     tol = 1e-8 * max(1.0, abs(E0))
     if (E0 > Emin - tol) && (E0 < Emax + tol)
-        return [E0]
+        return E0
     else
-        return Float64[]
+        return nothing
     end
+end
+@inline function singularity_k_zero(λ,Emin,Emax,denominator_term)
+    p=_zero_pole(λ,Emin,Emax,denominator_term)
+    return p===nothing ? Float64[] : [p]
 end
 
 """三动量大小k=0(小于EPS_K)时的 B0分量 积分计算"""
@@ -160,19 +167,18 @@ end
     Emin = m_pos
     Emax = energy_cutoff(m_pos)
     denominator_term = (λ ^ 2 + m_pos ^ 2 - m_prime_pos ^ 2) / T(2)
-    singularity = singularity_k_zero(λ, Emin, Emax, denominator_term)
+    pole = _zero_pole(λ, Emin, Emax, denominator_term)
     integrand_fun(E) = real_integrand_k_zero(sign_flag, λ, m_pos, denominator_term,
         μ, T0, Φ, Φbar, E) # 闭包被积函数
 
-    imag_part = zero(Tout)
-    if isempty(singularity) # 无奇点
+    if pole===nothing # 无奇点
         real_part = integrate_hybrid_interval(integrand_fun, Emin, Emax, SING_NONE; n=HYBRID_N_SMOOTH)
-        return real_part * Tout(2), imag_part / λ
+        return real_part * Tout(2), zero(Tout)
     end
 
     # 有奇点：主值积分（PV）。
     # 默认使用“奇点减法 + 解析对数项”，避免在 JIT 路径中引入 quadgk。
-    E0 = singularity[1]
+    E0 = pole
 
     @inline function numer(E::Float64)
         p = internal_momentum(E, m_pos)
@@ -220,9 +226,14 @@ end
         pv_integral = (regular + logterm) / λ
     end
 
-    # 解析虚部（残数项）
-    p0 = internal_momentum(E0, m_pos)
-    imag_part = Tout(2π) * p0 * distribution_value_b0(sign_flag, E0, μ, T0, Φ, Φbar)
+    # 解析虚部（残数项）：仅当极点严格位于 (Emin, Emax) 内部时非零；
+    # _zero_pole 为处理端点刚性允许 [Emin - tol, Emax + tol]，区间外极点无残数虚部。
+    imag_part = if (E0 > Emin) && (E0 < Emax)
+        p0 = internal_momentum(E0, m_pos)
+        Tout(2π) * p0 * distribution_value_b0(sign_flag, E0, μ, T0, Φ, Φbar)
+    else
+        zero(Tout)
+    end
 
     # 与无奇点分支保持相同归一化：返回 2×(PV 积分结果)
     return pv_integral * Tout(2), imag_part / λ
@@ -275,12 +286,22 @@ k>0 时的奇点计算函数
 - a < 0 (λ² < k²): 虚部积分区间为 [Emin, E1] ∪ [E2, Emax]
 - a ≈ 0 (λ² ≈ k²): 退化为线性情况，特殊处理
 """
-@inline function singularity_k_positive(λ::T, k::Float64, m::Float64, m_prime::Float64,
-    Emin::Float64, Emax::Float64)::Tuple{Vector{Tuple{Float64, Float64}}, Symbol} where {T<:Real}
+struct CutIntervals <: AbstractVector{NTuple{2,Float64}}
+    count::Int
+    first::NTuple{2,Float64}
+    second::NTuple{2,Float64}
+end
+Base.size(c::CutIntervals)=(c.count,)
+@inline Base.getindex(c::CutIntervals,i::Int)=i==1 && c.count>=1 ? c.first :
+    i==2 && c.count==2 ? c.second : throw(BoundsError(c,i))
+@inline _append_cut(c,i)=c.count==0 ? CutIntervals(1,i,c.second) : CutIntervals(2,c.first,i)
+
+@inline function _cut_intervals(λ::T, k::Float64, m::Float64, m_prime::Float64,
+    Emin::Float64, Emax::Float64) where {T<:Real}
     # 解析解：
     # E_{1,2} = [λ(λ^2 - k^2 + m^2 - m'^2) ± k * sqrt((λ^2 - k^2 + m^2 - m'^2)^2 - 4 m^2 (k^2 - λ^2))] / [2 (k^2 - λ^2)]
     
-    intervals = Tuple{Float64, Float64}[]
+    intervals = CutIntervals(0,(0.,0.),(0.,0.))
     
     λ0 = _primal_value(λ)
     a = λ0 ^ 2 - k ^ 2                # 二次项系数
@@ -302,7 +323,7 @@ k>0 时的奇点计算函数
             # 虚部积分区间为 [max(E_crit, Emin), Emax]
             if E_crit < Emax
                 E_start = max(E_crit, Emin)
-                push!(intervals, (E_start, Emax))
+                intervals=_append_cut(intervals,(E_start,Emax))
             end
         end
         # 如果 λ ≤ 0 或 m' ≤ m，则无解，返回空区间
@@ -339,7 +360,7 @@ k>0 时的奇点计算函数
             E1_clipped = max(E1, Emin)
             E2_clipped = min(E2, Emax)
             if E2_clipped > E1_clipped
-                push!(intervals, (E1_clipped, E2_clipped))
+                intervals=_append_cut(intervals,(E1_clipped,E2_clipped))
             end
         end
         return (intervals, :between)
@@ -350,18 +371,23 @@ k>0 时的奇点计算函数
         if E1 > Emin
             E1_clipped = min(E1, Emax)
             if E1_clipped > Emin
-                push!(intervals, (Emin, E1_clipped))
+                intervals=_append_cut(intervals,(Emin,E1_clipped))
             end
         end
         # 区间2: [E2, Emax]
         if E2 < Emax
             E2_clipped = max(E2, Emin)
             if Emax > E2_clipped
-                push!(intervals, (E2_clipped, Emax))
+                intervals=_append_cut(intervals,(E2_clipped,Emax))
             end
         end
         return (intervals, :outside)
     end
+end
+
+function singularity_k_positive(λ,k,m,mprime,Emin,Emax)
+    cuts,kind=_cut_intervals(λ,k,m,mprime,Emin,Emax)
+    return collect(cuts),kind
 end
 
 """k>0 时的 B0分量 积分计算"""
@@ -370,7 +396,7 @@ end
 
 # 固定 hybrid：按奇点分割区间并选择映射（无分配快路径）
 @inline function integrate_piecewise_hybrid(integrand_fun::F, Emin::Float64, Emax::Float64,
-    intervals::Vector{Tuple{Float64, Float64}}) where {F}
+    intervals::AbstractVector{NTuple{2,Float64}}) where {F}
 
     if isempty(intervals)
         return integrate_hybrid_interval(integrand_fun, Emin, Emax, SING_NONE; n=HYBRID_N_SMOOTH)
@@ -466,7 +492,7 @@ function tilde_B0_k_positive(sign_flag::Symbol, λ::T, k::Real, m::Real, m_prime
     Emin = m_pos
     Emax = energy_cutoff(m_pos)
     integrand_fun(E) = real_integrand_k_positive(sign_flag, λ, k, m_pos, m_prime_pos, μ, T0, Φ, Φbar, E) # 闭包被积函数
-    intervals, _ = singularity_k_positive(λ, k, m_pos, m_prime_pos, Emin, Emax)
+    intervals, _ = _cut_intervals(λ, k, m_pos, m_prime_pos, Emin, Emax)
     
     imag_part = zero(Tout)
     real_part = integrate_piecewise_hybrid(integrand_fun, Emin, Emax, intervals)

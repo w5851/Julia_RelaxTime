@@ -30,7 +30,7 @@ function production_validation(inputdir,outdir;scope="pilot",shard=0,shards=1,po
     rows=[r for (i,r) in enumerate(rows) if (i-1)%shards==shard]
     isempty(rows) && error("empty validation shard")
     sources=filter(p->endswith(p,".jl"),readdir(joinpath(PROJECT_ROOT,"scripts","relaxtime");join=true))
-    profile=Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     start_run(outdir,inputdir,@__FILE__,(purpose="real phase-guided production scan replay at frozen qualification coordinates",
         scope=scope,shard=shard,shards=shards,points=String.(getproperty.(rows,:point_id)),requested_point_ids=point_ids,
         profile=Models.TransportSamplingProfiles.effective_config(profile),relative_target=0.01,

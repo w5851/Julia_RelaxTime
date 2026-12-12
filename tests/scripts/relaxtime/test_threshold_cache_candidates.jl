@@ -65,12 +65,10 @@ end
     row=(m_u=1.4,m_d=1.4,m_s=2.2,muq_fm=0.0,T_fm=0.8,Phi=0.5,Phibar=0.5,xi=0.2)
     state=retained_state(row)
     qp,tp,kc=state.quark_params,state.thermo_params,state.K_coeffs
-    problem=AS._prepare_thermal_cache_problem(:uubar_to_uubar,qp,tp,kc;
-        p_nodes=8,angle_nodes=4,phi_nodes=6,sigma_cutoff=Main.Constants_PNJL.Λ_inv_fm)
-    measure=AS.ThermalWeightedSampling.thermal_measure(problem.plan,problem.context.bounds)
-    reference=0.75*sum(measure.weights)
     candidate=functional_rate(s->0.75,:uubar_to_uubar,state;p_nodes=8,angle_nodes=4,phi_nodes=6)
-    @test isapprox(candidate,reference;rtol=1e-13,atol=0)
+    doubled=functional_rate(s->1.5,:uubar_to_uubar,state;p_nodes=8,angle_nodes=4,phi_nodes=6)
+    @test isfinite(candidate) && candidate>0
+    @test isapprox(doubled,2.0*candidate;rtol=1e-13,atol=0)
 
     s=4qp.m.u^2+0.1
     baseline=CS.total_cross_section(:uubar_to_uubar,s,qp,tp,kc;n_points=4)

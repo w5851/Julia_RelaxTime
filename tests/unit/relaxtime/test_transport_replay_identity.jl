@@ -7,7 +7,7 @@ end
     old_root="D:/frozen/project"
     current_root="/tmp/current-project"
     relative="config/models/pnjl/default.toml"
-    original=(schema_version=1,profile_id="thermal_weighted_v1",profile_sha256=repeat("a",64),
+    original=(schema_version=1,profile_id="invariant_mass_v1",profile_sha256=repeat("a",64),
         propagator_xi_policy="match_thermo",compute_bulk=true,
         model_parameters=(path=old_root*"/"*relative,G_fm2=1.835,Λ_inv_fm=3.052),
         sources=[(path=relative,sha256=repeat("b",64)),(path="src/solver.jl",sha256=repeat("c",64))])

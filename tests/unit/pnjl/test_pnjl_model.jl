@@ -80,6 +80,18 @@ end
         @test comp.omega ≈ (comp.chi + comp.poly + comp.vac + comp.therm) rtol=1e-10
     end
 
+    @testset "isotropic thermal potential retains the full angular measure and xi derivative" begin
+        m = Models.PNJLModel()
+        mass = SVector(0.7, 0.7, 1.8)
+        mu = SVector(0.4, 0.4, 0.4)
+        nodes = Models.cached_nodes(24, 12; p_max_inv_fm=m.params.thermal_p_max_inv_fm)
+        full(T,xi) = Models.PNJLCore.calculate_log_sum(mass,nodes...,0.45,0.61,mu,T,xi)
+        thermal(T,xi) = Models.thermal_contribution(m,mass,0.45,0.61,mu,T;p_num=24,t_num=12,xi)
+        @test thermal(0.83,0.) ≈ full(0.83,0.) rtol=2e-13
+        @test ForwardDiff.derivative(t->thermal(t,0.),0.83) ≈ ForwardDiff.derivative(t->full(t,0.),0.83) rtol=2e-13
+        @test ForwardDiff.derivative(x->thermal(0.83,x),0.) ≈ ForwardDiff.derivative(x->full(0.83,x),0.) rtol=2e-13
+    end
+
     # ============================================================================
     # number_densities
     # ============================================================================

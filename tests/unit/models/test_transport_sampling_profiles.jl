@@ -4,10 +4,18 @@ if !isdefined(Main, :Models)
 end
 const TSP = Models.TransportSamplingProfiles
 
+@testset "invariant mass transport refuses an off-shell background before computing rates" begin
+    runtime = TSP.build_runtime(TSP.load_profile("invariant_mass_v1"))
+    eq = (x_state=[-0.1,-0.1,-0.2,0.4,0.3],mu_vec=[0.2,0.2,0.2],masses=[1.0,1.0,2.0])
+    @test_throws ArgumentError Models.solve_transport_from_equilibrium(runtime.profile,eq,1.,0.2)
+    @test_throws ArgumentError TSP.solve_profile_transport(runtime,merge(eq,(residual_norm=2e-9,)),1.,0.2)
+end
+
 @testset "transport sampling profile effective numerical context" begin
-    profile = TSP.load_profile("thermal_weighted_v1")
+    profile = TSP.load_profile("invariant_mass_v1")
     runtime = TSP.build_runtime(profile)
     baseline = Models.create_model(:PNJL)
+    @test profile.algorithm === :invariant_mass
     @test runtime.model.params.thermal_p_max_inv_fm == 25.0
     @test all(k -> k === :thermal_p_max_inv_fm || isequal(getfield(runtime.model.params,k),
         getfield(baseline.params,k)), fieldnames(typeof(baseline.params)))
@@ -17,21 +25,28 @@ const TSP = Models.TransportSamplingProfiles
     @test sum(runtime.cos_w) ≈ 2.0
     @test sum(runtime.cos_w .* runtime.cos_grid.^2) ≈ 2/3
     @test sum(runtime.phi_w) ≈ 2pi
-    @test runtime.tau_kwargs.n_sigma_points == 24
-    @test runtime.tau_kwargs.sampling_config.rtol == 1e-3
+    @test runtime.tau_kwargs.n_sigma_points == 48
+    @test runtime.tau_kwargs.sigma_cache_policy === :invariant_mass
+    @test runtime.tau_kwargs.sampling_config.rtol == 6e-5
     @test runtime.tau_kwargs.sampling_config.relative_velocity === :cm
     @test TSP.effective_config(profile).sampling.relative_velocity === :cm
     @test TSP.effective_config(profile).a_polarization == "full_RS"
     @test TSP.effective_config(profile).a_coupling == "full_RS"
-    @test TSP.effective_config(profile).internal_density.cos_nodes == 36
+    @test TSP.effective_config(profile).internal_density.angular === :exact_RS_Jacobian
     p,w = TSP.AS._cached_semi_infinite_momentum_grid(profile.terminal_integral.p_nodes,
         profile.terminal_integral.scale_inv_fm)
     @test sum(w .* exp.(-p)) ≈ 1.0 rtol=1e-6
     @test sum(w .* p.^2 .* exp.(-p)) ≈ 2.0 rtol=1e-5
+
+    ward = TSP.load_profile("ward_moller_sphere_invariant_v1")
+    @test ward.algorithm === :invariant_mass
+    @test ward.physics.a_method === :ward_matched
+    @test ward.physics.b0_direction === :sphere_average
+    @test ward.sampling.relative_velocity === :medium_moller
 end
 
 @testset "profile uses full-RS A and coupling conventions" begin
-    profile = TSP.load_profile("thermal_weighted_v1")
+    profile = TSP.load_profile("invariant_mass_v1")
     eq = (x_state=[-0.1,-0.1,-0.2,0.4,0.3],mu_vec=[0.2,0.2,0.2],masses=[1.0,1.0,2.0])
     matched = TSP.point_state(profile,eq,1.0,0.2;xi=0.37)
     isotropic = TSP.point_state(profile,eq,1.0,0.2;xi=0.37,propagator_xi_policy=:isotropic)
@@ -57,15 +72,25 @@ end
 end
 
 @testset "invalid sampling profiles fail before a numerical run" begin
-    source = TOML.parsefile(TSP.load_profile("thermal_weighted_v1").source_path)
+    source = TOML.parsefile(TSP.load_profile("invariant_mass_v1").source_path)
     mktempdir() do dir
         for (section,key,value) in (("tau_integral","p_nodes",0),("background","thermal_p_max_inv_fm",Inf),
-            ("a_integral","ignored_knob",3),("sampling","max_evaluations",0))
+            ("a_integral","ignored_knob",3),("sampling","max_evaluations",0),
+            ("sampling","max_events",100),("sampling","weighted_window",0.1))
             data=deepcopy(source)
             data[section][key]=value
             path=joinpath(dir,"invalid.toml")
             open(path,"w") do io
                 TOML.print(io,data)
+            end
+            @test_throws ArgumentError TSP.load_profile(path)
+        end
+        for legacy_alg in ("thermal_weighted", "thermal_weighted_static")
+            data = deepcopy(source)
+            data["algorithm"] = legacy_alg
+            path = joinpath(dir, "legacy_$(legacy_alg).toml")
+            open(path, "w") do io
+                TOML.print(io, data)
             end
             @test_throws ArgumentError TSP.load_profile(path)
         end

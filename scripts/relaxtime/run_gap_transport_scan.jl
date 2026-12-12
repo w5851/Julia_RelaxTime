@@ -8,7 +8,7 @@
 - 输出同时包含 MeV 与 fm⁻¹ 的关键量。
 
 示例：
-    julia --project=. scripts/relaxtime/run_gap_transport_scan.jl --sampling-profile thermal_weighted_v1 --tmin 120 --tmax 400 --tstep 10 --mubmin 0 --mubmax 800 --mubstep 800 --xi-list -0.6,-0.4,-0.2,0.0,0.2,0.4,0.6 --output data/outputs/results/relaxtime/scan/gap_transport_scan_new.csv
+    julia --project=. scripts/relaxtime/run_gap_transport_scan.jl --sampling-profile invariant_mass_v1 --tmin 120 --tmax 400 --tstep 10 --mubmin 0 --mubmax 800 --mubstep 800 --xi-list -0.6,-0.4,-0.2,0.0,0.2,0.4,0.6 --output data/outputs/results/relaxtime/scan/gap_transport_scan_new.csv
 
 注意：
 - compute_bulk 默认开启；若需要更快的预览扫描，可显式传 `--no-compute-bulk`。

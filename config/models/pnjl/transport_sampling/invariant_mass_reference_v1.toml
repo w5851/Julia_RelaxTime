@@ -1,0 +1,37 @@
+# Tighter companion to `invariant_mass_v1` for twelve-point baseline verification.
+# Tightens background cutoff/grid, A/terminal grids, tau quadrature nodes, t_nodes,
+# and invariant-mass adaptive tolerance so the production profile is checked against
+# a converged reference in the same codebase.
+schema_version = 1
+id = "invariant_mass_reference_v1"
+algorithm = "invariant_mass"
+
+[background]
+thermal_p_max_inv_fm = 30.0
+p_nodes = 128
+cos_nodes = 32
+residual_norm_max = 1.0e-9
+
+[a_integral]
+p_nodes = 64
+cos_nodes = 32
+scale_inv_fm = 5.0
+
+[tau_integral]
+p_nodes = 72
+cos_nodes = 48
+phi_nodes = 48
+t_nodes = 64
+scale_inv_fm = 10.0
+
+[terminal_integral]
+p_nodes = 64
+cos_nodes = 32
+scale_inv_fm = 5.0
+
+[sampling]
+rtol = 1.5e-5
+atol = 1.0e-13
+max_evaluations = 100000
+max_nodes = 30000
+max_rounds = 60

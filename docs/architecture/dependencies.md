@@ -1,4 +1,4 @@
-# Dependency graph generated: 2026-12-07T11:51:40.858
+# Dependency graph generated: 2026-12-12T12:46:15.314
 
 Run: julia --project=. scripts/dev/gen_deps.jl
 
@@ -170,6 +170,7 @@ flowchart LR
     src_relaxtime_ChargedRPAProvider_jl[relaxtime/ChargedRPAProvider.jl]
     src_relaxtime_DifferentialCrossSection_jl[relaxtime/DifferentialCrossSection.jl]
     src_relaxtime_EffectiveCouplings_jl[relaxtime/EffectiveCouplings.jl]
+    src_relaxtime_InvariantMassRates_jl[relaxtime/InvariantMassRates.jl]
     src_relaxtime_KinematicChecks_jl[relaxtime/KinematicChecks.jl]
     src_relaxtime_MesonDensity_jl[relaxtime/MesonDensity.jl]
     src_relaxtime_MesonInteractionKernel_jl[relaxtime/MesonInteractionKernel.jl]
@@ -188,9 +189,7 @@ flowchart LR
     src_relaxtime_RelaxTime_jl[relaxtime/RelaxTime.jl]
     src_relaxtime_RelaxationTime_jl[relaxtime/RelaxationTime.jl]
     src_relaxtime_ScatteringAmplitude_jl[relaxtime/ScatteringAmplitude.jl]
-    src_relaxtime_ThermalAngularQuadrature_jl[relaxtime/ThermalAngularQuadrature.jl]
-    src_relaxtime_ThermalWeightedCache_jl[relaxtime/ThermalWeightedCache.jl]
-    src_relaxtime_ThermalWeightedSampling_jl[relaxtime/ThermalWeightedSampling.jl]
+    src_relaxtime_StaticLoopTable_jl[relaxtime/StaticLoopTable.jl]
     src_relaxtime_TotalCrossSection_jl[relaxtime/TotalCrossSection.jl]
     src_relaxtime_TotalPropagator_jl[relaxtime/TotalPropagator.jl]
     src_relaxtime_TransportCoefficients_jl[relaxtime/TransportCoefficients.jl]
@@ -284,7 +283,6 @@ flowchart LR
     SeedStrategies[SeedStrategies]
     ServerWarmup[ServerWarmup]
     TaylorDiffForwardDiffCompat[TaylorDiffForwardDiffCompat]
-    ThermalAngularQuadrature[ThermalAngularQuadrature]
     ThermoDerivatives[ThermoDerivatives]
     TmuScan[TmuScan]
     TotalCrossSection[TotalCrossSection]
@@ -631,11 +629,8 @@ flowchart LR
   src_relaxtime_AverageScatteringRate_jl --> AFieldBuilder
   src_relaxtime_AverageScatteringRate_jl --> GaussLegendre
   src_relaxtime_AverageScatteringRate_jl --> ParticleSymbols
-  src_relaxtime_AverageScatteringRate_jl --> ThermalAngularQuadrature
   src_relaxtime_AverageScatteringRate_jl --> TotalCrossSection
-  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_ThermalAngularQuadrature_jl
-  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_ThermalWeightedCache_jl
-  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_ThermalWeightedSampling_jl
+  src_relaxtime_AverageScatteringRate_jl --> src_relaxtime_InvariantMassRates_jl
   src_relaxtime_AverageScatteringRate_jl --> src_utils_ValidationUtils_jl
   src_relaxtime_CausalSpectralBubble_jl --> GaussLegendre
   src_relaxtime_CausalSpectralBubble_jl --> OneLoopIntegrals
@@ -661,6 +656,8 @@ flowchart LR
   src_relaxtime_DifferentialCrossSection_jl --> src_relaxtime_KinematicChecks_jl
   src_relaxtime_EffectiveCouplings_jl --> OneLoopIntegrals
   src_relaxtime_EffectiveCouplings_jl --> OneLoopIntegralsCorrection
+  src_relaxtime_InvariantMassRates_jl --> PairLoopQuadrature
+  src_relaxtime_InvariantMassRates_jl --> PolarizationCache
   src_relaxtime_MesonDensity_jl --> AFieldBuilder
   src_relaxtime_MesonDensity_jl --> BUPhaseGates
   src_relaxtime_MesonDensity_jl --> EffectiveCouplings
@@ -701,6 +698,7 @@ flowchart LR
   src_relaxtime_PolarizationAniso_jl --> OneLoopIntegralsCorrection
   src_relaxtime_PolarizationCache_jl --> OneLoopIntegralsCorrection
   src_relaxtime_PolarizationCache_jl --> PolarizationAniso
+  src_relaxtime_PolarizationCache_jl --> src_relaxtime_StaticLoopTable_jl
   src_relaxtime_RelaxTime_jl --> AFieldBuilder
   src_relaxtime_RelaxTime_jl --> AverageScatteringRate
   src_relaxtime_RelaxTime_jl --> BUPhaseGates
@@ -774,7 +772,6 @@ flowchart LR
   src_relaxtime_RelaxationTime_jl --> src_utils_ValidationUtils_jl
   src_relaxtime_ScatteringAmplitude_jl --> ParticleSymbols
   src_relaxtime_ScatteringAmplitude_jl --> TotalPropagator
-  src_relaxtime_ThermalWeightedSampling_jl --> PairLoopQuadrature
   src_relaxtime_TotalCrossSection_jl --> DifferentialCrossSection
   src_relaxtime_TotalCrossSection_jl --> GaussLegendre
   src_relaxtime_TotalCrossSection_jl --> KinematicChecks

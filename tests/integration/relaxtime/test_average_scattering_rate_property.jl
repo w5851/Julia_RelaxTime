@@ -8,7 +8,7 @@ include(joinpath(@__DIR__,"thermal_sampling_fixture.jl"))
         q=Main.ParameterTypes.QuarkParams(f.qp)
         t=Main.ParameterTypes.ThermoParams(f.tp)
         for process in (:uu_to_uu,:us_to_us,:ssbar_to_uubar)
-            cache=as.build_thermal_weighted_cache(process,q,t,f.kc;f.options...)
+            cache=as.build_invariant_mass_cache(process,q,t,f.kc;f.options...)
             rate=as.average_scattering_rate(process,f.qp,f.tp,f.kc;f.options...,cs_cache=cache)
             @test isfinite(rate) && rate>0
             @test rate==cache.rate

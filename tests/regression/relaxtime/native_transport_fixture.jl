@@ -6,14 +6,13 @@ module NativeTransportRegression
 using Test, CSV, JSON3, SHA
 
 const ROOT=normpath(joinpath(@__DIR__,"..","..",".."))
-# The v4 production baseline uses full-RS effective couplings and was regenerated
-# after `#365` corrected the strange-quark scattering partner in
-# `_species_omega_s`.  It records the same candidate/reference pair as v3 but from
-# a single-threaded rerun, so `JULIA_NUM_THREADS` must stay 1: extra threads change
-# how many thermal-measure events are consumed and can silently drop a point.
-# v1/v2/v3 and their qualified candidates and independent references remain
-# historical evidence.
-const BASELINE=joinpath(ROOT,"tests","baselines","relaxtime","baseline_thermal_weighted_transport_v4.csv")
+# The invariant_mass_v1 production baseline supersedes historical p48
+# `baseline_thermal_weighted_transport_v1..v4` after retiring the legacy 5D
+# discrete-event thermal_weighted stack. Candidate values use `invariant_mass_v1`
+# and reference values use `invariant_mass_reference_v1` (max candidate/reference
+# difference 3.99e-4 across 108 observables; max difference vs historical v4
+# reference 4.11e-4). Historical v1..v4 baselines remain untouched as evidence.
+const BASELINE=joinpath(ROOT,"tests","baselines","relaxtime","baseline_invariant_mass_transport_v1.csv")
 
 function _model_config_relative(path,root)
     normalized=replace(String(path),'\\'=>'/')
@@ -46,7 +45,7 @@ function verify(;full=false)
     targets=collect(CSV.File(BASELINE))
     metadata=JSON3.read(read(splitext(BASELINE)[1]*".json",String))
     @test bytes2hex(sha256(read(BASELINE)))==metadata.baseline_sha256
-    profile=Main.Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Main.Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     @test profile.source_sha256==metadata.profile_sha256
     ids=full ? unique(String.(getproperty.(targets,:point_id))) : ["muB0.0_alpha1.0_xi+0.3700"]
     replay=get(ENV,"TRANSPORT_REGRESSION_REPLAY_DIR","")
@@ -55,7 +54,7 @@ function verify(;full=false)
         expected=filter(r->r.point_id==id,targets)
         point=first(expected)
         folder=isempty(replay) ? mktempdir() : joinpath(replay,"points",id)
-        args=["--outdir",folder,"--mode","fixed-T-sparse-muB","--channel-diagnostics",
+        args=["--outdir",folder,"--mode","fixed-T-sparse-muB","--channel-diagnostics","--sampling-profile",profile.id,
             "--T-list",string(point.T_MeV),"--muB-list",string(point.muB_MeV),"--xi-list",string(point.xi)]
         opts=Main.PhaseGuidedCLI.parse_args(args)
         path=joinpath(folder,"phase_guided_transport_scan.csv")

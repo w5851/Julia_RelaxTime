@@ -47,6 +47,21 @@ const calculate_log_sum_pi = Models.PNJLIntegrals.calculate_log_sum
         @test isfinite(result)
     end
 
+    @testset "tensor fugacities and chemical responses across the Fermi surface" begin
+        integ=Models.PNJLIntegrals
+        m=SVector(0.38,0.41,1.3)
+        grid=cached_nodes_pi(24,8)
+        p,c,w=grid
+        for T in (0.06,0.85), mu in (-1.8,0.,1.8)
+            full(u)=-2T*sum(w[k]*integ.calculate_log_term(
+                sqrt(m[f]^2+p[k]^2*(1+0.31*c[k]^2)),u,T,0.29,0.63)
+                for f in 1:3 for k in eachindex(p))
+            fast(u)=calculate_log_sum_pi(m,grid...,0.29,0.63,SVector(u,u,u),T,0.31)
+            @test fast(mu) ≈ full(mu) rtol=1e-12 atol=1e-14
+            @test ForwardDiff.derivative(fast,mu) ≈ ForwardDiff.derivative(full,mu) rtol=1e-12 atol=1e-14
+        end
+    end
+
     @testset "仓库内自适应径向积分的误差和 AD 契约" begin
         radial = Models.PNJLIntegrals.integrate_rs_reduced_radial(
             q -> exp(-q),

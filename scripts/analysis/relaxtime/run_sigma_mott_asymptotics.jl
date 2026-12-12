@@ -312,8 +312,8 @@ function run_asymptotics()
         kernel=asym_smooth_kernel(state;xmax=xmax)
         root=(x=kernel.root,width=kernel.width,det_abs=kernel.root>0 ? kernel.root_det_abs : abs(kernel.coefficients[1,1]),
             inverse_zero=real(sigma_inverse_pair(state,0.0,plans)),bracket=0.0)
-        problem=AS._prepare_thermal_cache_problem(:uubar_to_uubar,state.qp,state.tp,state.kc;runtime.tau_kwargs...)
-        prefactor=problem.plan.prefactor
+        problem=AS._prepare_rate_problem(:uubar_to_uubar,state.qp,state.tp,state.kc;runtime.tau_kwargs...)
+        prefactor=1 / (8pi * AS.pair_weight(:uubar_to_uubar,state.qp,state.tp,problem.sampling,problem.outer.np,problem.outer.nc).norm)
         g=sigma_weight_table(state,prefactor,xmax;order=8)
         evals=Ref(0)
         f=x->begin

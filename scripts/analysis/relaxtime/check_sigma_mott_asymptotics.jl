@@ -22,8 +22,8 @@ function check_asymptotics()
         seed=SVector{5}(Float64(old.phi_u),Float64(old.phi_d),Float64(old.phi_s),Float64(old.Phi),Float64(old.Phibar))
         bg=asym_background(target,center+u,profile,seed)
         state=bg.state
-        problem=AS._prepare_thermal_cache_problem(:uubar_to_uubar,state.qp,state.tp,state.kc;runtime.tau_kwargs...)
-        prefactor=problem.plan.prefactor
+        problem=AS._prepare_rate_problem(:uubar_to_uubar,state.qp,state.tp,state.kc;runtime.tau_kwargs...)
+        prefactor=1 / (8pi * AS.pair_weight(:uubar_to_uubar,state.qp,state.tp,problem.sampling,problem.outer.np,problem.outer.nc).norm)
         k=asym_smooth_kernel(state;n=128,degree=16)
         kfine=asym_smooth_kernel(state;n=256,degree=20)
         g=sigma_weight_table(state,prefactor,0.01;order=8)

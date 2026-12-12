@@ -50,14 +50,14 @@ const RELAXTIME_LITERATURE_VALIDATION_VALIDATION_MAX_ITER = 40
 const RELAXTIME_LITERATURE_VALIDATION_SIGMA_N_POINTS = 64
 
 # Freeze this fixture's thermal-average contract separately from production
-# defaults. The kappa/lambda v2 regression uses this same legacy background.
+# defaults. The kappa/lambda invariant-mass regression uses this same legacy background.
 const RELAXTIME_LITERATURE_VALIDATION_TAU_KWARGS = (
-    p_nodes=48, angle_nodes=36, phi_nodes=36, n_sigma_points=24,
+    p_nodes=48, angle_nodes=36, phi_nodes=36, n_sigma_points=48,
     sigma_cutoff=Main.Constants_PNJL.Λ_inv_fm,
-    sampling_config=Main.AverageScatteringRate.ThermalSamplingConfig(
-        rtol=1e-3, atol=1e-12, weighted_window=0.6, seed_order=48,
+    sampling_config=Main.AverageScatteringRate.InvariantMassSamplingConfig(
+        rtol=6e-5, atol=1e-12,
         max_evaluations=40_000, max_nodes=12_000, max_rounds=40,
-        max_events=30_000_000, relative_velocity=:cm,
+        relative_velocity=:cm,
     ),
 )
 

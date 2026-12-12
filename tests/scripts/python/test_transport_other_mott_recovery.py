@@ -49,7 +49,7 @@ class RecoveryPlanTests(unittest.TestCase):
             recovery.reference_recovery_plan(jobs, {"pilot"}, {}, {})
 
     def test_larger_caps_preserve_numerical_configuration(self):
-        original = dict(id="old", algorithm="thermal_weighted", sampling=dict(
+        original = dict(id="old", algorithm="invariant_mass", sampling=dict(
             rtol=1e-6, atol=1e-12, seed_order=48, max_evaluations=80000, max_nodes=24000))
         updated = copy.deepcopy(original)
         updated["id"] = "new"

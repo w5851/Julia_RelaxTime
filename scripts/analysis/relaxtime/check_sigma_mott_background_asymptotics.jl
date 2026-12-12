@@ -33,8 +33,9 @@ function background_asymptotic_checks()
             bg=asym_background(target,c+u,profile,seed;level=level)
             st=bg.state
             kernel=asym_smooth_kernel(st;n=256,degree=20)
-            problem=AS._prepare_thermal_cache_problem(:uubar_to_uubar,st.qp,st.tp,st.kc;runtime.tau_kwargs...)
-            weight=sigma_weight_table(st,problem.plan.prefactor,0.01;fine=true,order=12)
+            problem=AS._prepare_rate_problem(:uubar_to_uubar,st.qp,st.tp,st.kc;runtime.tau_kwargs...)
+            pref=1 / (8pi * AS.pair_weight(:uubar_to_uubar,st.qp,st.tp,problem.sampling,problem.outer.np,problem.outer.nc).norm)
+            weight=sigma_weight_table(st,pref,0.01;fine=true,order=12)
             root=(x=kernel.root,width=kernel.width)
             f=x->[x*weight(x)*asym_smooth_sigma(st,x,kernel;n=48),0.0]
             result=asym_integral(f,root,.01;atol=1e-22,rtol=1e-12)
@@ -48,8 +49,9 @@ function background_asymptotic_checks()
     # Independent standard-form coefficients from the center kernel and thermal weight.
     b=asym_background(target,center,profile,seed)
     st=b.state;k=asym_smooth_kernel(st;n=256,degree=20)
-    problem=AS._prepare_thermal_cache_problem(:uubar_to_uubar,st.qp,st.tp,st.kc;runtime.tau_kwargs...)
-    g0=sigma_threshold_g_oracle(st,problem.plan.prefactor;p_nodes=128,c_nodes=32)
+    problem=AS._prepare_rate_problem(:uubar_to_uubar,st.qp,st.tp,st.kc;runtime.tau_kwargs...)
+    pref0=1 / (8pi * AS.pair_weight(:uubar_to_uubar,st.qp,st.tp,problem.sampling,problem.outer.np,problem.outer.nc).norm)
+    g0=sigma_threshold_g_oracle(st,pref0;p_nodes=128,c_nodes=32)
     m,tp=st.qp.m.u,st.tp;mu=st.qp.μ.u
     block=SIG_CS.combined_final_state_factor(:u,:ubar,m,m,m,m,mu,mu,tp.T,tp.Φ,tp.Φbar,tp.ξ,0.)
     F=g0*abs2(k.coefficients[1,3])/(16pi*4m*m)*block

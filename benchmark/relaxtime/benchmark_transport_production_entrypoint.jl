@@ -1,5 +1,5 @@
 #!/usr/bin/env julia
-# Current default CLI: one complete warmup, then repeated complete point runs.
+# Frozen p48 CLI comparator: one complete warmup, then repeated complete points.
 using CSV, JSON, SHA
 include(joinpath(@__DIR__,"..","..","scripts","relaxtime","run_phase_guided_transport_scan.jl"))
 include(joinpath(@__DIR__,"..","..","scripts","analysis","relaxtime","ThresholdUpgradeCommon.jl"))
@@ -28,16 +28,16 @@ function benchmark_production_entrypoint(inputdir,outdir,baseline;repeats=2)
     input=collect(CSV.File(joinpath(inputdir,"review_points.csv")))
     points=[only(r for r in input if (r.muB_MeV,r.alpha_T,r.xi)==key)
         for key in ((0.0,1.0,-0.22),(900.0,1.0,-0.04))]
-    profile=Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     profile.source_sha256==metadata["profile_sha256"] || error("baseline sampling profile changed")
     sources=filter(p->endswith(p,".jl"),readdir(joinpath(PROJECT_ROOT,"scripts","relaxtime");join=true))
     append!(sources,[baseline,metadata_path])
-    start_run(outdir,inputdir,@__FILE__,(purpose="default production entrypoint repeatability and complete-point host timing",
+    start_run(outdir,inputdir,@__FILE__,(purpose="invariant_mass_v1 repeatability and complete-point host timing",
         points=String.(getproperty.(points,:point_id)),repeats=repeats,
         profile=Models.TransportSamplingProfiles.effective_config(profile),baseline=abspath(baseline),
         baseline_sha256=metadata["baseline_sha256"],regression_rtol=1e-6,regression_atol=1e-8,
         independent_relative_target=0.01,threads=Threads.nthreads(),cpu=Sys.CPU_NAME,
-        warmup="first complete default-entrypoint run; retained and excluded from steady timings",
+        warmup="first complete p48 run; retained and excluded from steady timings",
         timing="includes stable background, all 17 channel builds, bulk and terminal transport; host-specific",
         allocations="allocated_bytes is cumulative allocation, not peak resident memory",
         scope="two representative points; not a runner timing or a full-scan cost bound"),extra_sources=sources)
@@ -48,8 +48,7 @@ function benchmark_production_entrypoint(inputdir,outdir,baseline;repeats=2)
         println("START ",role," ",point," repeat=",repeat);flush(stdout)
         try
             folder=joinpath(outdir,"points",point*"_"*role*"_"*string(repeat))
-            # Omit --sampling-profile deliberately to exercise the actual default.
-            args=["--outdir",folder,"--mode","fixed-T-sparse-muB","--channel-diagnostics",
+            args=["--outdir",folder,"--mode","fixed-T-sparse-muB","--channel-diagnostics","--sampling-profile",profile.id,
                 "--T-list",string(row.T_MeV),"--muB-list",string(row.muB_MeV),"--xi-list",string(row.xi)]
             opts=PhaseGuidedCLI.parse_args(args)
             reference=_load_runtime_phase_reference(opts)

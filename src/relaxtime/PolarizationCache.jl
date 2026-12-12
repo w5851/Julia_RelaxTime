@@ -15,7 +15,7 @@
 """
 module PolarizationCache
 
-using ..PolarizationAniso: polarization_aniso
+using ..PolarizationAniso: polarization_aniso, polarization_loop, polarization_from_loop, moving_strange_loop, EPS_K
 using ..OneLoopIntegralsCorrection: normalize_b0_direction
 
 # 导出函数
@@ -25,6 +25,49 @@ export polarization_aniso_cached, reset_cache!, get_cache_stats
     channel === :P && return UInt8(0x01)
     channel === :S && return UInt8(0x02)
     throw(ArgumentError("Unknown polarization channel: $channel (expected :P or :S)"))
+end
+
+include("StaticLoopTable.jl")
+using Main.Constants_PNJL: Λ_inv_fm
+
+# Production profiles own this object for precisely one background. Each
+# flavor line holds its last exact kinematics; it covers consecutive P/S and
+# mixed/simple queries without growing to millions of hash entries.
+mutable struct PointLoopLine
+    k0::Float64
+    k::Float64
+    b::NTuple{2,Float64}
+    table::Vector{StaticLoopCell}
+end
+struct PointScatteringContext
+    lines::Dict{Tuple{NTuple{8,Float64},Int,Symbol},PointLoopLine}
+    interpolate_static::Bool
+end
+PointScatteringContext(;interpolate_static=false) = PointScatteringContext(
+    Dict{Tuple{NTuple{8,Float64},Int,Symbol},PointLoopLine}(),interpolate_static)
+
+@inline function point_polarization(ctx::PointScatteringContext,channel,k0,k,m1,m2,mu1,mu2,
+                                    T,phi,phibar,xi,a1,a2,ns,direction)
+    key = ((m1,m2,mu1,mu2,T,phi,phibar,xi),ns,direction)
+    line = get!(ctx.lines,key) do
+        PointLoopLine(NaN,NaN,(NaN,NaN),StaticLoopCell[])
+    end
+    if line.k0 != k0 || line.k != k
+        direct(q)=ctx.interpolate_static && ns==1 && mu1==mu2 && k0!=0 && q>EPS_K ?
+            moving_strange_loop(k0,q,m1,m2,mu1,T,phi,phibar,xi,direction) :
+            polarization_loop(k0,q,m1,m2,mu1,mu2,T,phi,phibar,xi,ns,direction)
+        v=nothing
+        if ctx.interpolate_static && k0==0.0 && mu1==mu2 && 1e-4<k<2Λ_inv_fm
+            if isempty(line.table)
+                line.table=_static_loop_table(q->complex(direct(q)...),m1,m2,Λ_inv_fm)
+            end
+            v=_lookup_static(line.table,k)
+        end
+        line.b = v===nothing ? direct(k) : v
+        line.k0 = k0
+        line.k = k
+    end
+    return polarization_from_loop(channel,k0+mu1-mu2,k,m1,m2,a1,a2,line.b)
 end
 
 # 缓存量化精度：通过截断 Float64 的 mantissa（有效位）把“浮点容差”落到离散桶。

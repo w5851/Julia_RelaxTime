@@ -40,7 +40,7 @@ end
 
 function mm_profile()
     path = joinpath(MM_SOURCE, "config", "models", "pnjl", "transport_sampling",
-        "ward_moller_sphere_v1.toml")
+        "ward_moller_sphere_invariant_v1.toml")
     mm_digest(path) == MM_PROFILE_SHA || error("Unexpected production profile hash")
     profile = MM_SP.load_profile(path)
     @assert profile.physics == (a_method=:ward_matched, b0_direction=:sphere_average)
@@ -58,7 +58,7 @@ function mm_runtime(profile, tier)
     # Use a separately identified, still finer cache audit if the reference
     # budget is exhausted. This changes no thermal kinematics or quadrature.
     recheck = tier == "recheck"
-    cfg = MM_AS.ThermalSamplingConfig(; merge(MM_AS._thermal_sampling_identity(profile.sampling),
+    cfg = MM_AS.InvariantMassSamplingConfig(; merge(MM_AS._invariant_sampling_identity(profile.sampling),
         (rtol=rtol, atol=1e-13, max_evaluations=recheck ? 300_000 : 160_000,
             max_nodes=recheck ? 80_000 : 48_000, max_rounds=recheck ? 90 : 70))...)
     merge(runtime, (tau_kwargs=merge(runtime.tau_kwargs, (sampling_config=cfg,)),))

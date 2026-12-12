@@ -631,16 +631,34 @@ function calculate_log_sum(
     xit = convert(TT, xi)
 
     total = zero(TT)
+    invT = inv(Tt)
+    floor_poly = convert(TT, POLYAKOV_EPS)
 
     @inbounds for i in 1:3
         mass_i = convert(TT, masses[i])
         mu_i = convert(TT, mu_vec[i])
+        # Charge conjugation puts the larger fugacity first. Outside its
+        # Fermi sea, the two fugacities differ by a factor independent of p.
+        # Inside, invert the large one before evaluating its polynomial.
+        mu_abs, phi3, bar3 = mu_i < 0 ? (-mu_i, 3Φ̄T, 3ΦT) : (mu_i, 3ΦT, 3Φ̄T)
+        ratio = exp((-2mu_abs) * invT)
         for idx in eachindex(p_mesh)
             p = convert(TT, p_mesh[idx])
             cosθ = convert(TT, cosθ_mesh[idx])
             w = convert(TT, coefficients[idx])
             E_dist_i = _calculate_rs_distribution_energy(mass_i, p, xit, cosθ)
-            total += calculate_log_term(E_dist_i, mu_i, Tt, ΦT, Φ̄T) * w
+            x = (mu_abs - E_dist_i) * invT
+            if x > 0
+                z = exp(-x)
+                log1 = 3x + log(max(one(z) + z*(bar3 + z*(phi3 + z)), floor_poly))
+                zbar = exp((-E_dist_i-mu_abs) * invT)
+            else
+                z = exp(x)
+                log1 = log(max(one(z) + z*(phi3 + z*(bar3 + z)), floor_poly))
+                zbar = ratio * z
+            end
+            log2 = log(max(one(zbar) + zbar*(bar3 + zbar*(phi3 + zbar)), floor_poly))
+            total += (log1 + log2) * w
         end
     end
 

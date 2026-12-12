@@ -31,7 +31,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("candidate", type=Path)
     parser.add_argument("--baseline", type=Path,
-                        default=REPO / "tests" / "baselines" / "relaxtime" / "baseline_kappa_lambda_thermal_weighted_v2.csv")
+                        default=REPO / "tests" / "baselines" / "relaxtime" / "baseline_kappa_lambda_invariant_mass_v1.csv")
     args = parser.parse_args()
 
     candidate, baseline = load(args.candidate), load(args.baseline)

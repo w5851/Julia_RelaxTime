@@ -84,7 +84,7 @@ function print_usage()
     println("  --overwrite            overwrite existing CSVs/figures")
     println("  --no-plots             only write CSVs")
     println("  --python <cmd>         python executable (default python)")
-    println("  --sampling-profile <name|path>  背景、A、τ 及末端积分的版本化配置 (default thermal_weighted_v1)")
+    println("  --sampling-profile <name|path>  背景、A、τ 及末端积分的版本化配置 (default invariant_mass_v1)")
     println("  --no-bulk              disable bulk-viscosity calculation")
     println("  --xs-T <MeV>           cross section T (default 200)")
     println("  --xs-muB <MeV>         cross section mu_B (default 0)")
@@ -130,7 +130,7 @@ function parse_args(args::Vector{String})::Options
         :overwrite => false,
         :make_plots => true,
         :python_cmd => "python",
-        :sampling_profile => "thermal_weighted_v1",
+        :sampling_profile => "invariant_mass_v1",
         :compute_bulk => true,
         :xs_T_mev => 200.0,
         :xs_muB_mev => 0.0,

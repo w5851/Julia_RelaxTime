@@ -4,7 +4,7 @@ include(joinpath(@__DIR__,"..","..","scripts","analysis","relaxtime","run_transp
 
 function benchmark_phase_branches(inputdir,outdir)
     phase=GapTransportScanPhaseEquilibrium
-    profile=Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     sources=filter(p->endswith(p,".jl"),readdir(joinpath(PROJECT_ROOT,"scripts","relaxtime");join=true))
     start_run(outdir,inputdir,@__FILE__,(purpose="local branch seeds versus general perturbed-seed solver",
         mass_relative_tolerance=1e-6,omega_absolute_tolerance=1e-8,

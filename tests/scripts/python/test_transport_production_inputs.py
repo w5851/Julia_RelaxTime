@@ -66,7 +66,7 @@ class ProductionInputTests(unittest.TestCase):
         (self.phase / "status.json").write_text(json.dumps(dict(
             complete=True, phase_plan_passed=True, points=len(self.plan), completed_points=len(self.plan), failures=0)))
         (self.phase / "manifest.json").write_text(json.dumps(dict(source_files=[self.source_entry], parameters=dict(
-            profile=dict(id="thermal_weighted_v1", source_sha256="b" * 64),
+            profile=dict(id="invariant_mass_v1", source_sha256="b" * 64),
             reference_comparisons_sha256=hashlib.sha256(reference_path.read_bytes()).hexdigest()))))
         (self.replay / "manifest.json").write_text((self.phase / "manifest.json").read_text())
         (self.replay / "status.json").write_text(json.dumps(dict(
@@ -96,7 +96,7 @@ class ProductionInputTests(unittest.TestCase):
         self.assertEqual(sum(j["expected_points"] for j in result["provisional_full_jobs"]), len(self.plan))
         self.assertFalse(result["pilot_input_ready"])
         self.assertFalse(result["full_dispatch_ready"])
-        self.assertTrue(all(j["inputs"]["sampling_profile"] == "thermal_weighted_v1" for j in result["pilot_jobs"]))
+        self.assertTrue(all(j["inputs"]["sampling_profile"] == "invariant_mass_v1" for j in result["pilot_jobs"]))
 
     def test_commit_only_enables_pilot_input(self):
         sha = self.fixture_commit()

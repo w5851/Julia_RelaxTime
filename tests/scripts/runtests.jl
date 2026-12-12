@@ -43,15 +43,11 @@ const CORE_SCRIPT_FILES = [
     joinpath(SCRIPT_DIR, "relaxtime", "test_causal_gbu_dense_execution.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_causal_gbu_full_closure.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_freezeout_trho_overlay.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_thermal_angular_reduction.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_thermal_weighted_sampling.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_mott_diagnostic_entrypoints.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_generate_xi_smoothness_params.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_xi_smoothness_sampling_lib.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_xi_smoothness_metrics.jl"),
     joinpath(SCRIPT_DIR, "relaxtime", "test_xi_smoothness_review_merge.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_average_scattering_rate_oracle.jl"),
-    joinpath(SCRIPT_DIR, "relaxtime", "test_thermal_weighted_cache_oracle.jl"),
 ]
 
 function script_test_files()

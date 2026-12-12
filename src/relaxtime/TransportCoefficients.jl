@@ -155,10 +155,8 @@ function transport_coefficients(
     effective_config = _effective_transport_config(config, kwargs)
     with_diffusion = _validate_diffusion_inputs(densities, pressure, energy)
 
-    eta = shear_viscosity(quark, thermo; tau, degeneracy, config=effective_config, provider)
-    sigma = electric_conductivity(quark, thermo; tau, charges, degeneracy, config=effective_config, provider)
-    zeta = bulk_coeffs === nothing ? NaN : bulk_viscosity_isentropic(quark, thermo;
-        tau, bulk_coeffs_isentropic=bulk_coeffs, config=effective_config, provider)
+    eta,sigma,zeta=_terminal_triplet(normalize_quark_input(quark),normalize_thermo_input(thermo),
+        tau,bulk_coeffs,charges,degeneracy,provider,effective_config)
     κmat = with_diffusion ? diffusion_matrix(quark, thermo;
         tau, densities, pressure, energy, degeneracy, config=effective_config, provider) : nothing
 

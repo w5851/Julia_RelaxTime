@@ -34,16 +34,16 @@ def main():
             targets.append(dict(curve_id=wanted[event["window"]], **event))
     assert len(targets) == 3
     (args.output / "source_rows.csv").write_bytes(source_rows.read_bytes())
-    profile_path = args.source / "config/models/pnjl/transport_sampling/thermal_weighted_v1.toml"
+    profile_path = args.source / "config/models/pnjl/transport_sampling/invariant_mass_v1.toml"
     base = profile_path.read_text(encoding="utf-8")
     expected = tomllib.loads(base)
     profiles = {}
     for name, rtol in (("base", 1e-3), ("fine", 1e-5), ("tighter", 1e-6)):
         text = base
         if name != "base":
-            assert text.count('id = "thermal_weighted_v1"') == 1
+            assert text.count('id = "invariant_mass_v1"') == 1
             assert text.count("rtol = 1.0e-3") == 1
-            text = text.replace('id = "thermal_weighted_v1"', f'id = "eta_xi_{name}_v1"')
+            text = text.replace('id = "invariant_mass_v1"', f'id = "eta_xi_{name}_v1"')
             text = text.replace("rtol = 1.0e-3", f"rtol = {rtol:.1e}")
             # More room to meet a stricter error target; no tolerance relaxation.
             text = text.replace("max_evaluations = 40000", "max_evaluations = 80000")

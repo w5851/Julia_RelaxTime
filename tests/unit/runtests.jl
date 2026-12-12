@@ -134,7 +134,7 @@ const CORE_SMOKE_FILES = [
     joinpath(UNIT_DIR, "relaxtime", "test_afieldbuilder.jl"),
     joinpath(UNIT_DIR, "relaxtime", "test_ward_direction_prescriptions.jl"),
     joinpath(UNIT_DIR, "relaxtime", "test_average_scattering_rate.jl"),
-    joinpath(UNIT_DIR, "relaxtime", "test_thermal_weighted_cache.jl"),
+    joinpath(UNIT_DIR, "relaxtime", "test_invariant_mass_rates.jl"),
 
     # [Simulation] 模拟子系统
     joinpath(UNIT_DIR, "simulation", "test_frame_transformations.jl"),

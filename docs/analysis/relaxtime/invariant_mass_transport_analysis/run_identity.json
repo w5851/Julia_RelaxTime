@@ -1,0 +1,318 @@
+{
+  "candidate": "steady_final_1211d",
+  "controls": [
+    "paired_stock1",
+    "steady_stock_1211"
+  ],
+  "runs": {
+    "stock": {
+      "label": "stock",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "888e3e7e85cb276ff7c00e33f0af1974a9991b3a80807c5e379b2eea9b84cfd1",
+      "run_json_sha256": "771ab1804aa9b90139be92bb44c5484a2c13ca9d4e293defeda447a97376583f",
+      "profile_sha256": {
+        "thermal_weighted_v1": "fd7e9a2ef1c3a313e7621be0d3213ce0cf03ce3f48a3f64505066166ffb2afca",
+        "ward_moller_sphere_v1": "a26d470cf09730ba79d4a440bf9e3d7bc17c202f59323591edafe4a47d249313"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "7dd5d536dd752d602edf9fe2d7a4b60c9a769a204f6719a7799223179b934722",
+        "dense_pi_steady.json": "e8ec4aa9776b61c6789cfe318f3f61b6a7b1657c633ab82fde9aed0fd7a8cd5c",
+        "high_mass_steady.json": "39359967ecaad60be113dfdf8e831d598d695a4950620f0119a4a54d03621fdf",
+        "iso_crossover_steady.json": "5876b3c0118ad111ae1a8f08ef44c18c346e571ac91f249313ce31cf78e27474",
+        "iso_hot_steady.json": "1a39142f58ade953ebd48277dd4006b79400b72f0cda58145eaa3720b3877082",
+        "low_mass_steady.json": "a63b0580c424d3b33d0f7bb0aa47ca5a6f0e03ea3b52dbaf3868080c603343e5",
+        "negative_steady.json": "e67571fceaf831e310d5b876a949be2eed0145e982b9442b6aba2e73a78ddeea",
+        "positive_finite_mu_steady.json": "fcf83fc0e3e46936fc464949f4aee209816ae80a33a93ada1429dc38ff99dcc4",
+        "ward_dense_pi_steady.json": "203598620a0f8f438a92893be97b50bb0a974a4b505aeb0706a388a1d90866bf",
+        "ward_iso_pi_steady.json": "1a0b9142a898c1ac109c68380e2a10f859fa4cbf86ade48368ce68a663f04477",
+        "ward_negative_K_steady.json": "4282017b80ac95db8e5a0394087554e02f6687e08d36cf20526761b36769c069",
+        "ward_positive_K_steady.json": "c55d6fafeae586c219b6c7a50c41e7cd25b0738cc649f09d1c0aeeb3cbe03c9d"
+      }
+    },
+    "phase1": {
+      "label": "phase1",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "ef282a68c17c69104c083ad7f9b0e739d09902b3e8cea21265beeb8567caad01",
+      "run_json_sha256": "e92cb8d123825caa842d7e1eb5e63069df4dd62d2a831f6b52126c2c33f6ecc0",
+      "profile_sha256": {
+        "thermal_weighted_v1": "fd7e9a2ef1c3a313e7621be0d3213ce0cf03ce3f48a3f64505066166ffb2afca"
+      },
+      "steady_json_sha256": {
+        "iso_crossover_steady.json": "74431465958450dd279a6481c55766e6f5fa650b3b62d1deab3894dc4e5cefe1",
+        "negative_steady.json": "bbb218db032774bcf91d508e0209a387c96cbf8d4946a5fb86db6bc6e3b10685"
+      }
+    },
+    "phase1_remaining": {
+      "label": "phase1",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "ef282a68c17c69104c083ad7f9b0e739d09902b3e8cea21265beeb8567caad01",
+      "run_json_sha256": "bf4d97dc9ecb92cf8c9e03802613509c8c1db6ea83233b41a5c7e7c034d9aaa6",
+      "profile_sha256": {
+        "thermal_weighted_v1": "fd7e9a2ef1c3a313e7621be0d3213ce0cf03ce3f48a3f64505066166ffb2afca",
+        "ward_moller_sphere_v1": "a26d470cf09730ba79d4a440bf9e3d7bc17c202f59323591edafe4a47d249313"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "4249e00b53b50fa58f248c294b230f5ca24458e37c0fa01d52b0edf7163b378f",
+        "dense_pi_steady.json": "a1bbd4c0da207c04439f66f87e7aa97edd76278801fdb9a93103be6a5e0ae2dd",
+        "high_mass_steady.json": "9dcb45ec02b38fd410eebc63e210481ce9debf111faf34e9266eab559473e0d2",
+        "iso_hot_steady.json": "c1c5f3508fdea7a1f6483f38375ce3767c0ed71b8e92b2aeae3fd8cd4adbf717",
+        "low_mass_steady.json": "ff9290bb22c2610db32f4383f3644b3173137b4686e1ac4e77beae11009bdabc",
+        "positive_finite_mu_steady.json": "af1a78b4aa42053a98321caa29e2512e4d7bc19e72f6444a6db2791fab94f76c",
+        "ward_dense_pi_steady.json": "50d756de388ec0ed56d00096043b11fc02a526f83bcb9da6cc0f13241f2325a4",
+        "ward_iso_pi_steady.json": "dab2c842da991797d6eb55301074076a8bba32a09e17c4a07cad62d4112c61f4",
+        "ward_negative_K_steady.json": "7e696cc3fdc1fda0f29ec4cc31ae8763698f3f9a4ef30af1b68e00a32e645b69",
+        "ward_positive_K_steady.json": "caddcb295bd0f112bae99e77a3080c3afd3957d89c9ff66906d99945c914ddc5"
+      }
+    },
+    "phase2": {
+      "label": "phase2",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "e1690f19ee1922a6f6a5d112fab172137b02333e81703aeb6fe1f31674e77c05",
+      "run_json_sha256": "71dbf0f315ef70423947fa4da601238f2aca16bae38c61ecec12a4dcd39017dc",
+      "profile_sha256": {
+        "thermal_weighted_v1_phase2": "9d9a9915d52789c6110e22fcd88fe2acce2fe6f2a127d8a9b8f9c6952f1a6610"
+      },
+      "steady_json_sha256": {
+        "iso_crossover_steady.json": "8004210b6b0c88a9943e45cd4e220fbacc0174ca2981bf2ff98b958a4192a794",
+        "negative_steady.json": "6af48cc7057846529fca2ad3c53a3a780f692a1c49a1dcbe611eb72d4f383f47"
+      }
+    },
+    "phase2_remaining": {
+      "label": "phase2",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "e1690f19ee1922a6f6a5d112fab172137b02333e81703aeb6fe1f31674e77c05",
+      "run_json_sha256": "a722856edcec9d9db15bacb747dfe112f5b2e77a254555d329691d0b3dc904de",
+      "profile_sha256": {
+        "thermal_weighted_v1_phase2": "9d9a9915d52789c6110e22fcd88fe2acce2fe6f2a127d8a9b8f9c6952f1a6610",
+        "ward_moller_sphere_v1_phase2": "e94b4b191166c9f352cf5e33d5059ab032009efd983d3b21141ba7779ab47164"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "6cd37a975ddd4c024df7947d4e1f79a2a55b26764a11fda5d3905ff10be39b4a",
+        "dense_pi_steady.json": "d608be1df723e10dbdd7a8f706e425f472d4a61a834d8c86078a2eccb31e796e",
+        "high_mass_steady.json": "7d1346b6d1d8d30cd211f07c88ac729b8c1c1b89443216acb09da19d7bbf34d9",
+        "iso_hot_steady.json": "e5e4bfb65da44957d4d72b16df03b22664fd73c3021befcebded28d1dd4857a2",
+        "low_mass_steady.json": "9c47cbdbd72cae7d1153de71fc398b7a24f2c15f6fd208f4e480edb91122eadb",
+        "positive_finite_mu_steady.json": "181e364b64ee69f59bfbdb5e022cdf106e85aa4e7318620a7047353ddd62d900",
+        "ward_dense_pi_steady.json": "7afc5159d2f95d30a299a8eb8591d1de5ca26a72ecce106ea3452f974c4111ad",
+        "ward_iso_pi_steady.json": "1b367a46956b9c3b558477c42d6b1ad3e658a0f51e69d9cc0a5c1b286f0666e4",
+        "ward_negative_K_steady.json": "e3da030a9be8d5a71cc0f8d31f914b363ed27d4b6ca177883e367bff89f4b3ce",
+        "ward_positive_K_steady.json": "04b6a7ec3708aeae0c85dbf351500c9a74674235c1bf8b9463a32531e5db292f"
+      }
+    },
+    "candidate_c": {
+      "label": "candidate",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "e1690f19ee1922a6f6a5d112fab172137b02333e81703aeb6fe1f31674e77c05",
+      "run_json_sha256": "580a1cfaaf47d89b26d52b65a62e1c9792af24bf6dc84e5550259b1f39f8c432",
+      "profile_sha256": {
+        "thermal_weighted_v1_candidate": "e29456fe46689fea32642633d919646da34e5039f4d4c3b3f753e6557b782e80",
+        "ward_moller_sphere_v1_candidate": "f7313d9ba4c27112664c9da97b42fc0327ba6ec6594d6b58481addcd9142e967"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "91e5f6420909bab724e9a4a5ab628747f328b55c6c6fdd6edff1c5165e6ca8de",
+        "dense_pi_steady.json": "e9deb089709e036b5e63ca5e0b21da72eaf118d2bdb1042e758d156332e8f8ae",
+        "high_mass_steady.json": "2ebcf7cf57f829c422bc79ce3a552de176586c1784ec8785e8c036acdfed17d6",
+        "iso_crossover_steady.json": "dd1f430691e8d2c609bc2b67e88a185a44d828699bb36d6e36a3b949d4659ece",
+        "iso_hot_steady.json": "c366e5b2e6370126ea21790d923db1af5f766f338beff6f5663aac249ccfbadd",
+        "low_mass_steady.json": "504d285e2eb3cb2cb961d5b3fe4f0c94ed31ca305495aa281fe155c4fa242025",
+        "negative_steady.json": "c56b94eb311b59c7f3a804acc4f573720d1d37167c8e9ce03fdaee90ce929ce6",
+        "positive_finite_mu_steady.json": "d9b858ef729199c11925f4a79fa9747a6cc1e2e286564b1653ec4fd3f10fd60f",
+        "ward_dense_pi_steady.json": "a4339690d6b0d417c7c5ea4e85122f3c77c5b72e8b7bfd11794296d9465a64bf",
+        "ward_iso_pi_steady.json": "7875a0f1c4e4706368292463f8d839cca83cded5f2f8e722dbc8f4302a78274b",
+        "ward_negative_K_steady.json": "55d0b00688e324ffec5187d54219de453809ff32c06ec77aea69891c779f345f",
+        "ward_positive_K_steady.json": "83738a3af4d430d8a83de5c026b7e111b375a49e709fd8b7018561bfddff06a2"
+      }
+    },
+    "paired_stock1": {
+      "label": "stock",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "hostname": "W",
+      "cpu": "alderlake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "source_hash": "9387b5ac6fb4c88b291810b0097d4431204b54a72d0f85af7ca696d4fd8e5e06",
+      "benchmark_sha256": "32c5a309b1bd366cbd535a0f6033b4f03d220f0dd85df9aea82bc9a89ae26f05",
+      "run_json_sha256": "a87fc6ffc1b8fac70ff4bb88d1e719b4e07a261d6e4f8be8d02931ed89b7e7ad",
+      "profile_sha256": {
+        "thermal_weighted_v1": "fd7e9a2ef1c3a313e7621be0d3213ce0cf03ce3f48a3f64505066166ffb2afca",
+        "ward_moller_sphere_v1": "a26d470cf09730ba79d4a440bf9e3d7bc17c202f59323591edafe4a47d249313"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "0c9165668b3a1a4ce87749d5aef8033c01e8a8310c3487ae6622b13aeba9e8c2",
+        "dense_pi_steady.json": "f44cf43dca3a561782e275761129d0c433f199e3cc37886c487493c7eebf68b1",
+        "high_mass_steady.json": "fce08577596879ec7a05e5c1180340fc255522cf763e286d371c4d00f5586fdc",
+        "iso_crossover_steady.json": "26d504811b6f50f6cffec28519c109654419a9cfbf0a1b5912656e9d84401f44",
+        "iso_hot_steady.json": "58eeece594d8f17764dc7154bc301539734514827a43c14c984a6f8d8d1aae16",
+        "low_mass_steady.json": "e86e74d3a85f86bde214361b083496fece8785c3bc3e0162c12eceb7f9dda52b",
+        "negative_steady.json": "e70f16b86caf5740e7d1ffeb816a36841bd4acd31ed179219922cabdc2d8ad34",
+        "positive_finite_mu_steady.json": "8b288f467b0fdc09d342e2008c4b2dd9c453033b3bfa232747fa9761ccbefc9a",
+        "ward_dense_pi_steady.json": "2b1154c6446759708a9fcddbe746f14c03a6505208d4dc5985aeb05ab1bebf6f",
+        "ward_iso_pi_steady.json": "a0936658978f60e91217f6302bfeba02155154b5ea0f01c00a1dfcdd070befea",
+        "ward_negative_K_steady.json": "1efb58f63529d37dc3fd350e98132c84a1a1cd8096b2c2d71e77a512e9a0e693",
+        "ward_positive_K_steady.json": "ab278cdf1da4d863c3c51d30fc1cb0458c5bf7455dd838d4d4e51ff7288273c0"
+      }
+    },
+    "steady_stock_1211": {
+      "label": "stock",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "hostname": "W",
+      "cpu": "alderlake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "source_hash": "9387b5ac6fb4c88b291810b0097d4431204b54a72d0f85af7ca696d4fd8e5e06",
+      "benchmark_sha256": "8ef988e6c8534e65704f1cebb9c565a0f2ca2752f643cef55624ab8b2a92cc84",
+      "run_json_sha256": "5dadf83e44e1f347327eff5f713664e436bd85c46417d2c5a372531fa2ef3326",
+      "profile_sha256": {
+        "thermal_weighted_v1": "fd7e9a2ef1c3a313e7621be0d3213ce0cf03ce3f48a3f64505066166ffb2afca",
+        "ward_moller_sphere_v1": "a26d470cf09730ba79d4a440bf9e3d7bc17c202f59323591edafe4a47d249313"
+      },
+      "steady_json_sha256": {
+        "negative_steady.json": "d2af531ef0045482c4f6d115a3e2018ce9d3d0d22d46d69543c47e01d4e9aa40",
+        "positive_finite_mu_steady.json": "6301566b3a6e1b6f75dba5daa84c50f18436fe55424c59a81d3761b53a0ee9f3",
+        "ward_negative_K_steady.json": "a8e14d371e9dc695376004a5d619484406793d28493538a23e12bce238b750b6"
+      }
+    },
+    "steady_final_1211d": {
+      "label": "final",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "hostname": "W",
+      "cpu": "alderlake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "source_hash": "ac28d7f0a94742736752521e1ae1b551667b1f954005f5d2927f299b6552bd3a",
+      "benchmark_sha256": "8ef988e6c8534e65704f1cebb9c565a0f2ca2752f643cef55624ab8b2a92cc84",
+      "run_json_sha256": "5c53f478d28c2bef18c17090cbe845a37888b50a2cf083c697f69f0980fa4708",
+      "profile_sha256": {
+        "invariant_mass_v1": "c4ce8d4184aa14af7b8497affd8899c99152afa4960e74b1deedfe34006a7b44",
+        "ward_moller_sphere_invariant_v1": "c66a84e2bfacc245512e2660289daddf95fc74779acf397074dffe7c4aead316"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "5f541ced870ee0473e099b362da0266784a6c1e47b7f500c159ed63b2715372c",
+        "dense_pi_steady.json": "72fdd85b238ff1e3fa50d8e49e7662eb5fbeca99c403e2bb2d41a23962b0398f",
+        "high_mass_steady.json": "da9ba8d881207a04ca970ca4be2075feaa13dd388b5a544d71c3bfccb3bfabea",
+        "iso_crossover_steady.json": "4e6ac4badf6ea2a9c97e25eb7dbb87aa42d30c7b17f26f46daa74bf60b3e4187",
+        "iso_hot_steady.json": "06daf398bb7f6ef1429e4fb40e3bc008cddaed8ef1441fe90717dc359ceb6f27",
+        "low_mass_steady.json": "afbfbb4428d7756902a21aacba064120d9bd1e720a93472ae374040fba34a97d",
+        "negative_steady.json": "a4b047055ccb3c416ecaeb2e01cbba6222b7b0fe112f563209b4f98f74fd6365",
+        "positive_finite_mu_steady.json": "d5df2ed52c92d9664296ff29014e42058a377d3fd82b8ec674391c6b6dcb0e5d",
+        "ward_dense_pi_steady.json": "7aa9fa5c3da0d2b05408c2f67bb30f24cc4b34b917ae03b82fafda7ebe75b6d1",
+        "ward_iso_pi_steady.json": "b723fd2429e698fdf9257d1f8c4728e606cd6902b783b27ceb184594dea2b2c0",
+        "ward_negative_K_steady.json": "c8d7d3285a408b8b854d7919ac5aef93abf8c942891d53efb920007dfe771b00",
+        "ward_positive_K_steady.json": "bdce2fd20b3151bd6ae296cbe607e21252077a1e035f9e6d4e793159a10411fe"
+      }
+    },
+    "reference_v2": {
+      "label": "reference",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "alderlake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "benchmark_sha256": "ef282a68c17c69104c083ad7f9b0e739d09902b3e8cea21265beeb8567caad01",
+      "run_json_sha256": "cfab301cae88b4c4edf177bb47b147620a91112824598b2df435ddd073494230",
+      "profile_sha256": {
+        "thermal_weighted_v1_reference": "d9fb9f526a02ddce0b46909f7f4d5bcec968055df403906c4a46a63f8165ad50",
+        "ward_moller_sphere_v1_reference": "3ff718e0937a464f432cfd5fb850fc8992e0b75ea6bb6f16afe17872c1580596"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "d13e6f0d51b6db6aaccee31e2c9af02308b3f4b6be58dee46f0d130730b799f4",
+        "dense_pi_steady.json": "51c179cf4e5a157c0d4c4ea38bbd587a7a75da74c0c0bf6628d11580ec96c646",
+        "high_mass_steady.json": "aea3e93d38f14968475d8f8f7359de282fb470b0fa70b6d8592617c41aabee8b",
+        "iso_crossover_steady.json": "17481f783e20a3be83a0588779b3b2b2a99a848cd7cb17e7d5ea9ff146421e69",
+        "iso_hot_steady.json": "291e74063b28de11689bd0fce2adb23d4fe713806695d2a3aa85ce91dc89408a",
+        "low_mass_steady.json": "eafed0f45cfa9e6a23581223d102f24146efaf1c409604fb5ac244b32abe3900",
+        "negative_steady.json": "9925ac788b25ead1887b0cdca76ec3aa87d30f61a91b4a02bc40e0c409eaea9c",
+        "positive_finite_mu_steady.json": "8c47fc2834c8e1a6d8493f72f72a023de7beb64dadcf79adec87ceb4d8ba2b0a",
+        "ward_dense_pi_steady.json": "b1c457d167e84d9071f436f8c4821397564c34213bac691329624c6eb967ed1e",
+        "ward_iso_pi_steady.json": "1739f299045edd98cb7f5e6a0c1253ef42bd3e855df728b41c05dd558d412e64",
+        "ward_negative_K_steady.json": "bb23c7902c9e12fb0f94d06dfa8e4a4de9a7d6474a3306408d9e879fa7db1daf",
+        "ward_positive_K_steady.json": "e75b5ba09ff14c66bb6e85a9429388f14b303f00cda60076f96d143bc0ab9312"
+      }
+    },
+    "oracle": {
+      "label": "oracle",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "skylake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "source_hash": "0882bbabdaaef7dbf50dd01afb8cc90806df7e4aed07deec3f2a6db507a258b5",
+      "benchmark_sha256": "5e0229ff122ef486f2607bf33d87b249c1eaa06320c9825bafd9ac65aad249ac",
+      "run_json_sha256": "51562848fe7de4c364c7ab0b1a9a9efbc70eb254b4f6b5c47a8f2fde001c3a01",
+      "profile_sha256": {
+        "thermal_weighted_v1_oracle": "9535a3a2a13ed1a4782ae625b36d89f2471c591ad3ff3e128f5885a80838f5f8",
+        "ward_moller_sphere_v1_oracle": "65f841445b9ea43ab1834e751db6dfe8a271acf8df01f9e40a349f47a76f7451"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "366a1058c5a23539e026b35309b6001681cafcd4e5fce889437d4cffc7e17ebb",
+        "dense_pi_steady.json": "dc8bdcc17153687eeff87488192ad3da71002c5a2e7a40dfecf919b8c23ad809",
+        "high_mass_steady.json": "dfee59337202aaf5eed7281a6f3d2f2eb5572f6637593d84c9bf7e14596ebfc7",
+        "iso_crossover_steady.json": "523d6982723d30690917f6676a94f02a4e86382fc24cb5d35edc3d2a8f3c6a6c",
+        "iso_hot_steady.json": "c92a35b70d4aa62d51cd3277c0d8d7b3d8fcadb7897558b0bc609610f56bfac4",
+        "low_mass_steady.json": "a9a36ab3ffb879d5bcfb9fad81376802aefe4cc5e96da9b549367fbede37e74d",
+        "negative_steady.json": "1fba6d9746c057ad3c4f3ef4a3d12005ff61be0c59f79dd559ebcd61fe13b8e2",
+        "positive_finite_mu_steady.json": "93eb24cd5ac326179b4b05b39694a7d00a6d7dc427fac41cff0731f0d8d361a1",
+        "ward_dense_pi_steady.json": "ef7e28fe1f3daa537dcbfbf8a189a95269fcb15293920c28e932ef874af08be3",
+        "ward_iso_pi_steady.json": "c8dc13304946665c1aebd00aedf5f5dcfa44a3c8474972c4e22e4676844b60b2",
+        "ward_negative_K_steady.json": "06db16a6a424e099f6489990a9803e74276750f244d11fd3b255e313ab36f03a",
+        "ward_positive_K_steady.json": "267381b849db33635734b5e4c2dce60ea16f46562ed3120ffabf56fecde46f7a"
+      }
+    },
+    "oracle_dense1": {
+      "label": "oracle_dense",
+      "head": "2abec0197a06441f16b1c7da1f2c9abcf1993af1",
+      "cpu": "alderlake",
+      "julia": "1.12.5",
+      "threads": 1,
+      "blas": 1,
+      "source_hash": "07206b9d1cbbd520db7d11bd46609591bfb89a53bc6767407388c9422ef58f7d",
+      "benchmark_sha256": "350f027391200d01edc1f0e206e31ea6a77426ff69a4d3d6ddb6fa41033be222",
+      "run_json_sha256": "6a58fea53739b14b99bb51bac296adcff0d2fb1dd59e78ddafba425e820a1a01",
+      "profile_sha256": {
+        "thermal_weighted_v1_oracle_dense": "6f531ec8980f57068beafb831520ed68ec68b311f4d2899bfe5cc8c577c0ca22",
+        "ward_moller_sphere_v1_oracle_dense": "085d3a1e3cf438e2e5d221fc8ae06e7b03a63ad2bdce766b394f30c79735e7d4"
+      },
+      "steady_json_sha256": {
+        "dense_K_steady.json": "583f2f1311bc98e8a3c5a85b88a737f103363c936eb7aad5aee8484f98ec2876",
+        "dense_pi_steady.json": "9554e172cbc36e25ddc5b1fcfd253f318341eed6c3c6b3d010f0bc47bec46f60",
+        "high_mass_steady.json": "31f8ce9c943b114f963cbac8e720c0eef3679ed833190f1d73f7cf60aa61c1c4",
+        "iso_crossover_steady.json": "1d3aa631e5d07875c370439d8d8d07ac89cdaaa0d9d27884325aa72f2943655b",
+        "iso_hot_steady.json": "37d5c6cff12bc292c844f4ad4ccddcbab99462b366354010aafd7d279a88571e",
+        "low_mass_steady.json": "7189c7f8cdef9987c0ae6b25961e9a6e635a4743d6a56d232aae9d2c7d39552e",
+        "negative_steady.json": "9ee250f1fbab883b21b0affb4032ac7d57e48792cdfe916c2e109a2bad7b7cd3",
+        "positive_finite_mu_steady.json": "f1a841edd64317cd0b885de53414c0b411eb35ac9b1fa93469ecadb36f6d5849",
+        "ward_dense_pi_steady.json": "8ba9db7c7d6dfd5a55f9068445f23c1c719daf789ee5695e072f35b0437287aa",
+        "ward_iso_pi_steady.json": "c3ce05806dfb28b7cad2a60d76a8d05730bc3a437d6c34815d85cfabf754929c",
+        "ward_negative_K_steady.json": "7a0b28bee9c025465763e3986be7425c08c2520a4689088b66317fa4348a9ca9",
+        "ward_positive_K_steady.json": "82f30a2190e4c97cee38c0836d5fa53034f375116e14b2fbda9c4eb9ba3fead3"
+      }
+    }
+  }
+}

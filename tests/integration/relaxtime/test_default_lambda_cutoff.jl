@@ -7,8 +7,8 @@ include(joinpath(@__DIR__,"thermal_sampling_fixture.jl"))
     f=thermal_sampling_fixture(0.2)
     cutoff=Main.Constants_PNJL.Λ_inv_fm
     process=:ssbar_to_uubar
-    cache=as.build_thermal_weighted_cache(process,f.qp,f.tp,f.kc;f.options...)
-    explicit=as.build_thermal_weighted_cache(process,f.qp,f.tp,f.kc;f.options...,sigma_cutoff=cutoff)
+    cache=as.build_invariant_mass_cache(process,f.qp,f.tp,f.kc;f.options...)
+    explicit=as.build_invariant_mass_cache(process,f.qp,f.tp,f.kc;f.options...,sigma_cutoff=cutoff)
     @test cache.identity==explicit.identity
     @test cache.rate==explicit.rate
     @test last(cache.context.bounds)==(2sqrt(f.qp.m.u^2+cutoff^2))^2

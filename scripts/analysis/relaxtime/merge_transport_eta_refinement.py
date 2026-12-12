@@ -248,7 +248,7 @@ def merge(case, eta_case):
         for identity, row in original_by_key.items():
             require(all(row[n] == enriched_keys[identity][n] for n in fields), "eta reference differs from v14 base row")
         mapped = {identity: dict(row, point_id=enriched_keys[identity]["point_id"], source_kind="v14_retained",
-                                 sampling_profile="thermal_weighted_v1", source_point_id=enriched_keys[identity]["point_id"],
+                                 sampling_profile="invariant_mass_v1", source_point_id=enriched_keys[identity]["point_id"],
                                  source_run=row["run_id"], source_csv_line=enriched_keys[identity]["source_csv_line"])
                   for identity, row in original_by_key.items()}
         updates = [p for p in points if ("mode_a" if p["curve_id"].startswith("a_") else "mode_b") == mode]

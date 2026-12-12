@@ -8,8 +8,24 @@
 module PolarizationAniso
 
 using Main.Constants_PNJL: N_color
-using ..OneLoopIntegrals: B0, EPS_SEGMENT
-using ..OneLoopIntegralsCorrection: B0_correction, normalize_b0_direction
+using ..OneLoopIntegrals: B0, EPS_SEGMENT, EPS_K, tilde_B0_k_positive
+using ..OneLoopIntegralsCorrection: B0_correction, normalize_b0_direction, tilde_B0_correction_k_positive
+
+# In the energy-symmetrized strange-light loop at equal chemical potentials,
+# both signs sample exactly the same ordered lines. Combine the occupations
+# before quadrature. Keep the original energy asymmetry for unequal μ.
+function moving_strange_loop(w,k,m,mp,μ,T,φ,bar,ξ,direction)
+    re=im=0.0
+    for (a,b) in ((m,mp),(mp,m)), λ in (-w,w)
+        r,i=tilde_B0_k_positive(:combined,λ,k,a,b,μ,T,φ,bar)
+        re+=r; im+=i
+        if abs(ξ)>EPS_SEGMENT
+            r,i=tilde_B0_correction_k_positive(:combined,λ,k,a,b,μ,T,φ,bar,ξ;b0_direction=direction)
+            re+=r; im+=i
+        end
+    end
+    return re/2,im/2
+end
 
 """
     polarization_aniso(channel, k0, k_norm, m1, m2, μ1, μ2, T, Φ, Φbar, ξ, A1_value, A2_value, num_s_quark)
@@ -21,16 +37,19 @@ function polarization_aniso(channel::Symbol, k0::Real, k_norm::Real, m1::Real, m
                                   ξ::Real, A1_value::Real, A2_value::Real, num_s_quark::Int;
                                   b0_direction::Symbol=:aligned)
     normalize_b0_direction(b0_direction)
-    # 计算总系数
-    factor = -N_color / (8π^2)
-    # 计算能量-化学势组合参数
     λ = k0 + μ1 - μ2
+    b = polarization_loop(k0,k_norm,m1,m2,μ1,μ2,T,Φ,Φbar,ξ,num_s_quark,b0_direction)
+    return polarization_from_loop(channel,λ,k_norm,m1,m2,A1_value,A2_value,b)
+end
 
-    # 计算B0函数项
+# The two spin channels differ only in their mass prefactor. Keep the
+# strange-light energy symmetrization inside the shared loop.
+function polarization_loop(k0,k_norm,m1,m2,μ1,μ2,T,Φ,Φbar,ξ,num_s_quark,b0_direction)
+    λ = k0 + μ1 - μ2
+    λ_extra = -k0 + μ1 - μ2
     B0_real, B0_imag = B0(λ, k_norm, m1, μ1, m2, μ2, T; Φ=Φ, Φbar=Φbar)
     # 当num_s_quark为1时,要恢复B0对k0的对称性
-    if num_s_quark == 1
-        λ_extra = -k0 + μ1 - μ2
+    if num_s_quark == 1 && !isequal(λ, λ_extra)
         B0_real_extra, B0_imag_extra = B0(λ_extra, k_norm, m1, μ1, m2, μ2, T; Φ=Φ, Φbar=Φbar)
         B0_real = 0.5 * (B0_real + B0_real_extra)
         B0_imag = 0.5 * (B0_imag + B0_imag_extra) 
@@ -40,7 +59,7 @@ function polarization_aniso(channel::Symbol, k0::Real, k_norm::Real, m1::Real, m
     if abs(ξ) > EPS_SEGMENT
         B0_corr_real, B0_corr_imag = B0_correction(λ, k_norm, m1, m2, μ1, μ2, T, Φ, Φbar, ξ; b0_direction)
         # 当num_s_quark为1时,要恢复B0对k0的对称性
-        if num_s_quark == 1
+        if num_s_quark == 1 && !isequal(λ, λ_extra)
             B0_corr_real_extra, B0_corr_imag_extra = B0_correction(λ_extra, k_norm, m1, m2, μ1, μ2, T, Φ, Φbar, ξ; b0_direction)
             B0_corr_real = 0.5 * (B0_corr_real + B0_corr_real_extra)
             B0_corr_imag = 0.5 * (B0_corr_imag + B0_corr_imag_extra)
@@ -49,6 +68,12 @@ function polarization_aniso(channel::Symbol, k0::Real, k_norm::Real, m1::Real, m
         B0_imag += B0_corr_imag
     end
 
+    return B0_real, B0_imag
+end
+
+@inline function polarization_from_loop(channel,λ,k_norm,m1,m2,A1_value,A2_value,b)
+    factor = -N_color / (8π^2)
+    B0_real, B0_imag = b
     real_part = A1_value + A2_value
     imag_part = 0.0
     prefactor = k_norm^2 - λ^2

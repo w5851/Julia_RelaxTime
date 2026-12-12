@@ -128,9 +128,13 @@ function thermal_contribution(
         "thermo_quadrature_policy=:tensor_gauss requires T_fm > 0; use :rs_reduced_adaptive for fixed-state T=0 limits",
     ))
 
+    # The integrand at fixed xi=0 is constant in the polar angle. The one
+    # Gauss node carries its full weight of two, also for T/field derivatives.
+    # A dual or Taylor variable at xi=0 must keep the original angular rule.
+    angular_order = t_num > 0 && xi isa Union{AbstractFloat,Integer} && iszero(xi) ? 1 : t_num
     p_mesh, cosθ_mesh, coefficients = _pnjl_model_cached_nodes(
         p_num,
-        t_num;
+        angular_order;
         p_max_inv_fm=model.params.thermal_p_max_inv_fm,
     )
     return _pnjl_model_log_sum(masses, p_mesh, cosθ_mesh, coefficients, Φ, Φbar, mu_vec, T_fm, xi)

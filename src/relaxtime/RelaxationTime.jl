@@ -67,10 +67,11 @@ using Main.ParameterAdapters: normalize_quark_input, normalize_thermo_input,
 using Main.ValidationUtils: validate_grid_weight_pair
 
 using ..AverageScatteringRate: average_scattering_rate,
-    ThermalWeightedCache, ThermalSamplingConfig, DEFAULT_THERMAL_SAMPLING_CONFIG,
+    InvariantMassRateCache, InvariantMassSamplingConfig, DEFAULT_INVARIANT_MASS_CONFIG,
+    PairShapeTable, _normalize_sigma_cache_policy, _prepare_rate_problem, _build_invariant_mass_cache,
     DEFAULT_P_NODES, DEFAULT_ANGLE_NODES, DEFAULT_PHI_NODES,
     DEFAULT_N_SIGMA_POINTS, DEFAULT_A_COS_NODES
-using ..PolarizationCache: reset_cache!
+using ..PolarizationCache: PointScatteringContext
 using Main.Constants_PNJL: SCATTERING_PROCESS_KEYS, Λ_inv_fm
 using ..AFieldBuilder: ensure_quark_params_has_A as _ensure_A
 
@@ -223,7 +224,7 @@ Compute missing averaged scattering rates while reusing any existing results or 
 - `sigma_cutoff`: Momentum cutoff for σ(s) effective range (defaults to Λ)
 - `interpolation_mode`: σ(s) evaluation mode forwarded to `average_scattering_rate`
 - `propagator_xi_policy`: `:match_thermo` keeps the current behavior; `:isotropic` evaluates σ(s)/propagators at `ξ=0` while retaining external distribution/density `ξ`
-- `sigma_cache_policy`: `:thermal_weighted`; the only supported cache algorithm
+- `sigma_cache_policy`: `:invariant_mass`; the only supported cache algorithm
 
 # Returns
 A NamedTuple containing average scattering rates for all required processes.
@@ -247,7 +248,7 @@ function compute_average_rates(
     thermo_params::Union{NamedTuple, ThermoParams},
     K_coeffs::NamedTuple;
     existing_rates::Union{Nothing,NamedTuple,AbstractDict}=nothing,
-    cs_caches::AbstractDict{Symbol,<:ThermalWeightedCache}=Dict{Symbol,ThermalWeightedCache}(),
+    cs_caches::AbstractDict{Symbol,<:InvariantMassRateCache}=Dict{Symbol,InvariantMassRateCache}(),
     p_nodes::Int=DEFAULT_P_NODES,
     angle_nodes::Int=DEFAULT_ANGLE_NODES,
     phi_nodes::Int=DEFAULT_PHI_NODES,
@@ -262,8 +263,8 @@ function compute_average_rates(
     interpolation_mode::Symbol=:auto,
     propagator_xi_policy::Symbol=:match_thermo,
     propagator_quark_params::Union{Nothing,NamedTuple,QuarkParams}=nothing,
-    sigma_cache_policy::Symbol=:thermal_weighted,
-    sampling_config::ThermalSamplingConfig=DEFAULT_THERMAL_SAMPLING_CONFIG,
+    sigma_cache_policy::Symbol=:invariant_mass,
+    sampling_config::InvariantMassSamplingConfig=DEFAULT_INVARIANT_MASS_CONFIG,
 )::NamedTuple
     quark_nt = normalize_quark_input(quark_params)
     thermo_nt = normalize_thermo_input(thermo_params)
@@ -299,7 +300,7 @@ function _compute_average_rates_core(
     thermo_params::NamedTuple,
     K_coeffs::NamedTuple;
     existing_rates::Union{Nothing,NamedTuple}=nothing,
-    cs_caches::AbstractDict{Symbol,<:ThermalWeightedCache}=Dict{Symbol,ThermalWeightedCache}(),
+    cs_caches::AbstractDict{Symbol,<:InvariantMassRateCache}=Dict{Symbol,InvariantMassRateCache}(),
     p_nodes::Int=DEFAULT_P_NODES,
     angle_nodes::Int=DEFAULT_ANGLE_NODES,
     phi_nodes::Int=DEFAULT_PHI_NODES,
@@ -314,8 +315,8 @@ function _compute_average_rates_core(
     interpolation_mode::Symbol=:auto,
     propagator_xi_policy::Symbol=:match_thermo,
     propagator_quark_params::Union{Nothing,NamedTuple,QuarkParams}=nothing,
-    sigma_cache_policy::Symbol=:thermal_weighted,
-    sampling_config::ThermalSamplingConfig=DEFAULT_THERMAL_SAMPLING_CONFIG,
+    sigma_cache_policy::Symbol=:invariant_mass,
+    sampling_config::InvariantMassSamplingConfig=DEFAULT_INVARIANT_MASS_CONFIG,
 )::NamedTuple
     rates = Dict{Symbol,Float64}()
     if existing_rates !== nothing
@@ -337,24 +338,45 @@ function _compute_average_rates_core(
     # σ(s)缓存默认使用 Λ 截断
     effective_sigma_cutoff = sigma_cutoff === nothing ? Λ_inv_fm : sigma_cutoff
     
-    # 动量积分不再使用截断，p_grid保持为nothing以触发半无穷积分
-    # if p_grid === nothing: 将在 average_scattering_rate 中使用半无穷积分
+    _normalize_sigma_cache_policy(sigma_cache_policy)
+    interpolation_mode in (:auto, :invariant_mass) ||
+        throw(ArgumentError("only invariant-mass quadrature is supported"))
+
+    point_context = PointScatteringContext(interpolate_static=true)
+    shapes = Dict{Tuple{Float64,Float64,Bool,Float64,Float64,Bool},PairShapeTable}()
+    computed_caches = Dict{Symbol,InvariantMassRateCache}()
 
     for process in REQUIRED_RATE_KEYS_FOR_TAU
         if haskey(rates, process)
             continue
         end
-        # Reuse an existing populated cache if available; otherwise do NOT build it here.
-        # Passing `nothing` as `cs_cache` allows `average_scattering_rate` to auto-build
-        # the cache under its thermal interpolation error budget.
-        cache = haskey(cs_caches, process) ? cs_caches[process] : nothing
-        cs_cache_arg = cache
-        if cache === nothing
-            GC.gc()
-            reset_cache!()
+        if haskey(cs_caches, process)
+            rates[process] = average_scattering_rate(
+                process,
+                quark_params,
+                thermo_params,
+                K_coeffs;
+                p_nodes=p_nodes,
+                angle_nodes=angle_nodes,
+                phi_nodes=phi_nodes,
+                p_grid=p_grid,
+                p_w=p_w,
+                cos_grid=cos_grid,
+                cos_w=cos_w,
+                phi_grid=phi_grid,
+                phi_w=phi_w,
+                cs_cache=cs_caches[process],
+                n_sigma_points=n_sigma_points,
+                sigma_cutoff=effective_sigma_cutoff,
+                interpolation_mode=interpolation_mode,
+                propagator_xi_policy=propagator_xi_policy,
+                propagator_quark_params=propagator_quark_params,
+                sigma_cache_policy=sigma_cache_policy,
+                sampling_config=sampling_config,
+            )
+            continue
         end
-
-        rates[process] = average_scattering_rate(
+        problem = _prepare_rate_problem(
             process,
             quark_params,
             thermo_params,
@@ -368,15 +390,43 @@ function _compute_average_rates_core(
             cos_w=cos_w,
             phi_grid=phi_grid,
             phi_w=phi_w,
-            cs_cache=cs_cache_arg,
             n_sigma_points=n_sigma_points,
             sigma_cutoff=effective_sigma_cutoff,
-            interpolation_mode=interpolation_mode,
             propagator_xi_policy=propagator_xi_policy,
             propagator_quark_params=propagator_quark_params,
-            sigma_cache_policy=sigma_cache_policy,
             sampling_config=sampling_config,
         )
+        pq = problem.context.quark_params
+        pt = problem.context.thermo_params
+        alias = process
+        if process === :dubar_to_dubar &&
+           quark_params.m.u == quark_params.m.d && quark_params.μ.u == quark_params.μ.d &&
+           pq.A.u == pq.A.d
+            alias = :udbar_to_udbar
+        elseif all(iszero, quark_params.μ) && thermo_params.Φ == thermo_params.Φbar &&
+               all(iszero, pq.μ) && pt.Φ == pt.Φbar
+            if process === :ubardbar_to_ubardbar
+                alias = :ud_to_ud
+            elseif process === :ubarubar_to_ubarubar
+                alias = :uu_to_uu
+            elseif process === :ubarsbar_to_ubarsbar
+                alias = :us_to_us
+            elseif process === :sbarsbar_to_sbarsbar
+                alias = :ss_to_ss
+            end
+        end
+        if alias !== process && haskey(computed_caches, alias)
+            rates[process] = computed_caches[alias].rate
+        else
+            built = _build_invariant_mass_cache(
+                process,
+                problem;
+                point_context=point_context,
+                shapes=shapes,
+            )
+            computed_caches[process] = built
+            rates[process] = built.rate
+        end
     end
 
     return NamedTuple(rates)
@@ -482,7 +532,7 @@ and the averaged rates for reuse.
 - `sigma_cutoff`: Momentum cutoff for σ(s) effective range
 - `interpolation_mode`: σ(s) evaluation mode forwarded to `average_scattering_rate`
 - `propagator_xi_policy`: `:match_thermo` keeps the current behavior; `:isotropic` evaluates σ(s)/propagators at `ξ=0` while retaining external distribution/density `ξ`
-- `sigma_cache_policy`: `:thermal_weighted`; the only supported cache algorithm
+- `sigma_cache_policy`: `:invariant_mass`; the only supported cache algorithm
 
 # Returns
 A NamedTuple with fields:
@@ -511,7 +561,7 @@ function relaxation_times(
     K_coeffs::NamedTuple;
     densities::Union{NamedTuple,AbstractDict},
     existing_rates::Union{Nothing,NamedTuple,AbstractDict}=nothing,
-    cs_caches::AbstractDict{Symbol,<:ThermalWeightedCache}=Dict{Symbol,ThermalWeightedCache}(),
+    cs_caches::AbstractDict{Symbol,<:InvariantMassRateCache}=Dict{Symbol,InvariantMassRateCache}(),
     p_nodes::Int=DEFAULT_P_NODES,
     angle_nodes::Int=DEFAULT_ANGLE_NODES,
     phi_nodes::Int=DEFAULT_PHI_NODES,
@@ -526,8 +576,8 @@ function relaxation_times(
     interpolation_mode::Symbol=:auto,
     propagator_xi_policy::Symbol=:match_thermo,
     propagator_quark_params::Union{Nothing,NamedTuple,QuarkParams}=nothing,
-    sigma_cache_policy::Symbol=:thermal_weighted,
-    sampling_config::ThermalSamplingConfig=DEFAULT_THERMAL_SAMPLING_CONFIG,
+    sigma_cache_policy::Symbol=:invariant_mass,
+    sampling_config::InvariantMassSamplingConfig=DEFAULT_INVARIANT_MASS_CONFIG,
 )::NamedTuple
     quark_nt = normalize_quark_input(quark_params)
     thermo_nt = normalize_thermo_input(thermo_params)

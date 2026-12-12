@@ -207,6 +207,7 @@ function scattering_amplitude_squared_prepared(
     quark_params::NamedTuple,
     thermo_params::NamedTuple,
     K_coeffs::NamedTuple,
+    s_propagator=nothing,
 )
     u = ctx.m1^2 + ctx.m2^2 + ctx.m3^2 + ctx.m4^2 - s - t
 
@@ -219,7 +220,7 @@ function scattering_amplitude_squared_prepared(
 
     return calculate_qqbar_amplitude_squared(
         ctx.process, s, t, u, ctx.m1, ctx.m2, ctx.m3, ctx.m4,
-        quark_params, thermo_params, K_coeffs,
+        quark_params, thermo_params, K_coeffs, s_propagator,
     )
 end
 
@@ -478,15 +479,13 @@ end
 function calculate_qqbar_amplitude_squared(process::Symbol, s::Float64, t::Float64, u::Float64,
                                           m1::Float64, m2::Float64, m3::Float64, m4::Float64,
                                           quark_params::NamedTuple, thermo_params::NamedTuple,
-                                          K_coeffs::NamedTuple)
+                                          K_coeffs::NamedTuple, s_propagator=nothing)
     # 1. 计算质心系动量
-    cms_s = calculate_cms_momentum(process, s, t, :s, quark_params; u=u)
     cms_t = calculate_cms_momentum(process, s, t, :t, quark_params; u=u)
     
     # 2. 获取s道传播子（按需只算 s 道）
-    D_s_S, D_s_P = TotalPropagator.calculate_propagator_by_channel(
-        process, :s, cms_s.k0, cms_s.k, quark_params, thermo_params, K_coeffs
-    )
+    D_s_S, D_s_P = isnothing(s_propagator) ?
+        prepare_s_propagator(process,s,quark_params,thermo_params,K_coeffs) : s_propagator
     
     # 3. 获取t道传播子（按需只算 t 道）
     D_t_S, D_t_P = TotalPropagator.calculate_propagator_by_channel(
@@ -538,6 +537,11 @@ function calculate_qqbar_amplitude_squared(process::Symbol, s::Float64, t::Float
     M_squared = M_s_squared + M_t_squared - 2.0 * real(cross_term)
     
     return M_squared
+end
+
+@inline function prepare_s_propagator(process,s,q,tp,kc)
+    cms = calculate_cms_momentum(process,s,0.0,:s,q)
+    return TotalPropagator.calculate_propagator_by_channel(process,:s,cms.k0,cms.k,q,tp,kc)
 end
 
 # ----------------------------------------------------------------------------

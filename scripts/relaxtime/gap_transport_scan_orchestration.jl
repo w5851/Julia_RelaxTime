@@ -47,7 +47,8 @@ function _solve_transport(eq, T_fm::Float64, muq_fm::Float64, xi::Float64, opts,
     if runtime.profile !== nothing
         callback = row -> _write_sampling_diagnostic(opts,T_fm,muq_fm,xi,row;run_id=run_id)
         result = Main.Models.TransportSamplingProfiles.solve_profile_transport(runtime,eq,T_fm,muq_fm;
-            xi=xi,compute_bulk=opts.compute_bulk,propagator_xi_policy=opts.propagator_xi_policy,on_channel=callback)
+            xi=xi,compute_bulk=opts.compute_bulk,propagator_xi_policy=opts.propagator_xi_policy,
+            on_channel=callback,channel_workers=hasproperty(opts,:channel_workers) ? opts.channel_workers : 1)
         return result, opts.compute_bulk
     end
     result = Main.Models.solve_transport_from_equilibrium(
@@ -66,8 +67,7 @@ function _solve_transport(eq, T_fm::Float64, muq_fm::Float64, xi::Float64, opts,
     return result, opts.compute_bulk
 end
 
-function _build_scan_row(eq, diag, res, T_mev::Float64, muB_mev::Float64, xi::Float64, opts, ctx, point_meta;
-    model=Main.PNJL_MODEL)
+function _build_scan_row(eq, diag, res, T_mev::Float64, muB_mev::Float64, xi::Float64, opts, ctx, point_meta)
     T_fm = T_mev / Main.ħc_MeV_fm
     muq_mev = muB_mev / 3.0
     muq_fm = muq_mev / Main.ħc_MeV_fm
@@ -82,29 +82,13 @@ function _build_scan_row(eq, diag, res, T_mev::Float64, muB_mev::Float64, xi::Fl
     tr = res.transport
     rates = res.rates
 
-    P_fm4inv, _, s_fm3inv, epsilon_fm4inv = Main.Models.model_thermo(
-        model,
-        eq.x_state,
-        eq.mu_vec,
-        T_fm,
-        p_num=opts.p_num,
-        t_num=opts.t_num,
-        xi=xi,
-    )
+    P_fm4inv, s_fm3inv, epsilon_fm4inv = eq.pressure, eq.entropy, eq.energy
 
     rho_quark_net = (dens.u - dens.ubar) + (dens.d - dens.dbar) + (dens.s - dens.sbar)
     rho_baryon = rho_quark_net / 3.0
     rho_norm = rho_baryon / Main.ρ0_inv_fm3
 
-    omega_fm4inv = Main.Models.omega(
-        model,
-        eq.x_state,
-        T_fm,
-        eq.mu_vec;
-        p_num=opts.p_num,
-        t_num=opts.t_num,
-        xi=xi,
-    )
+    omega_fm4inv = eq.omega
     omega_MeV_fm3 = omega_fm4inv * Main.ħc_MeV_fm
     P_MeV_fm3 = P_fm4inv * Main.ħc_MeV_fm
     epsilon_MeV_fm3 = epsilon_fm4inv * Main.ħc_MeV_fm
@@ -186,7 +170,7 @@ function execute_gap_transport_scan_point!(io, channel_io, failed_io,
             Main.build_K_data(T_fm, muq_fm, masses, Float64(eq.x_state[4]), Float64(eq.x_state[5])) :
             (K_coeffs=nothing,)
         res, _ = _solve_transport(eq, T_fm, muq_fm, xi, opts, runtime, ktmp.K_coeffs;run_id=ctx.run_id)
-        payload = _build_scan_row(eq, diag, res, T_mev, muB_mev, xi, opts, ctx, point_meta;model=runtime.model)
+        payload = _build_scan_row(eq, diag, res, T_mev, muB_mev, xi, opts, ctx, point_meta)
 
         println(io, payload.row)
         flush(io)
@@ -233,9 +217,9 @@ function _write_sampling_diagnostic(opts,T_fm,muq_fm,xi,row;run_id="")
     Main.ensure_parent_dir(path)
     needs_header = !isfile(path) || filesize(path)==0
     open(path,"a") do io
-        needs_header && println(io,"T_MeV,muB_MeV,xi,channel,seconds,rate,estimated_error,nodes,evaluations,events,converged,reason,guard_phase,feature_count,run_id")
+        needs_header && println(io,"T_MeV,muB_MeV,xi,channel,seconds,rate,estimated_error,nodes,evaluations,weight_nodes,converged,reason,feature_count,run_id")
         println(io,join((T_fm*Main.ħc_MeV_fm,3muq_fm*Main.ħc_MeV_fm,xi,row.channel,row.seconds,
-            row.rate,row.estimated_error,row.nodes,row.evaluations,row.events,true,row.reason,row.guard_phase,row.feature_count,run_id),','))
+            row.rate,row.estimated_error,row.nodes,row.evaluations,row.weight_nodes,true,row.reason,row.feature_count,run_id),','))
     end
     return nothing
 end

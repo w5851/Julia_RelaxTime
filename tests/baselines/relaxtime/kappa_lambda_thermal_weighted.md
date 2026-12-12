@@ -112,3 +112,20 @@ julia --project=. tests/regression/runtests.jl
 - 回归：`test_kappa_lambda_thermal_weighted_regression.jl` **74/74 通过**（8m36s）；
 - v2 保留为历史，测试消费者已迁到 v3。
 
+## invariant_mass_v1：下线旧 5D `thermal_weighted` 栈后的基线升级（2026-12-12）
+
+在主计算链路统一切换为连续不变量质量积分（`InvariantMassRates`）并彻底下线旧 5D 离散事件
+`thermal_weighted` 栈后，四点 κ/λ 回归消费基线升级为
+`baseline_kappa_lambda_invariant_mass_v1.csv`（历史 `v2`/`v3` 原样保留）。
+
+### 精度核验（单线程 Julia 1.12.5）
+
+- 候选配置：`literature_validation_helpers.jl`（`p=48/angle=36/phi=36/t=48`，`InvariantMassSamplingConfig(rtol=6e-5)`）；
+- 加密参考：`p=72/angle=40/phi=48/t=64`，`InvariantMassSamplingConfig(rtol=1.5e-5, atol=1e-13)`；
+- 相对新加密参考：14 条记录最大相对差 **`1.022e-6`（0.00010%）**；
+- 相对历史 `v3` 基线的 `refined` 列：最大相对差 **`8.277e-5`（0.0083%）**（远小于 `1e-3` 门禁）；
+- 相对历史 `v3` 基线的 `expected` 列（原 p48 `rtol=1e-3` 离散采样）：最大相对差 **`1.126e-4`（0.0113%）**，完全位于原离散采样误差带内。
+
+回归消费者 `tests/regression/relaxtime/test_kappa_lambda_thermal_weighted_regression.jl`
+已指向 `baseline_kappa_lambda_invariant_mass_v1.csv`，维持 `rtol=1e-6`（对 `expected`）与
+`rtol=1e-3`（对 `refined`）不变。

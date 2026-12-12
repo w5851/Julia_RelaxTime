@@ -166,7 +166,7 @@ function rate_contributions(rows, rates)
 end
 
 function main()
-    profile = Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile = Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     ap = length(ARGS) == 6 ? parse(Int, ARGS[5]) : profile.a_integral.p_nodes
     ac = length(ARGS) == 6 ? parse(Int, ARGS[6]) : profile.a_integral.cos_nodes
     rows = collect(CSV.File(joinpath(INPUT_DIR,"source_rows.csv")))

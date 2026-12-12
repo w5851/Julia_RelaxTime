@@ -2,7 +2,7 @@ schema_version = "v1"
 profile_name = "default"
 
 [scan.transport]
-sampling_profile = "thermal_weighted_v1"
+sampling_profile = "invariant_mass_v1"
 muB_MeV = 0.0
 xi_list = [-0.3, -0.2, -0.1, 0.0, 0.1, 0.2, 0.3]
 tmin_MeV = 120.0
@@ -21,7 +21,7 @@ mode = "semi_infinite"
 tau_p_nodes = 48
 tau_angle_nodes = 36
 tau_phi_nodes = 36
-tau_n_sigma = 24
+tau_n_sigma = 48
 
 [scan.transport.transport]
 compute_bulk = true

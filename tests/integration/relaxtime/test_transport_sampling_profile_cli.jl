@@ -6,12 +6,12 @@ end
 @testset "sampling profile survives both scan CLI layers" begin
     mktempdir() do outdir
         args=["--mode","fixed-T-sparse-muB","--xi-list","0","--muB-list","0",
-            "--T-list","200","--sampling-profile","thermal_weighted_v1","--outdir",outdir,"--dry-run"]
+            "--T-list","200","--sampling-profile","invariant_mass_v1","--outdir",outdir,"--dry-run"]
         opts=Main.PhaseGuidedCLI.parse_args(args)
         scan=Main._build_runtime_scan_opts(joinpath(outdir,"result.csv"),opts)
         @test (opts.p_num,opts.t_num)==(scan.p_num,scan.t_num)==(96,24)
         @test (scan.tau_p_nodes,scan.tau_angle_nodes,scan.tau_phi_nodes)==(48,36,36)
-        @test scan.sigma_cache_policy===:thermal_weighted
+        @test scan.sigma_cache_policy===:invariant_mass
         @test !hasproperty(scan,:tau_interpolation_mode)
         @test !scan.resume
         @test Main._build_runtime_scan_opts(scan.output,Main.PhaseGuidedCLI.parse_args(vcat(args,["--resume"]))).resume
@@ -24,10 +24,11 @@ end
         @test cfg["terminal_integration_mode"]=="semi_infinite"
         @test !haskey(cfg,"sigma_grid_n")
         for extra in (["--p-num","12"],["--tau-angle-nodes","20"],["--sigma-cache-policy","default"],
-            ["--sigma-grid-n","560"],["--phase-anchor-policy","reference_interpolation"])
+            ["--sigma-cache-policy","thermal_weighted"],["--sigma-grid-n","560"],
+            ["--phase-anchor-policy","reference_interpolation"])
             @test_throws ArgumentError Main.PhaseGuidedCLI.parse_args(vcat(args,extra))
         end
-        @test_throws ArgumentError Main.parse_args(["--sampling-profile","thermal_weighted_v1","--tr-p-max","8"])
+        @test_throws ArgumentError Main.parse_args(["--sampling-profile","invariant_mass_v1","--tr-p-max","8"])
         reference=Main._load_runtime_phase_reference(opts)
         ctx=Main.ProvenanceMetadata.new_run_context("test_transport_sampling_profile_cli",args)
         plan=Main.run_phase_guided_scan(opts,ctx;phase_reference=reference)
@@ -35,7 +36,7 @@ end
         config_files=filter(p->endswith(p,"effective_config.json"),readdir(outdir;join=true))
         @test length(config_files)==1
         saved=JSON3.read(read(only(config_files),String))["options"]
-        @test saved["sampling_profile"]["algorithm"]=="thermal_weighted"
+        @test saved["sampling_profile"]["algorithm"]=="invariant_mass"
         @test saved["sampling_profile"]["terminal_integral"]["p_nodes"]==32
     end
 end
@@ -43,7 +44,7 @@ end
 @testset "profile resume cannot mix configurations" begin
     mktempdir() do dir
         helpers=Main.TransportSamplingScanConfig
-        opts=(output=joinpath(dir,"result.csv"),sampling_profile="thermal_weighted_v1",
+        opts=(output=joinpath(dir,"result.csv"),sampling_profile="invariant_mass_v1",
             propagator_xi_policy=:match_thermo,compute_bulk=true,overwrite=false,resume=true)
         contract=helpers.prepare_sampling_output!(opts)
         @test isfile(contract)
@@ -65,8 +66,8 @@ end
 
 @testset "sampling failure never produces a valid transport point" begin
     mktempdir() do dir
-        data=TOML.parsefile(Main.Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1").source_path)
-        data["sampling"]["max_events"]=1
+        data=TOML.parsefile(Main.Models.TransportSamplingProfiles.load_profile("invariant_mass_v1").source_path)
+        data["sampling"]["max_evaluations"]=1
         path=joinpath(dir,"exhausted.toml")
         open(io->TOML.print(io,data),path,"w")
         args=["--output",joinpath(dir,"result.csv"),"--failed-points-output",joinpath(dir,"failed.csv"),
@@ -81,6 +82,6 @@ end
         manifest=JSON3.read(read(joinpath(dir,"run_manifest.json"),String))
         @test manifest["summary"]["success_count"]==0
         @test manifest["summary"]["error_count"]==1
-        @test occursin("event budget",read(opts.failed_points_output,String))
+        @test occursin("evaluation budget",read(opts.failed_points_output,String))
     end
 end

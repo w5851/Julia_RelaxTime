@@ -28,14 +28,14 @@ const QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_points=4)
 
 @testset "RelaxationTime Edge Cases and Unit Tests" begin
     
-    # Setup common test parameters
-    m_u = 1.52
-    m_s = 3.04
+    # Setup common test parameters (non-tachyonic thermal regime for all spacelike channels)
+    m_u = 1.20
+    m_s = 2.40
     μ_u = 0.3
     μ_s = 0.3
-    T = 0.15
-    Φ = 0.5
-    Φbar = 0.5
+    T = 1.0
+    Φ = 0.6
+    Φbar = 0.6
     
     # Pre-compute A functions
     nodes_p, weights_p = gauleg(0.0, 20.0, 64)

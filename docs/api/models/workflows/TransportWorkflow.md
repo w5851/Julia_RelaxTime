@@ -9,6 +9,11 @@
 
 这两个入口都通过 [src/models/entrypoints.jl](../../../../src/models/entrypoints.jl#L49) 转发到 workflow 模块。
 
+要运行与生产扫描一致的完整 PNJL 散射和输运计算，将版本化 profile 作为第一个参数：
+`Models.solve_gap_and_transport(profile, T_fm, mu_fm; xi)`。已有平衡态时调用
+`Models.solve_transport_from_equilibrium(profile, equilibrium, T_fm, mu_fm; xi)`。
+两种物理口径、残差要求和可运行示例见 [TransportSamplingProfiles](../../relaxtime/transport/TransportSamplingProfiles.md)。
+
 ## `solve_gap_and_transport`
 
 这是完整闭环入口：先求平衡态，再进入 τ、bulk 与输运系数计算。

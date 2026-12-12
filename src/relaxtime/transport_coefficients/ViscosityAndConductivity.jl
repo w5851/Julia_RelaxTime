@@ -1,3 +1,43 @@
+# One common distribution pass when the kinetic and derivative masses agree.
+# A custom provider may deliberately give the bulk kernel a different mass or
+# chemical potential; retain the separate formulas in that case.
+function _terminal_triplet(q,tp,tau,bulk,charges,degeneracy,provider,config)
+    caps=_provider_caps(provider)
+    T,xi=tp.T,get(tp,:ξ,0.0)
+    if bulk!==nothing && any(_SPECIES_ALL) do sp
+        fl=_FLAVORS[_flavor_index(sp)]
+        _mass_for_species(provider,caps,sp,q,tp)!=bulk.masses[_flavor_index(sp)] ||
+            _mu_for_species(provider,caps,sp,q,tp)!=_mu_for_species(provider,caps,fl,q,tp)
+    end
+        return (shear_viscosity(q,tp;tau,degeneracy,provider,config),
+            electric_conductivity(q,tp;tau,charges,degeneracy,provider,config),
+            bulk_viscosity_isentropic(q,tp;tau,bulk_coeffs_isentropic=bulk,provider,config))
+    end
+    _validate_transport_inputs(q,tp,tau,config;provider,charges,bulk_coeffs_isentropic=bulk)
+    p,pw=_p_quadrature(config)
+    c,cw=iszero(xi) ? ((0.0,),(2.0,)) : _cos_quadrature(config)
+    eta=sigma=zeta=0.0
+    for i in eachindex(p), j in eachindex(c)
+        p2=p[i]^2
+        weight=pw[i]*cw[j]/2
+        for sp in _SPECIES_ALL
+            E,_,_,ff,t=_species_transport_state(provider,caps,sp,p[i],c[j],xi,q,tp,tau)
+            base=weight*p2/(E*E)*t*ff
+            eta+=base*p2^2
+            sigma+=base*p2*_q2_for_species(sp,charges)
+            if bulk!==nothing
+                idx=_flavor_index(sp)
+                mu=_mu_for_species(provider,caps,sp,q,tp)
+                B=_bulk_isentropic_B(p[i],bulk.masses[idx],mu,T,bulk.v_n_sq,
+                    bulk.dμB_dT_sigma,bulk.dM_dT[idx],bulk.dM_dμB[idx],!_is_quark_species(sp),E)
+                zeta+=base*B^2
+            end
+        end
+    end
+    return eta*degeneracy/(30π^2*T),sigma*degeneracy/(6π^2*T),
+        bulk===nothing ? NaN : zeta*N_color/(9π^2*T)
+end
+
 """Unified bulk viscosity entry. Currently supports `formula=:isentropic`."""
 function bulk_viscosity(
     quark_params::Union{NamedTuple,QuarkParams},

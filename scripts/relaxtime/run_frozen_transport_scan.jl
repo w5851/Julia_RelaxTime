@@ -82,7 +82,7 @@ function frozen_emit(runtime,row,id,dir;store_tables=false)
     config = runtime.transport_config
     bc = frozen_bulk(runtime,row,qp,tp)
     tc = RT_FROZEN.TransportCoefficients
-    original_config = SP_FROZEN.build_runtime(SP_FROZEN.load_profile("thermal_weighted_v1")).transport_config
+    original_config = SP_FROZEN.build_runtime(SP_FROZEN.load_profile("invariant_mass_v1")).transport_config
     old_eta = tc.shear_viscosity(qp,tp;tau=old_tau,config=original_config)
     old_sigma = tc.electric_conductivity(qp,tp;tau=old_tau,config=original_config)
     old_zeta = tc.bulk_viscosity_isentropic(qp,tp;bulk_coeffs_isentropic=bc,tau=old_tau,config=original_config)

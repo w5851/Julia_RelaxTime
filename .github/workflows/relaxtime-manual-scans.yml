@@ -11,9 +11,9 @@ on:
       sampling_profile:
         description: "Versioned background, A, tau and terminal quadrature"
         required: false
-        default: "thermal_weighted_v1"
+        default: "invariant_mass_v1"
         type: choice
-        options: [thermal_weighted_v1]
+        options: [invariant_mass_v1, ward_moller_sphere_invariant_v1]
       compute_bulk:
         description: "Compute zeta-related outputs"
         required: false
@@ -36,7 +36,7 @@ jobs:
       JULIA_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
       SECTIONS: ${{ inputs.sections || 'all' }}
-      SAMPLING_PROFILE: ${{ inputs.sampling_profile || 'thermal_weighted_v1' }}
+      SAMPLING_PROFILE: ${{ inputs.sampling_profile || 'invariant_mass_v1' }}
       COMPUTE_BULK: ${{ inputs.compute_bulk }}
       OVERWRITE: ${{ inputs.overwrite }}
       OUTPUT_ROOT: data/outputs/artifacts/relaxtime_manual_scans/${{ github.run_id }}

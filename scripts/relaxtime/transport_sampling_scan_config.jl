@@ -3,6 +3,7 @@ module TransportSamplingScanConfig
 using JSON3, SHA
 
 const SOURCE_ROOT = normpath(joinpath(@__DIR__, "..", ".."))
+const DEFAULT_SCAN_PROFILE = "invariant_mass_v1"
 
 function reject_retired_sampling_flags(args)
     retired=("--sigma-grid-n","--tau-threshold-subtraction","--tau-no-threshold-subtraction",
@@ -10,7 +11,7 @@ function reject_retired_sampling_flags(args)
         "--tau-asym-extra-points","--tau-interpolation-mode","--tr-p-max")
     for arg in args
         flag=first(split(arg,'=';limit=2))
-        flag in retired && throw(ArgumentError("$flag was retired; configure the thermal-weighted sampling profile instead"))
+        flag in retired && throw(ArgumentError("$flag was retired; configure the invariant-mass sampling profile instead"))
     end
     return nothing
 end
@@ -91,12 +92,15 @@ end
 function configure_profile!(opts,args;phase_guided=false)
     opts[:sampling_profile] === nothing && return opts
     p = Main.Models.TransportSamplingProfiles.load_profile(opts[:sampling_profile])
+    workers=get(opts,:channel_workers,1)
+    1<=workers<=Threads.nthreads() || throw(ArgumentError("--channel-workers must be between 1 and the Julia thread count"))
+    workers==1 || p.algorithm===:invariant_mass || throw(ArgumentError("--channel-workers requires invariant_mass"))
     settings = [(:p_num,p.background.p_nodes,"--p-num"),(:t_num,p.background.cos_nodes,"--t-num"),
         (:tau_p_nodes,p.tau_integral.p_nodes,"--tau-p-nodes"),
         (:tau_angle_nodes,p.tau_integral.cos_nodes,"--tau-angle-nodes"),
         (:tau_phi_nodes,p.tau_integral.phi_nodes,"--tau-phi-nodes"),
         (phase_guided ? :tau_n_sigma_points : :tau_n_sigma,p.tau_integral.t_nodes,"--tau-n-sigma"),
-        (:sigma_cache_policy,:thermal_weighted,"--sigma-cache-policy")]
+        (:sigma_cache_policy,:invariant_mass,"--sigma-cache-policy")]
     phase_guided || append!(settings,[(:tr_p_nodes,p.terminal_integral.p_nodes,"--tr-p-nodes"),
         (:integration_mode,:semi_infinite,"--mode")])
     phase_guided && push!(settings,(:phase_anchor_policy,:direct_coexistence,"--phase-anchor-policy"))
@@ -112,6 +116,7 @@ function record_profile!(cfg,opts)
     profile = profile_for_options(opts)
     profile === nothing && return cfg
     cfg["sampling_profile"] = Main.Models.TransportSamplingProfiles.effective_config(profile)
+    cfg["channel_workers"] = hasproperty(opts,:channel_workers) ? opts.channel_workers : 1
     cfg["terminal_integration_mode"] = "semi_infinite"
     cfg["phase_reference_usage"] = "seed hint; stable multiseed selection uses the sampling-profile background"
     cfg["tr_p_max_fm"] = nothing

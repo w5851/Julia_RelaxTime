@@ -595,6 +595,7 @@ function solve_transport_from_equilibrium(
     K_coeffs::Union{Nothing,NamedTuple}=nothing,
     tau::Union{Nothing,NamedTuple}=nothing,
     compute_bulk::Bool=true,
+    bulk_residual_tol::Real=1e-7,
     p_num::Int=DEFAULT_MOMENTUM_COUNT,
     t_num::Int=DEFAULT_THETA_COUNT,
     tau_kwargs::NamedTuple=(;),
@@ -628,7 +629,12 @@ function solve_transport_from_equilibrium(
     if compute_tau
         K_coeffs === nothing && error("compute_tau=true requires K_coeffs")
 
-        # 为截面/传播子准备 A 字段（TotalPropagator 会用到）
+        # A is unnecessary when all 17 valid rates are supplied by a profile.
+        if haskey(tau_kwargs,:existing_rates) && tau_kwargs.existing_rates !== nothing &&
+                RelaxationTime.can_compute_tau_from_existing_rates(tau_kwargs.existing_rates)
+            tau_res = relaxation_times(quark_params_basic,thermo_params,K_coeffs;
+                densities=densities,tau_kwargs...)
+        else
         A_vals = _A_from_equilibrium(
             T_fm,
             quark_params_basic,
@@ -661,6 +667,7 @@ function solve_transport_from_equilibrium(
             densities=densities,
             tau_kwargs_effective...,
         )
+        end
         tau = tau_res.tau
         tau_inv = tau_res.tau_inv
         rates = tau_res.rates
@@ -672,9 +679,12 @@ function solve_transport_from_equilibrium(
     _validate_workflow_tau_for_transport(tau)
 
     bulk_coeffs = nothing
+    bulk_profile=(seconds=0.0,bytes=0)
     if compute_bulk
+        isfinite(bulk_residual_tol) && bulk_residual_tol>0 ||
+            throw(ArgumentError("bulk_residual_tol must be finite and positive"))
         bulk_coeffs = try
-            coeffs = bulk_viscosity_coefficients(
+            measured = @timed bulk_viscosity_coefficients(
                 T_fm,
                 mu_fm;
                 xi=xi,
@@ -685,7 +695,11 @@ function solve_transport_from_equilibrium(
                 base_masses=base.masses,
                 base_mu_vec=base.mu_vec,
                 base_state_source=:workflow_equilibrium,
+                series_residual_tol=bulk_residual_tol,
+                base_residual_tol=bulk_residual_tol,
             )
+            bulk_profile=(seconds=measured.time,bytes=measured.bytes)
+            coeffs=measured.value
             all(isapprox(coeffs.masses[i], masses[i]; rtol=1e-4, atol=1e-8) for i in 1:3) ||
                 throw(ArgumentError("bulk derivative masses do not match the supplied workflow equilibrium branch"))
             coeffs.base_state_source === :workflow_equilibrium ||
@@ -787,6 +801,7 @@ function solve_transport_from_equilibrium(
 
     return (
         equilibrium=base,
+        bulk_profile=bulk_profile,
         quark_params=quark_params_basic,
         thermo_params=thermo_params,
         thermo_background=thermo_background,

@@ -1,0 +1,364 @@
+{
+  "working_directory": "data/outputs/working/transport_e2e_20261209",
+  "formal_timing_settings": {
+    "julia_threads": 1,
+    "blas_threads": 1,
+    "gc_threads": 1,
+    "single_logical_cpu": true
+  },
+  "validation_target_sha256": "4ebb6b458f51a584295e25ae94dd9354422c8b792cc468db7bef54f62723d2ad",
+  "oracle_code_sha256": "d71a9a232555d3296083166837c8bf543e03d1142eac6f3b94949def37c75880",
+  "oracle_input_archive": {
+    "path": "dense_oracle_inputs.tar.gz",
+    "sha256": "fd0a43186962a711177e264ac867c7a9ff7e42330ab41b8ccb6ec68c8a337a21"
+  },
+  "compare_sha256": "716223845cf967c1de75b0979a3c1dcbdfdf73d5a66f708755b79461298505f9",
+  "component_probe_sha256": "b08fa88260afc3f7787c534b7d67ba2bdb09458b9b6d1d6d7cad3a90655dfdda",
+  "first_invocation_after_load": {
+    "stock": {
+      "point": "iso_crossover",
+      "profile": "thermal_weighted_v1",
+      "seconds": 56.6978734,
+      "compile_seconds": 20.6151106,
+      "gc_seconds": 6.3175793,
+      "allocated_bytes": 12538822997,
+      "input_file": "paired_stock1/iso_crossover_warmup.json",
+      "sha256": "b3d24e65c2f57814a7e6eb3c0801c182124ba33309dd10c7f65c0e594898f0b0"
+    },
+    "candidate": {
+      "point": "iso_crossover",
+      "profile": "invariant_mass_v1",
+      "seconds": 20.7127195,
+      "compile_seconds": 20.2989661,
+      "gc_seconds": 0.5309438,
+      "allocated_bytes": 4196271003,
+      "input_file": "steady_final_1211d/iso_crossover_warmup.json",
+      "sha256": "8272aed91a2643f87d1bcf624ae0ad5ebe0ffb3d8cbb0af63a872822038adc9f"
+    }
+  },
+  "channel_parallel": {
+    "single_run": "parallel1_1211d",
+    "four_run": "parallel4_1211d",
+    "cpu_affinity": "normal process mask for both",
+    "blas_threads": 1,
+    "gc_threads": 1,
+    "results": [
+      {
+        "point": "iso_crossover",
+        "one_thread_s": 0.9088126,
+        "four_threads_s": 0.6696329,
+        "speedup": 1.357180329700049,
+        "one_thread_bytes": 61298674,
+        "four_threads_bytes": 105207490,
+        "max_endpoint_relative_difference": 0,
+        "max_rate_relative_difference": 0,
+        "single_file_sha256": "73bd4820e3bb056241a59e44cb897263ee77d697f9e2354333ff1b3d5dbab2cf",
+        "parallel_file_sha256": "32b03f4014af89a2e3d7fa42415cb848a15928f9861f22696122fec8547ebdd6"
+      },
+      {
+        "point": "negative",
+        "one_thread_s": 5.1400546,
+        "four_threads_s": 3.2762792,
+        "speedup": 1.5688695273589626,
+        "one_thread_bytes": 101268157,
+        "four_threads_bytes": 160389328,
+        "max_endpoint_relative_difference": 0,
+        "max_rate_relative_difference": 0,
+        "single_file_sha256": "55bb5c5f0fe6c39ae393593b32551277a4459df3a592966fc3252affddb51684",
+        "parallel_file_sha256": "4e271c74e0fc0de8147c1338c879d4d9b86ede0cdda87c23bb900f4327ed7af6"
+      },
+      {
+        "point": "dense_pi",
+        "one_thread_s": 6.2487678,
+        "four_threads_s": 4.2375279,
+        "speedup": 1.4746257599861468,
+        "one_thread_bytes": 114787353,
+        "four_threads_bytes": 185852092,
+        "max_endpoint_relative_difference": 0,
+        "max_rate_relative_difference": 0,
+        "single_file_sha256": "e413d72d8d789cf4a21e1934cdc8e3d4135920dcfe4b46d6bea3772832f34ebf",
+        "parallel_file_sha256": "d88f06a61ecfbdbc93b2723e2f293d03440e11fa3f0ed7eda8ef46e847d385fc"
+      }
+    ]
+  },
+  "phase_guided_cli": [
+    {
+      "point": "dense_pi",
+      "profile": "invariant_mass_v1",
+      "argv": [
+        "--mode",
+        "fixed-T-sparse-muB",
+        "--case-name",
+        "qualified",
+        "--channel-diagnostics",
+        "--outdir",
+        "data\\outputs\\working\\transport_e2e_20261209\\production_cli1211d_full",
+        "--T-list",
+        "125.7360002645551",
+        "--muB-list",
+        "900",
+        "--xi-list",
+        "-0.041"
+      ],
+      "run_id": "20261211T101003_cfccec6a",
+      "summary": {
+        "error_count": 0,
+        "points_total": 1,
+        "skipped_count": 0,
+        "success_count": 1
+      },
+      "channels": 17,
+      "max_endpoint_relative_difference": 0,
+      "max_rate_relative_difference": 0,
+      "quality_flag": true,
+      "quality_reason": "tau_u_ubar_ratio_high",
+      "identity_sha256": "0e3eb7efbc31b807f06b1b9f0085657d087e30031ab946ef2aa70ca8b51f3a01",
+      "verified_sources": 336,
+      "output_csv_sha256": "13fa59268a2f91ea288fb27453fbb4206eb691e25dd05af981f4c62f85eb303e",
+      "rates_csv_sha256": "ef768312a8c33cde8bafbe546c81314e8c19c0842559e27f07fef8d9aae03aba"
+    },
+    {
+      "point": "ward_negative_K",
+      "profile": "ward_moller_sphere_invariant_v1",
+      "argv": [
+        "--mode",
+        "fixed-T-sparse-muB",
+        "--case-name",
+        "qualified",
+        "--channel-diagnostics",
+        "--outdir",
+        "data\\outputs\\working\\transport_e2e_20261209\\production_cli1211d_ward",
+        "--T-list",
+        "194.89318937301636",
+        "--muB-list",
+        "0",
+        "--xi-list",
+        "-0.3",
+        "--sampling-profile",
+        "ward_moller_sphere_invariant_v1"
+      ],
+      "run_id": "20261211T101901_50017edb",
+      "summary": {
+        "error_count": 0,
+        "points_total": 1,
+        "skipped_count": 0,
+        "success_count": 1
+      },
+      "channels": 17,
+      "max_endpoint_relative_difference": 0,
+      "max_rate_relative_difference": 0,
+      "quality_flag": false,
+      "quality_reason": "ok",
+      "identity_sha256": "f3014afd71fae7b0e7489a42230eee9932b8b69ba078c964c8b2f59cf40d057e",
+      "verified_sources": 336,
+      "output_csv_sha256": "0d5bebe294cb3133ac81665874d0894f015c690525806dd3eae93e31ec5b9df8",
+      "rates_csv_sha256": "567bc07e24d933655d64e49b07f1cb5d7e7b5bf82065e2b72eb1dbfd206f1d69"
+    }
+  ],
+  "selected_tests": [
+    {
+      "log": "production1211d_unit.log",
+      "log_sha256": "db57f868f7f354d5361c38b02d4748b55255036cc6bd14e2553a1dea275adb67",
+      "passed": 332,
+      "selectors": [
+        "pnjl/test_pnjl_model.jl",
+        "pnjl/test_pnjl_integrals.jl",
+        "models/test_transport_sampling_profiles.jl",
+        "relaxtime/test_invariant_mass_rates.jl"
+      ]
+    },
+    {
+      "log": "production1211d_validation.log",
+      "log_sha256": "929161b92e542b16c287d220284d4eb0bbe3536ad83412f24c8a8fd5446eadda",
+      "passed": 209,
+      "selectors": [
+        "relaxtime/test_invariant_mass_transport_panel.jl",
+        "relaxtime/test_legacy_consensus_sigma_usbar_mu0_targets.jl",
+        "relaxtime/test_rs_transport_energy_formula_mapping.jl"
+      ]
+    },
+    {
+      "log": "production1211d_integration.log",
+      "log_sha256": "597abadac21abb7ceb5503ab91de964924ad09025ffd7af28a17fa274e75ebfa",
+      "passed": 30,
+      "selectors": [
+        "models/test_pnjl_integrals_forwarddiff_smoke.jl",
+        "relaxtime/test_bulk_viscosity_derivatives.jl"
+      ]
+    },
+    {
+      "log": "production1211d_regression.log",
+      "log_sha256": "69e11c6234f79632d29a847cf3361a081b143e1c1b6d17bf2b6ad730b1e35b04",
+      "passed": 243,
+      "selectors": [
+        "pnjl/test_pnjl_gap_fixedpoint_regression.jl",
+        "relaxtime/test_phase_guided_first_order_branch_regression.jl",
+        "relaxtime/test_transport_fixedpoint_regression.jl",
+        "relaxtime/test_total_cross_section_fixedpoint_regression.jl"
+      ]
+    },
+    {
+      "log": "promotion_integration.log",
+      "log_sha256": "5b2f50548dd7f1b64d0c2de527712ab09a420a5b462996ad6f85e49eea5b6ee9",
+      "passed": 84,
+      "selectors": [
+        "models/test_pnjl_integrals_forwarddiff_smoke.jl",
+        "relaxtime/test_bulk_viscosity_derivatives.jl",
+        "relaxtime/test_transport_sampling_profile_cli.jl",
+        "relaxtime/test_phase_guided_transport_scan_smoke.jl"
+      ]
+    },
+    {
+      "log": "promotion_scripts.log",
+      "log_sha256": "3b1db39d517f68dfd8cbdb5f639ecd7596b923c88436707084e7ac14309fb872",
+      "passed": 91,
+      "selectors": [
+        "relaxtime/test_run_gap_transport_scan_solver_entry.jl",
+        "relaxtime/test_phase_guided_transport_scan_plan.jl"
+      ]
+    },
+    {
+      "log": "promotion_frozen_profile.log",
+      "log_sha256": "6adf8dcc62bba4005cf0a574abc2d4c58cff7665d011bae6b50c2d3877ec13cd",
+      "passed": 27,
+      "selectors": [
+        "relaxtime/test_phase_guided_transport_mode_b_regression.jl"
+      ]
+    },
+    {
+      "log": "mixed_1211d_validation.log",
+      "log_sha256": "28439de176d753641274dde24c3c967a41ccb96ccf9ec6e009caab551060fa84",
+      "passed": 175,
+      "selectors": [
+        "relaxtime/test_invariant_mass_transport_panel.jl"
+      ]
+    }
+  ],
+  "mixed_threshold": {
+    "point": "mixed_eta",
+    "driver_sha256": "9a03f9ac4c55e53d3761e2e4f5004cbcb1b2ae8f232ff0ba35238a4675ae1c4c",
+    "target_sha256": "97ca84e055c6f1e187953e7beacef00a12db7cf69cd17b792d7239fc456a81df",
+    "speedup": 32.48266226383927,
+    "candidate_seconds": 2.1206373,
+    "stock_seconds": 68.8839452,
+    "runs": {
+      "stock": {
+        "directory": "mixed_1211d_control",
+        "manifest_sha256": "a1dfd28ed7af88272072d3ecd28f6d87162e374905f6cbf821ef109ca9bbd857",
+        "point_sha256": "08dfcca6cb9ed437637fd869e323405ae1b88f251e0cb83edcfd4f76929881c3",
+        "profile": "thermal_weighted_v1",
+        "profile_sha256": "fd7e9a2ef1c3a313e7621be0d3213ce0cf03ce3f48a3f64505066166ffb2afca",
+        "src_hash": "9387b5ac6fb4c88b291810b0097d4431204b54a72d0f85af7ca696d4fd8e5e06",
+        "allocated_bytes": 23496771155,
+        "compile_s": 0,
+        "gap_residual": 1.5011122659325204e-15,
+        "derivative_residual": 9.992007221626409e-16
+      },
+      "candidate": {
+        "directory": "mixed_1211d_final",
+        "manifest_sha256": "aa8791d3386c769b7d09fbdd63828b673f60a4d8bb0db65c08ed7bbc750c7393",
+        "point_sha256": "c873cda5401448fb8883fb683d0a7a2deb9c4f045e4b61a2a99ac072e29804ae",
+        "profile": "invariant_mass_v1",
+        "profile_sha256": "c4ce8d4184aa14af7b8497affd8899c99152afa4960e74b1deedfe34006a7b44",
+        "src_hash": "ac28d7f0a94742736752521e1ae1b551667b1f954005f5d2927f299b6552bd3a",
+        "allocated_bytes": 91721029,
+        "compile_s": 0,
+        "gap_residual": 7.210611706247523e-13,
+        "derivative_residual": 5.313527395855999e-13
+      },
+      "oracle": {
+        "directory": "mixed_1211d_oracle",
+        "manifest_sha256": "962ea88822d77ab824959a5aad35368249d267d60d12437d84ed677b7d12217b",
+        "point_sha256": "47a32d148adefca7b1b72267f5d64df7498db92083aa4596feb2a73275b37010",
+        "profile": "thermal_weighted_v1_oracle",
+        "profile_sha256": "9535a3a2a13ed1a4782ae625b36d89f2471c591ad3ff3e128f5885a80838f5f8",
+        "src_hash": "ac28d7f0a94742736752521e1ae1b551667b1f954005f5d2927f299b6552bd3a",
+        "allocated_bytes": 4478219915,
+        "compile_s": 23.6113657,
+        "gap_residual": 6.860547216795209e-13,
+        "derivative_residual": 5.029310301551959e-13
+      },
+      "dense": {
+        "directory": "mixed_1211d_oracle_dense",
+        "manifest_sha256": "73be32122186c3efbad4a8b4d46b1b330af474dd398579340af7a9eb09a919fd",
+        "point_sha256": "7ccb61c40e851929fe1e4b29a4eb6adfe2c244725e049b5247fd257fd87161b1",
+        "profile": "thermal_weighted_v1_oracle_dense",
+        "profile_sha256": "6f531ec8980f57068beafb831520ed68ec68b311f4d2899bfe5cc8c577c0ca22",
+        "src_hash": "ac28d7f0a94742736752521e1ae1b551667b1f954005f5d2927f299b6552bd3a",
+        "allocated_bytes": 4604001003,
+        "compile_s": 23.6175162,
+        "gap_residual": 6.860547216795209e-13,
+        "derivative_residual": 5.029310301551959e-13
+      }
+    }
+  },
+  "amplitude_sweeps": {
+    "sha256": "c47c31ea69b4f46b65a1abba2e1df22691eb45808cca96e00689e64155e3295b",
+    "probe_sha256": "0455fded0cd66dbd22bec770c90b4495c9578bcced071177252ddbe98197b9a0",
+    "points": 3,
+    "channels_per_point": 17,
+    "max_allocated_bytes": 0,
+    "transfer_nodes_per_measurement": [
+      16,
+      512
+    ]
+  },
+  "fresh_process_cli": {
+    "description": "Single point, same local CPU mask, complete subprocess including loading, compilation and output; one trial per version, no prebuilt sysimage.",
+    "wall_speedup": 1.6779018801239924,
+    "working_csv_sha256": "485ec34e2a771b47caf7886c866735e46c7a090d9daa28f456516e52f1b11426",
+    "results": [
+      {
+        "run": "stock",
+        "wall_seconds": 529.3901182,
+        "run_id": "20261211T110127_bf806285",
+        "hostname": "LAPTOP-CF56VT42",
+        "threads": "1",
+        "blas_threads": "1",
+        "gc_threads": "1",
+        "affinity_mask": "1",
+        "phase_guided_mode": "fixed-T-sparse-muB",
+        "point": "iso_crossover",
+        "profile": "thermal_weighted_v1",
+        "source_files_verified": 332,
+        "max_endpoint_relative_difference": 4.151707200250598e-09,
+        "output_csv_sha256": "ddc5d90be9af3d66c41293b170f7221cb7073097957688bc3d0cef8fb3429737",
+        "channels": 17,
+        "run_manifest_sha256": "153f865e8f1c0138dd082aa0b10c9f8b25d8a5b4145d0262dc112b03ea2767f3"
+      },
+      {
+        "run": "candidate",
+        "wall_seconds": 315.5071965,
+        "run_id": "20261211T110909_869b4018",
+        "hostname": "LAPTOP-CF56VT42",
+        "threads": "1",
+        "blas_threads": "1",
+        "gc_threads": "1",
+        "affinity_mask": "1",
+        "phase_guided_mode": "fixed-T-sparse-muB",
+        "point": "iso_crossover",
+        "profile": "invariant_mass_v1",
+        "source_files_verified": 336,
+        "max_endpoint_relative_difference": 3.6362024502523127e-12,
+        "output_csv_sha256": "462defb21b4f24fe51107a94b9077c8f1d9e55e03802e497f98a42718977b5f8",
+        "channels": 17,
+        "run_manifest_sha256": "921a3c124f57d14f5df072bfc8f90d943d1d415567d5e6313a9ba8d74387607d"
+      }
+    ]
+  },
+  "component_replay": {
+    "repeats_per_point_and_component": 5,
+    "stock_working_csv_sha256": "658bad64abf3d0e9cc29b8fabac0a921315d50c3b65a38644854861cdff97bf4",
+    "candidate_working_csv_sha256": "c5bb1e2ebd4370bed947f41c9c33037b1eaa375560faa7233ca24cf381e5a797",
+    "max_relative_error": 0
+  },
+  "tables_sha256": {
+    "amplitude_allocations.csv": "c47c31ea69b4f46b65a1abba2e1df22691eb45808cca96e00689e64155e3295b",
+    "channel_comparison.csv": "32cc96eab7120bb2b1ae5dce82b1971e4cf54bcacadc1394a55e6f889980b0fe",
+    "component_replay.csv": "288e7929b206d870e2f0df9a8d74e562f6b7a0b0293ee86f46c61a427fd7bb23",
+    "mixed_threshold.csv": "7b77e37ced2b15f758d07ee3e4c4a8b788a750cbccf204175add0c5c08bfcb15",
+    "phase_errors.csv": "ddca846f82159a79d097e56bc0b83b4ac93714afd21df9df758c901b221dd5c7",
+    "phase_timing.csv": "130454964c79311f030e4419c5c75a8e53bd15f4c109d5f1586585d19db6c35c",
+    "reference_refinement.csv": "81e2aaa017137bf0e36db9b9f647ddb360a5b3a4151851bf729baee2981cf37b"
+  }
+}

@@ -36,13 +36,13 @@ equilibrium -> A/B0 -> polarization -> propagator -> |M|^2
 - `xi`：无量纲。
 - profile 中的动量上限和映射尺度单位为 `fm^-1`；末端默认采用半无穷积分。
 - 输出中 `tau` 为 fm，`eta/zeta` 为 `fm^-3`，`sigma` 为 `fm^-1`；派生无量纲比值按列合同解释。
-- 默认 `propagator_xi_policy=match_thermo`、`sampling_profile=thermal_weighted_v1`。
+- 默认 `propagator_xi_policy=match_thermo`、`sampling_profile=invariant_mass_v1`。
 
 所有节点数和步长必须为有效正值；非有限 tau 或上游失败不得静默进入输运积分。
 
 ## 5. 输入配置及优先级
 
-`run_gap_transport_scan.jl` 以 CLI 选择扫描坐标，数值参数默认由 `config/models/pnjl/transport_sampling/thermal_weighted_v1.toml` 统一配置。与 profile 冲突的参数会被拒绝；有效参数写入 `effective_config.json` 和 `run_manifest.json`，数值源码和逐道预算另有 sampling sidecar。未指定 `--output` 时，新 case 在热数据区生成，默认保留 `failed_points.csv` 及轻量 `run_meta.json`。
+`run_gap_transport_scan.jl` 以 CLI 选择扫描坐标，数值参数默认由 `config/models/pnjl/transport_sampling/invariant_mass_v1.toml` 统一配置。与 profile 冲突的参数会被拒绝；有效参数写入 `effective_config.json` 和 `run_manifest.json`，数值源码和逐道预算另有 sampling sidecar。未指定 `--output` 时，新 case 在热数据区生成，默认保留 `failed_points.csv` 及轻量 `run_meta.json`。
 
 与单点 workflow 相关的物理默认值仍可能来自 `config/physics/<profile>.toml`。正式 case 必须同时记录 physics profile、CLI argv 和 effective config，不能只依赖默认值的文字描述。
 
@@ -79,7 +79,7 @@ julia --project=. -e 'ENV["UNIT_FILES"]="relaxtime/test_run_gap_transport_scan_s
 需要检查实际数值主链时，执行同一 profile 的单点 pilot。Windows 示例：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scripts/relaxtime/run_gap_transport_scan.jl --tmin 150 --tmax 150 --tstep 1 --mubmin 0 --mubmax 0 --mubstep 1 --xi-list 0.0 --no-compute-bulk --sampling-profile thermal_weighted_v1 --output data/outputs/results/sop_smoke/relaxtime_transport/scan.csv --failed-points-output data/outputs/results/sop_smoke/relaxtime_transport/failed_points.csv --provenance-dir data/outputs/results/sop_smoke/relaxtime_transport --overwrite
+powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scripts/relaxtime/run_gap_transport_scan.jl --tmin 150 --tmax 150 --tstep 1 --mubmin 0 --mubmax 0 --mubstep 1 --xi-list 0.0 --no-compute-bulk --sampling-profile invariant_mass_v1 --output data/outputs/results/sop_smoke/relaxtime_transport/scan.csv --failed-points-output data/outputs/results/sop_smoke/relaxtime_transport/failed_points.csv --provenance-dir data/outputs/results/sop_smoke/relaxtime_transport --overwrite
 ```
 
 该 pilot 使用默认采样精度但关闭 bulk，只检查这一点的 η/σ/τ 主链与 provenance。完整资格还需 ζ 和代表点独立收敛检查；只测试参数和输出合同可改用 phase-guided mode-B 的 `--dry-run`。
@@ -97,14 +97,14 @@ powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scrip
 
 比较量至少包括质量/序参量、代表通道 sigma、tau 六分量、`eta/s`、`zeta/s`、`sigma/T`、失败率和局部跳变。局部共振或阈值区域应额外补点，不能只看全局最大相对误差。
 
-缓存插值预算不等于完整输运误差。默认 profile 的代表集以最终六种 τ、η/s、ζ/s、σ/T 的 1% 为目标；当前资格及适用范围见[输运采样指南](../../scripts/transport_sampling_qualification.md)。
+缓存插值预算不等于完整输运误差。默认 profile 的 12 个代表点对六种 τ、η/s、ζ/s、σ/T 逐项要求最大相对误差 <0.1%；当前资格及适用范围见[输运采样指南](../../scripts/transport_sampling_qualification.md)。
 
 ## 9. 正式计算命令
 
 正式命令使用 case 目录，并显式保存 channel diagnostics、failed points 和 provenance：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scripts/relaxtime/run_gap_transport_scan.jl <由收敛性证据确定的网格与积分参数> --propagator-xi-policy match_thermo --sampling-profile thermal_weighted_v1 --output data/outputs/results/relaxtime/transport/<case_id>/scan.csv --channel-diagnostics-output data/outputs/results/relaxtime/transport/<case_id>/channel_diagnostics.csv --failed-points-output data/outputs/results/relaxtime/transport/<case_id>/failed_points.csv --provenance-dir data/outputs/results/relaxtime/transport/<case_id>
+powershell -ExecutionPolicy Bypass -File scripts/dev/run_with_sysimage.ps1 scripts/relaxtime/run_gap_transport_scan.jl <由收敛性证据确定的网格与积分参数> --propagator-xi-policy match_thermo --sampling-profile invariant_mass_v1 --output data/outputs/results/relaxtime/transport/<case_id>/scan.csv --channel-diagnostics-output data/outputs/results/relaxtime/transport/<case_id>/channel_diagnostics.csv --failed-points-output data/outputs/results/relaxtime/transport/<case_id>/failed_points.csv --provenance-dir data/outputs/results/relaxtime/transport/<case_id>
 ```
 
 这里不提供通用“正式节点数”，因为正式参数必须来自该 case 的收敛性证据。实际生效值以 `effective_config.json` 为准。

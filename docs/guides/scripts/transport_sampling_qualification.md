@@ -1,9 +1,10 @@
 # 输运采样的联合验证、续算与完整计时
 
 本页包含算法验收、产物复核和显式 Actions 批次调度入口；各入口保留原生产 CSV。
-共享热平均实现及两个生产扫描 CLI 已切换到 `thermal_weighted_v1`，旧固定网格、
-扣除/加回及无身份 CSV 缓存加载实现已清理；本地验证状态由
-[统一状态说明](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)记录。
+两个生产扫描 CLI 现默认使用 `invariant_mass_v1`。单线程端到端计时、12 点独立积分、
+复现命令和两套物理口径的验收值见[连续不变量质量积分验收](../../analysis/relaxtime/invariant_mass_transport_analysis/README.md)。
+以下历史批次与脚本记录属于已退役的旧 5D `thermal_weighted_v1` 时代（旧 profile 与 5D 脚本已从现行源码树下线，历史重放须在基底提交 `2abec019` 的独立 checkout 执行）；现行 12 点生产回归已切换至 `baseline_invariant_mass_transport_v1.csv`（搭配 `invariant_mass_v1` 与 `invariant_mass_reference_v1`）。以下保留历史验收口径记录：
+[原验收记录](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)保留其配置与来源。
 验收问题、独立分层结果和当前结论见
 [生产采样分析](../../analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_sampling_20261022.md)。
 底层接口见 [AverageScatteringRate](../../api/relaxtime/transport/AverageScatteringRate.md)。
@@ -190,7 +191,7 @@ python scripts/dev/promote_phase_guided_twelve_point_baseline.py <new-candidate.
 
 ## 完整单点计时
 
-当前默认入口使用：
+复算历史 p48 计时使用：
 
 ```text
 benchmark_transport_production_entrypoint.jl INPUT_DIR NEW_OUTPUT_DIR BASELINE_CSV [REPEATS]
@@ -198,7 +199,7 @@ benchmark_transport_production_entrypoint.jl INPUT_DIR NEW_OUTPUT_DIR BASELINE_C
 
 此入口位于 `benchmark/relaxtime/`，使用根项目环境，在 quote-remote 执行。
 它对 μB=0/αT=1/ξ=−0.22 和 μB=900/αT=1/ξ=−0.04 调用真实 `run_phase_guided_scan`，
-不传 `--sampling-profile`，从而检查实际默认值。首次完整调用作为预热单独保留；随后每点至少重复两次，
+显式传入与冻结基线绑定的 `--sampling-profile thermal_weighted_v1`。首次完整调用作为预热单独保留；随后每点至少重复两次，
 记录完整 wall/CPU 时间、GC 和累计分配量。累计分配量不等于峰值内存，W 的计时不代替 runner 先导。
 每次调用核验 17 道诊断，九项最终量须复现提供的生产基线（rtol=1e-6、atol=1e-8），
 并满足其独立参考的 1% 门槛。检查 `status.json:default_entrypoint_passed`；原基线和历史结果不覆盖。
@@ -215,8 +216,8 @@ benchmark_transport_threshold_complete.jl INPUT_DIR NEW_OUTPUT_DIR [REPEATS CAND
 不能在当前已移除旧 API 的源码树直接执行旧路径。原始数据、计时和源码快照保持不变；
 历史消融及旧策略对照脚本遵循同一规则，当前生产只维护热权重实现。
 计入背景、17 道建表与热平均、bulk 导数和末端输运，显式 GC 计入总用时。
-候选按 `REQUIRED_RATE_KEYS_FOR_TAU` 顺序逐道重置极化缓存并构建 native 表，
-随后把 `cs_caches` 传入实际 workflow 消费；生产适配应保留这一已验证的构建顺序和缓存生命周期。
+该历史版本按 `REQUIRED_RATE_KEYS_FOR_TAU` 顺序逐道重置极化缓存并构建 native 表，
+随后把 `cs_caches` 传入 workflow。当前实现沿用通道次序，缓存归单个热力学点所有。
 旧路径的建表由两种角度方法共享，各自总成本由共同组件与独立投影时间组成。
 
 `warmup.json` 单列预热及其 JIT 时间；稳态计时不含这一预热和 Julia 进程/模块加载。
@@ -307,7 +308,7 @@ Julia–Fortran 入口读取旧 Fortran 的四个 `point.csv` 和 17 道 `w_ij*.
 `baseline_thermal_weighted_transport_v2.csv` 保护真实生产入口重新选择稳定背景后的行为。
 两个点的九项量在首次 v1 回归中略超容差。固定两组背景分别重放三个相关通道后，各自复现原率，
 同输入重复结果一致；因此单独建立生产入口基线，保留 v1、失败记录及诊断，未修改数值实现或容差。
-完整 A^xi 切换后的当前回归使用 `baseline_thermal_weighted_transport_v3.csv`，
+历史 p48 回归演进至 `baseline_thermal_weighted_transport_v3/v4.csv`（均保留为历史证据）；下线旧 5D 栈后的现行 12 点生产回归使用 `baseline_invariant_mass_transport_v1.csv`（导出器 `scripts/dev/export_phase_guided_twelve_point_baseline.jl`、晋升器 `scripts/dev/promote_phase_guided_twelve_point_baseline.py`）。以下保留历史 v3 时期说明：
 314/314 项及五次真实默认入口已通过；v2 的数值差异与原始失败记录继续保留。
 
 ```text

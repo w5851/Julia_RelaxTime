@@ -29,7 +29,7 @@ function print_usage()
     println("  --input / --output <path>      Source scan and separate patch CSV")
     println("  --max-points <int>             Top K flagged points; 0 selects all")
     println("  --reason-filter <csv>          Restrict quality reasons")
-    println("  --sampling-profile <name|path> Default thermal_weighted_v1; use a new profile for refinement")
+    println("  --sampling-profile <name|path> Default invariant_mass_v1; use a new profile for refinement")
     println("  --max-iter <int>               Solver iteration limit")
     println("  --no-compute-bulk              Explicitly omit bulk viscosity")
     println("  --overwrite                   Replace this patch output")
@@ -45,7 +45,7 @@ function parse_args(args::Vector{String})
         :input=>joinpath("data","outputs","results","relaxtime","scan","gap_transport_scan.csv"),
         :output=>joinpath("data","outputs","results","relaxtime","scan","gap_transport_scan_patch.csv"),
         :max_points=>0,:reason_filter=>nothing,:overwrite=>false,:compute_bulk=>true,
-        :sampling_profile=>"thermal_weighted_v1",:max_iter=>40)
+        :sampling_profile=>"invariant_mass_v1",:max_iter=>40)
     i=1
     while i<=length(args)
         arg=args[i]

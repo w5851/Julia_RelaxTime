@@ -1,7 +1,7 @@
 module AverageScatteringRate
 
 """
-Thermal-weighted, positive cross-section interpolation with an explicit error
+Continuous invariant-mass thermal scattering averages with an explicit error
 budget. Momentum integration is semi-infinite; the physical cross-section
 support retains the model cutoff. Use Models.TransportSamplingProfiles for the
 qualified background, A integrals, thermal average and terminal transport.
@@ -29,22 +29,20 @@ using Main.ParameterTypes: QuarkParams, ThermoParams
 using Main.ParameterAdapters: normalize_quark_input, normalize_thermo_input
 using Main.ValidationUtils: validate_grid_weight_pair
 
-include("ThermalAngularQuadrature.jl")
-using .ThermalAngularQuadrature: angular_groups
-include("ThermalWeightedSampling.jl")
+
 
 export average_scattering_rate
 
 const DEFAULT_P_NODES = 48
 const DEFAULT_ANGLE_NODES = 36
 const DEFAULT_PHI_NODES = 36
-const DEFAULT_N_SIGMA_POINTS = 24
+const DEFAULT_N_SIGMA_POINTS = 48
 # Automatic A construction retains its own quadrature convention.
 const DEFAULT_A_COS_NODES = 4
 const DQ = 6.0
 const TWO_PI = 2.0 * π
 const PROPAGATOR_XI_POLICIES = (:match_thermo, :isotropic)
-const SIGMA_CACHE_POLICIES = (:thermal_weighted,)
+const SIGMA_CACHE_POLICIES = (:invariant_mass,)
 const RELATIVE_VELOCITY_POLICIES = (:cm, :medium_moller)
 
 @inline function distribution_with_anisotropy(flavor::Symbol, p::Float64, m::Float64, μ::Float64,
@@ -408,15 +406,15 @@ end
     return _relative_velocity_for_mode(_normalize_relative_velocity_policy(policy), s, mi, mj, ei, ej)
 end
 
-include("ThermalWeightedCache.jl")
+include("InvariantMassRates.jl")
 
 """
     average_scattering_rate(process, quark_params, thermo_params, K_coeffs; kwargs...)
 
-Build or consume a ThermalWeightedCache. The cache identity includes the
-physical context, all effective nodes and weights, cutoff and error budget.
-Unconverged construction throws; no unchecked table or legacy subtraction
-fallback is used. Custom grids require independent outer-quadrature validation.
+Build or consume an `InvariantMassRateCache`. The cache identity includes the
+physical context, effective quadrature parameters, cutoff, t-integral order and
+error budget. Unconverged construction throws; no unchecked table or legacy
+fallback is used.
 """
 function average_scattering_rate(
     process::Symbol,
@@ -429,7 +427,7 @@ function average_scattering_rate(
     p_grid::Union{Nothing,Vector{Float64}}=nothing, p_w::Union{Nothing,Vector{Float64}}=nothing,
     cos_grid::Union{Nothing,Vector{Float64}}=nothing, cos_w::Union{Nothing,Vector{Float64}}=nothing,
     phi_grid::Union{Nothing,Vector{Float64}}=nothing, phi_w::Union{Nothing,Vector{Float64}}=nothing,
-    cs_cache::Union{Nothing,ThermalWeightedCache}=nothing,
+    cs_cache::Union{Nothing,InvariantMassRateCache}=nothing,
     n_sigma_points::Int=DEFAULT_N_SIGMA_POINTS,
     scale::Float64=DEFAULT_SEMI_INF_SCALE,
     density_p_grid::Union{Nothing,Vector{Float64}}=nothing,
@@ -437,27 +435,25 @@ function average_scattering_rate(
     density_p_nodes::Int=DEFAULT_SEMI_INF_NODES,
     density_scale::Float64=DEFAULT_SEMI_INF_SCALE,
     apply_s_domain_cut::Bool=true,
-    sigma_cutoff::Union{Nothing,Float64}=nothing,  # 新增：σ(s)有效范围的动量截断
+    sigma_cutoff::Union{Nothing,Float64}=nothing,
     interpolation_mode::Symbol=:auto,
     propagator_xi_policy::Symbol=:match_thermo,
     propagator_quark_params::Union{Nothing,NamedTuple,QuarkParams}=nothing,
-    sigma_cache_policy::Symbol=:thermal_weighted,
-    angular_reduction::Symbol=:grouped,
-    sampling_config::ThermalSamplingConfig=DEFAULT_THERMAL_SAMPLING_CONFIG,
+    sigma_cache_policy::Symbol=:invariant_mass,
+    sampling_config::InvariantMassSamplingConfig=DEFAULT_INVARIANT_MASS_CONFIG,
+    boosted::Bool=false,
 )::Float64
     _normalize_sigma_cache_policy(sigma_cache_policy)
-    interpolation_mode in (:auto, :thermal_weighted) ||
-        throw(ArgumentError("only thermal-weighted interpolation is supported"))
-    angular_reduction === :grouped ||
-        throw(ArgumentError("thermal-weighted sampling requires exact grouped angular quadrature"))
-    return _thermal_weighted_average(process,quark_params,thermo_params,K_coeffs,cs_cache;
-        p_nodes=p_nodes,angle_nodes=angle_nodes,phi_nodes=phi_nodes,
-        p_grid=p_grid,p_w=p_w,cos_grid=cos_grid,cos_w=cos_w,phi_grid=phi_grid,phi_w=phi_w,
-        scale=scale,density_p_grid=density_p_grid,density_p_w=density_p_w,
-        density_p_nodes=density_p_nodes,density_scale=density_scale,
-        sigma_cutoff=sigma_cutoff,apply_s_domain_cut=apply_s_domain_cut,n_sigma_points=n_sigma_points,
-        propagator_xi_policy=propagator_xi_policy,propagator_quark_params=propagator_quark_params,
-        sampling_config=sampling_config)
+    interpolation_mode in (:auto, :invariant_mass) ||
+        throw(ArgumentError("only invariant-mass quadrature is supported"))
+    return _invariant_mass_average(process, quark_params, thermo_params, K_coeffs, cs_cache;
+        p_nodes=p_nodes, angle_nodes=angle_nodes, phi_nodes=phi_nodes,
+        p_grid=p_grid, p_w=p_w, cos_grid=cos_grid, cos_w=cos_w, phi_grid=phi_grid, phi_w=phi_w,
+        scale=scale, density_p_grid=density_p_grid, density_p_w=density_p_w,
+        density_p_nodes=density_p_nodes, density_scale=density_scale,
+        sigma_cutoff=sigma_cutoff, apply_s_domain_cut=apply_s_domain_cut, n_sigma_points=n_sigma_points,
+        propagator_xi_policy=propagator_xi_policy, propagator_quark_params=propagator_quark_params,
+        sampling_config=sampling_config, boosted=boosted)
 end
 
 end # module AverageScatteringRate

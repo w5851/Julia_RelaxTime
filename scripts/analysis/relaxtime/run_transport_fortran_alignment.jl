@@ -43,7 +43,7 @@ function fortran_alignment(inputdir,fortran_dir,outdir)
             error("Fortran source snapshot changed: $(file["path"])")
     end
     targets=JSON.parsefile(joinpath(fortran_dir,"summary.json"))["comparison"]
-    profile=Models.TransportSamplingProfiles.load_profile("thermal_weighted_v1")
+    profile=Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
     sources=filter(p->endswith(p,".jl"),readdir(joinpath(PROJECT_ROOT,"scripts","relaxtime");join=true))
     start_run(outdir,inputdir,@__FILE__,(purpose="four xi=0 Fortran points, layered comparison",
         profile=Models.TransportSamplingProfiles.effective_config(profile),fortran_source=abspath(fortran_dir),

@@ -37,7 +37,7 @@ end
     @test opts.xi_values==[-0.5,0.0,0.37]
     @test opts.output=="fixed.csv"
     @test !opts.compute_bulk
-    @test opts.sigma_cache_policy===:thermal_weighted
+    @test opts.sigma_cache_policy===:invariant_mass
     @test Main.FixedTemperatureTransportScan.parse_args(["--xi0-only"]).xi_values==[0.0]
     @test_throws ArgumentError Main.FixedTemperatureTransportScan.parse_args(["--sigma-cache-dir","old"])
     @test_throws ArgumentError Main.FixedTemperatureTransportScan.parse_args(["--xi-min","-1"])
@@ -58,9 +58,9 @@ end
         "--xi-list", "-0.5,0", "--overwrite", "--no-resume", "--no-compute-bulk"])
     effective = Main.build_effective_config(opts)
     @test effective["output"] == "tmp.csv"
-    @test effective["sigma_cache_policy"] == "thermal_weighted"
+    @test effective["sigma_cache_policy"] == "invariant_mass"
     @test effective["integration_mode"] == "semi_infinite"
-    @test effective["sampling_profile"].id == "thermal_weighted_v1"
+    @test effective["sampling_profile"].id == "invariant_mass_v1"
     @test !haskey(effective,"tau_threshold_subtraction")
     summary = Main.build_summary(3, 1, 2)
     @test summary["points_total"] == 4
@@ -97,13 +97,16 @@ end
     opts = Main.parse_args(["--output","tmp.csv","--propagator-xi-policy","isotropic"])
     runtime = Main.build_scan_runtime(opts)
     @test opts.propagator_xi_policy === :isotropic
-    @test opts.sigma_cache_policy === :thermal_weighted
+    @test opts.sigma_cache_policy === :invariant_mass
     @test runtime.tau_kwargs.p_nodes == 48
-    @test runtime.tau_kwargs.sampling_config.rtol == 1e-3
-    @test runtime.profile.id == "thermal_weighted_v1"
+    @test runtime.tau_kwargs.sampling_config.rtol == 6e-5
+    @test runtime.profile.id == "invariant_mass_v1"
+    @test runtime.tau_kwargs.n_sigma_points == 48
+    @test runtime.profile.background.residual_norm_max <= 1e-9
     @test runtime.model.params.thermal_p_max_inv_fm == 25
     @test_throws ArgumentError Main.parse_args(["--sigma-grid-n","17"])
     @test_throws ArgumentError Main.parse_args(["--sigma-cache-policy","validated_anchored"])
+    @test_throws ArgumentError Main.parse_args(["--sigma-cache-policy","thermal_weighted"])
 end
 
 @testset "phase-reference runtime switch defaults to accepted with explicit strict" begin

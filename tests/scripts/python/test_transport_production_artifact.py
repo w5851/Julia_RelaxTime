@@ -18,21 +18,21 @@ class ArtifactCheckTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.folder = Path(self.temp.name)
         self.profile = self.folder / "profile.toml"
-        self.profile.write_text('algorithm="thermal_weighted"\n', encoding="utf-8")
+        self.profile.write_text('algorithm="invariant_mass"\n', encoding="utf-8")
         self.sha = "a" * 40
         self.point = dict(T_MeV="200", muB_MeV="0", xi="0")
         self.rows = [dict(self.point, run_id="second", converged="true",
                           **{k: "1.0" for k in artifact.OBSERVABLES})]
-        self.diagnostics = [dict(self.point, channel=k, run_id="second", rate="1", estimated_error="0.0001", converged="true")
+        self.diagnostics = [dict(self.point, channel=k, run_id="second", rate="1", estimated_error="0.00001", converged="true")
                             for k in sorted(artifact.RATE_KEYS)]
         self.cfg = {"dry_run": False, "compute_bulk": True, "propagator_xi_policy": "match_thermo",
-                    "sampling_profile": {"algorithm": "thermal_weighted", "id": "thermal_weighted_v1",
+                    "sampling_profile": {"algorithm": "invariant_mass", "id": "invariant_mass_v1",
                     "source_sha256": hashlib.sha256(self.profile.read_bytes()).hexdigest(),
-                    "sampling": {"atol": 1e-12, "rtol": 1e-3}}}
+                    "sampling": {"atol": 1e-12, "rtol": 6e-5}}}
         self.manifest = {"git_commit": self.sha, "summary": {"error_count": 0, "success_count": 1, "skipped_count": 0}}
         self.source = self.folder / "numerical.jl"
         self.source.write_text("numerical implementation\n", encoding="utf-8")
-        contract = {"identity": {"profile_id": "thermal_weighted_v1",
+        contract = {"identity": {"profile_id": "invariant_mass_v1",
                     "profile_sha256": self.cfg["sampling_profile"]["source_sha256"],
                     "propagator_xi_policy": "match_thermo", "compute_bulk": True,
                     "sources": [{"path": "numerical.jl", "sha256": hashlib.sha256(self.source.read_bytes()).hexdigest()}]}}
@@ -123,6 +123,15 @@ class ArtifactCheckTests(unittest.TestCase):
     def test_same_commit_cannot_hide_changed_numerical_source(self):
         self.source.write_text("changed implementation\n", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "numerical source"):
+            self.check()
+
+    def test_legacy_thermal_weighted_algorithm_is_rejected(self):
+        self.profile.write_text('algorithm="thermal_weighted"\n', encoding="utf-8")
+        sha = hashlib.sha256(self.profile.read_bytes()).hexdigest()
+        self.cfg["sampling_profile"]["algorithm"] = "thermal_weighted"
+        self.cfg["sampling_profile"]["source_sha256"] = sha
+        self.save()
+        with self.assertRaisesRegex(ValueError, "algorithm"):
             self.check()
 
     def test_physical_configuration_must_match_the_result_contract(self):

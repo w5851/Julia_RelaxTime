@@ -19,7 +19,9 @@ end
         config=JSON3.read(read(joinpath(outdir,"effective_config.json"),String))["options"]
         @test config["mode"]=="mode_b_fixed_T_sparse_muB"
         @test config["propagator_xi_policy"]=="isotropic"
-        @test config["sigma_cache_policy"]=="thermal_weighted"
+        @test config["sigma_cache_policy"]=="invariant_mass"
+        @test config["sampling_profile"]["id"]=="invariant_mass_v1"
+        @test config["sampling_profile"]["algorithm"]=="invariant_mass"
         @test config["sampling_profile"]["tau_integral"]["p_nodes"]==48
         @test config["channel_diagnostics"]
         manifest=JSON3.read(read(joinpath(outdir,"run_manifest.json"),String))

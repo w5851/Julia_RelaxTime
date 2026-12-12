@@ -47,8 +47,10 @@ using Test
             @test getfield(Main, name) === getfield(rt, name)
         end
         @test Main.MesonInteractionKernel.FullKMTInteraction === rt.MesonInteractionKernel.FullKMTInteraction
-        @test Main.AverageScatteringRate.ThermalWeightedSampling.WeightedSigmaTable ===
-            rt.AverageScatteringRate.ThermalWeightedSampling.WeightedSigmaTable
+        @test Main.AverageScatteringRate.InvariantMassRateCache ===
+            rt.AverageScatteringRate.InvariantMassRateCache
+        @test Main.AverageScatteringRate.SigmaSampleTable ===
+            rt.AverageScatteringRate.SigmaSampleTable
         @test Main.KinematicChecks.check_kinematic_threshold === rt.DifferentialCrossSection.check_kinematic_threshold
         @test Main.GaussLegendre.standard_nodes_weights(7)[1] === rt.GaussLegendre.standard_nodes_weights(7)[1]
         for (name, path) in legacy_paths

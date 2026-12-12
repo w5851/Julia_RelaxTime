@@ -246,10 +246,12 @@ function sc_integrate(f, r, w; rtol=2e-11)
 end
 
 function sc_prefactor(runtime, st)
-    problem = MM_AS._prepare_thermal_cache_problem(:uubar_to_uubar,st.quark_params,
+    problem = MM_AS._prepare_rate_problem(:uubar_to_uubar,st.quark_params,
         st.thermo_params,st.K_coeffs;runtime.tau_kwargs...)
     problem.sampling.relative_velocity === :medium_moller || error("wrong scalar flux")
-    problem.plan.prefactor
+    pair = MM_AS.pair_weight(:uubar_to_uubar,st.quark_params,st.thermo_params,
+        problem.sampling,problem.outer.np,problem.outer.nc)
+    return 1 / (8pi * pair.norm)
 end
 
 # Independent local coefficient from the cutoff-subtracted pair kernel at

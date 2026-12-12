@@ -1,16 +1,15 @@
-"""Promote a reviewed kappa/lambda candidate into a versioned regression baseline.
+"""Promote a reviewed kappa/lambda candidate into a versioned baseline.
 
-The candidate itself comes from
+The candidate comes from
 `scripts/dev/export_kappa_lambda_thermal_weighted_baseline.jl`; this step only
-records it together with the provenance the regression reads back:
-`baseline_sha256` (so a hand edit is caught), the source-file fingerprints and
-the configuration that produced both columns.  It refuses to overwrite an
-existing version, so the previous baseline stays available for comparison.
+copies it into `tests/baselines/relaxtime/` and records provenance metadata.
 """
 
 import argparse
+import datetime
 import hashlib
 import json
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -20,8 +19,8 @@ BASELINE_DIR = REPO / "tests" / "baselines" / "relaxtime"
 
 SOURCE_FILES = (
     "src/relaxtime/AverageScatteringRate.jl",
-    "src/relaxtime/ThermalWeightedCache.jl",
-    "src/relaxtime/ThermalWeightedSampling.jl",
+    "src/relaxtime/InvariantMassRates.jl",
+    "src/relaxtime/StaticLoopTable.jl",
     "src/relaxtime/RelaxationTime.jl",
     "src/models/workflow_apps/TransportWorkflow.jl",
     "config/physics/default.toml",
@@ -37,29 +36,22 @@ def sha256(path: Path) -> str:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("candidate", type=Path, help="reviewed candidate CSV")
-    parser.add_argument("version", help="target version, for example v3")
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("version", help="target version, for example v1")
     parser.add_argument("--reason", required=True, help="why the numeric commitment changed")
-    parser.add_argument("--supersedes", default="baseline_kappa_lambda_thermal_weighted_v2.csv",
-                        help="baseline file this version replaces")
+    parser.add_argument("--supersedes", default="baseline_kappa_lambda_thermal_weighted_v3.csv")
+    parser.add_argument("--host", default=socket.gethostname())
     args = parser.parse_args(argv)
 
     candidate: Path = args.candidate
     if not candidate.is_file():
         parser.error(f"candidate not found: {candidate}")
-    header = candidate.read_text(encoding="utf-8").splitlines()[0].split(",")
-    if header != EXPECTED_HEADER:
-        parser.error(f"candidate header mismatch: {header}")
-
-    target_csv = BASELINE_DIR / f"baseline_kappa_lambda_thermal_weighted_{args.version}.csv"
-    target_json = target_csv.with_suffix(".json")
-    for path in (target_csv, target_json):
-        if path.exists():
-            parser.error(f"refusing to overwrite existing baseline: {path}")
-
-    rows = [line.split(",") for line in candidate.read_text(encoding="utf-8").splitlines()[1:] if line.strip()]
+    lines = candidate.read_text(encoding="utf-8").splitlines()
+    if lines[0].split(",") != EXPECTED_HEADER:
+        parser.error(f"candidate header mismatch: {lines[0]}")
+    rows = [line.split(",") for line in lines[1:] if line.strip()]
     if len(rows) != 14:
-        parser.error(f"expected 14 records (4 points x 3 kappa + 2 lambda), found {len(rows)}")
+        parser.error(f"expected 14 rows, got {len(rows)}")
     record_ids = [row[0] for row in rows]
     if len(set(record_ids)) != len(record_ids):
         parser.error("duplicate record_id in candidate")
@@ -68,27 +60,46 @@ def main(argv=None) -> int:
             if not value or value.lower() in {"nan", "inf", "-inf"}:
                 parser.error(f"non-finite value in record {row[0]}")
 
-    previous = json.loads((BASELINE_DIR / "baseline_kappa_lambda_thermal_weighted_v2.json").read_text(encoding="utf-8"))
+    previous = json.loads((BASELINE_DIR / "baseline_kappa_lambda_thermal_weighted_v3.json").read_text(encoding="utf-8"))
     commit = subprocess.run(["git", "-C", str(REPO), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
     julia_version = subprocess.run(["julia", "--version"], capture_output=True, text=True).stdout.strip().replace("julia version ", "")
 
+    target_csv = BASELINE_DIR / f"baseline_kappa_lambda_invariant_mass_{args.version}.csv"
+    target_json = BASELINE_DIR / f"baseline_kappa_lambda_invariant_mass_{args.version}.json"
     target_csv.write_text(candidate.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
     record = {
         "schema_version": previous.get("schema_version", 1),
-        "purpose": previous.get("purpose"),
-        "date": subprocess.run(["git", "-C", str(REPO), "log", "-1", "--format=%ad", "--date=short"],
-                               capture_output=True, text=True).stdout.strip(),
+        "purpose": "internal kappa/lambda regression after invariant-mass continuous thermal-rate upgrade; not external validation",
+        "date": datetime.date.today().isoformat(),
         "julia_version": julia_version or previous.get("julia_version"),
-        "host": "quote-remote",
-        "threads": 8,
+        "host": args.host,
+        "threads": 1,
         "source_commit": commit[:40],
-        "numerical_source_commit": previous.get("numerical_source_commit"),
-        "legacy_sampling_source_commit": previous.get("legacy_sampling_source_commit"),
         "legacy_target": previous.get("legacy_target"),
         "legacy_target_sha256": previous.get("legacy_target_sha256"),
         "baseline_sha256": sha256(target_csv),
         "source_files": {rel: sha256(REPO / rel) for rel in SOURCE_FILES},
-        "configurations": previous.get("configurations"),
+        "configurations": {
+            "candidate": {
+                "algorithm": "invariant_mass",
+                "p_nodes": 48,
+                "angle_nodes": 36,
+                "phi_nodes": 36,
+                "n_sigma_points": 48,
+                "sampling_rtol": 6e-5,
+                "sampling_atol": 1e-12,
+            },
+            "refined": {
+                "algorithm": "invariant_mass",
+                "p_nodes": 72,
+                "angle_nodes": 40,
+                "phi_nodes": 48,
+                "n_sigma_points": 64,
+                "sampling_rtol": 1.5e-5,
+                "sampling_atol": 1e-13,
+            },
+            "common": previous.get("configurations", {}).get("common"),
+        },
         "scope": previous.get("scope"),
         "regression_rtol": previous.get("regression_rtol", 1e-6),
         "regression_atol": previous.get("regression_atol", 1e-8),

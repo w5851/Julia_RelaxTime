@@ -143,11 +143,11 @@ function _build_tau_validation_cs_caches(
     thermo_params::NamedTuple,
     K_coeffs::NamedTuple,
 )
-    caches = Dict{Symbol, RELAXTIME_TAU_VALIDATION_RT_ASR.ThermalWeightedCache}()
+    caches = Dict{Symbol, RELAXTIME_TAU_VALIDATION_RT_ASR.InvariantMassRateCache}()
     for process in RELAXTIME_TAU_VALIDATION_RT_RELAX.REQUIRED_RATE_KEYS_FOR_TAU
         GC.gc()
         Main.PolarizationCache.reset_cache!()
-        caches[process] = RELAXTIME_TAU_VALIDATION_RT_ASR.build_thermal_weighted_cache(
+        caches[process] = RELAXTIME_TAU_VALIDATION_RT_ASR.build_invariant_mass_cache(
             process,
             quark_params,
             thermo_params,

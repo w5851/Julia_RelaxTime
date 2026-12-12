@@ -42,6 +42,7 @@ function _build_runtime_scan_opts(result_csv::String, opts::PhaseGuidedCLI.Phase
         "--t-num", string(opts.t_num),
     ]
     opts.sampling_profile !== nothing && append!(base_args,["--sampling-profile",opts.sampling_profile])
+    append!(base_args,["--channel-workers",string(opts.channel_workers)])
     opts.tau_p_nodes !== nothing && append!(base_args, ["--tau-p-nodes", string(opts.tau_p_nodes)])
     opts.tau_angle_nodes !== nothing && append!(base_args, ["--tau-angle-nodes", string(opts.tau_angle_nodes)])
     opts.tau_phi_nodes !== nothing && append!(base_args, ["--tau-phi-nodes", string(opts.tau_phi_nodes)])

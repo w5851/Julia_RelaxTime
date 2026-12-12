@@ -43,7 +43,18 @@ using ..KinematicChecks: emit_negative_radicand_notice
 using ..ParticleSymbols: parse_scattering_process, parse_particle_pair_str, extract_quark_flavor, parse_scattering_process_flavor_codes, get_quark_masses_for_process
 using ..ParticleSymbols: FLAVOR_U, FLAVOR_D, FLAVOR_S
 using ..MesonPropagator: meson_propagator_simple, meson_propagator_mixed, calculate_coupling_matrix, calculate_coupling_elements
-using ..PolarizationCache: polarization_aniso_cached, reset_cache!, get_cache_stats
+using ..MesonPropagator: PROPAGATOR_DENOM_EPS
+using ..PolarizationCache: polarization_aniso_cached, point_polarization, reset_cache!, get_cache_stats
+
+@inline function _polarization(tp, channel,k0,k,m1,m2,mu1,mu2,a1,a2,ns)
+    direction=get(tp,:b0_direction,:aligned)
+    if hasproperty(tp,:point_scattering)
+        return point_polarization(tp.point_scattering,channel,k0,k,m1,m2,mu1,mu2,
+            tp.T,tp.Φ,tp.Φbar,tp.ξ,a1,a2,ns,direction)
+    end
+    return polarization_aniso_cached(channel,k0,k,m1,m2,mu1,mu2,tp.T,tp.Φ,tp.Φbar,tp.ξ,
+        a1,a2,ns;b0_direction=direction)
+end
 
 # Import parameter types for struct support
 using Main.ParameterTypes: QuarkParams, ThermoParams
@@ -59,6 +70,16 @@ export reset_cache!, get_cache_stats  # 导出缓存管理函数
 # ----------------------------------------------------------------------------
 
 const _SQRT2 = sqrt(2.0)
+
+# Unpack the static process map once. Reading its heterogeneous dictionaries
+# from the inner t loop boxes the spin-channel sums.
+struct SpinExchange
+    simple::Vector{Symbol}
+    mixed_P::Bool
+    mixed_S::Bool
+end
+const _SPIN_EXCHANGE=Dict((p,c)=>SpinExchange(info[:simple],info[:mixed_P],info[:mixed_S])
+    for (p,process) in SCATTERING_MESON_MAP for (c,info) in process[:channels])
 
 @inline function _flavor_factor_from_codes(c1::UInt8, c2::UInt8)::Float64
     if c1 == c2
@@ -418,14 +439,12 @@ function total_propagator_simple(process::Symbol, channel::Symbol, meson_list::V
         pol_params = get_polarization_params(meson, quark_params)
         
         # 调用带缓存的极化函数
-        Π_real, Π_imag = polarization_aniso_cached(
+        Π_real, Π_imag = _polarization(thermo_params,
             pol_params.channel, k0, k_norm,
             pol_params.m1, pol_params.m2,
             pol_params.μ1, pol_params.μ2,
-            thermo_params.T, thermo_params.Φ, thermo_params.Φbar, thermo_params.ξ,
             pol_params.A1, pol_params.A2,
-            pol_params.num_s_quark;
-            b0_direction=get(thermo_params, :b0_direction, :aligned)
+            pol_params.num_s_quark
         )
         
         Π = ComplexF64(Π_real, Π_imag)
@@ -498,45 +517,54 @@ function total_propagator_mixed(process::Symbol, channel::Symbol, meson_channel:
                                quark_params::Union{NamedTuple, QuarkParams}, 
                                thermo_params::Union{NamedTuple, ThermoParams},
                                K_coeffs::NamedTuple)
+    (meson_channel === :P || meson_channel === :S) ||
+        error("Unknown meson_channel: $(meson_channel) (expected :P or :S)")
+    (channel === :s || channel === :t || channel === :u) ||
+        error("Unknown scattering channel: $(channel) (expected :s, :t, or :u)")
+
     # Normalize inputs to NamedTuple
     quark_params = normalize_quark_input(quark_params)
     thermo_params = normalize_thermo_input(thermo_params)
     
     # 计算Π_uu（u夸克极化函数）
-    Π_uu_real, Π_uu_imag = polarization_aniso_cached(
+    Π_uu_real, Π_uu_imag = _polarization(thermo_params,
         meson_channel, k0, k_norm,
         quark_params.m.u, quark_params.m.u,
         quark_params.μ.u, quark_params.μ.u,
-        thermo_params.T, thermo_params.Φ, thermo_params.Φbar, thermo_params.ξ,
         quark_params.A.u, quark_params.A.u,
-        0;  # num_s_quark = 0 for uu
-        b0_direction=get(thermo_params, :b0_direction, :aligned)
+        0
     )
     Π_uu = ComplexF64(Π_uu_real, Π_uu_imag)
     
     # 计算Π_ss（s夸克极化函数）
-    Π_ss_real, Π_ss_imag = polarization_aniso_cached(
+    Π_ss_real, Π_ss_imag = _polarization(thermo_params,
         meson_channel, k0, k_norm,
         quark_params.m.s, quark_params.m.s,
         quark_params.μ.s, quark_params.μ.s,
-        thermo_params.T, thermo_params.Φ, thermo_params.Φbar, thermo_params.ξ,
         quark_params.A.s, quark_params.A.s,
-        2;  # num_s_quark = 2 for ss
-        b0_direction=get(thermo_params, :b0_direction, :aligned)
+        2
     )
     Π_ss = ComplexF64(Π_ss_real, Π_ss_imag)
-    
-    # 计算 M 矩阵元素（避免分配 2×2 Matrix）
-    M00, M08, M88 = calculate_coupling_elements(Π_uu, Π_ss, K_coeffs, meson_channel)
-    
-    # 从K_coeffs中获取det_K
-    det_K = (meson_channel == :P) ? K_coeffs.det_K_plus : K_coeffs.det_K_minus
-    
-    # 计算混合介子传播子
-    q1, q2, q3, q4 = parse_scattering_process(process)
-    D_mixed = meson_propagator_mixed(det_K, M00, M08, M88, q1, q2, q3, q4, channel)
-    
-    return D_mixed
+
+    # Rotate M into the orthonormal light/strange current basis. The loop matrix
+    # is diagonal in this basis; only the bare coupling mixes the currents.
+    plus = meson_channel === :P
+    k0c = plus ? K_coeffs.K0_plus : K_coeffs.K0_minus
+    k8 = plus ? K_coeffs.K8_plus : K_coeffs.K8_minus
+    k08 = plus ? K_coeffs.K08_plus : K_coeffs.K08_minus
+    det = plus ? K_coeffs.det_K_plus : K_coeffs.det_K_minus
+    ll = (2k0c + k8 + 2 * _SQRT2 * k08) / 3 - 4det * Π_ss
+    ss = (k0c + 2k8 - 2 * _SQRT2 * k08) / 3 - 4det * Π_uu
+    ls = (_SQRT2 * (k0c - k8) - k08) / 3
+    f1, f2, f3, f4 = parse_scattering_process_flavor_codes(process)
+    i, j, a, b = channel === :s ? (f1, f2, f3, f4) : channel === :t ? (f1, f3, f2, f4) : (f1, f4, f2, f3)
+    i == j && a == b || return 0.0im
+    denom = ll * ss - ls^2
+    isfinite(denom) || return 0.0im
+    abs(denom) < PROPAGATOR_DENOM_EPS && (denom += im * PROPAGATOR_DENOM_EPS)
+    numerator = i == FLAVOR_S ? (a == FLAVOR_S ? 2ss : _SQRT2 * ls) : (a == FLAVOR_S ? _SQRT2 * ls : ll)
+    isfinite(numerator) || return 0.0im
+    return 2det * numerator / denom
 end
 
 # ----------------------------------------------------------------------------
@@ -880,8 +908,7 @@ function calculate_propagator_by_channel(process::Symbol, channel::Symbol,
                                         quark_params::NamedTuple, thermo_params::NamedTuple,
                                         K_coeffs::NamedTuple)
     # 获取散射道信息
-    process_info = SCATTERING_MESON_MAP[process]
-    channel_info = process_info[:channels][channel]
+    channel_info = _SPIN_EXCHANGE[(process,channel)]
     
     # 初始化S和P通道的传播子
     D_S = ComplexF64(0.0, 0.0)
@@ -891,20 +918,18 @@ function calculate_propagator_by_channel(process::Symbol, channel::Symbol,
     T1, T2 = get_flavor_factors_for_channel(process, channel)
     
     # 1. 处理一般介子
-    simple_mesons = channel_info[:simple]
+    simple_mesons = channel_info.simple
     for meson in simple_mesons
         # 获取该介子的极化函数参数
         pol_params = get_polarization_params(meson, quark_params)
         
         # 调用带缓存的极化函数
-        Π_real, Π_imag = polarization_aniso_cached(
+        Π_real, Π_imag = _polarization(thermo_params,
             pol_params.channel, k0, k_norm,
             pol_params.m1, pol_params.m2,
             pol_params.μ1, pol_params.μ2,
-            thermo_params.T, thermo_params.Φ, thermo_params.Φbar, thermo_params.ξ,
             pol_params.A1, pol_params.A2,
-            pol_params.num_s_quark;
-            b0_direction=get(thermo_params, :b0_direction, :aligned)
+            pol_params.num_s_quark
         )
         
         Π = ComplexF64(Π_real, Π_imag)
@@ -925,7 +950,7 @@ function calculate_propagator_by_channel(process::Symbol, channel::Symbol,
     end
     
     # 2. 处理赝标量混合介子（η/η'）
-    if channel_info[:mixed_P]
+    if channel_info.mixed_P
         D_mixed_P = total_propagator_mixed(
             process, channel, :P,
             k0, k_norm, quark_params, thermo_params, K_coeffs
@@ -934,7 +959,7 @@ function calculate_propagator_by_channel(process::Symbol, channel::Symbol,
     end
     
     # 3. 处理标量混合介子（σ/σ'）
-    if channel_info[:mixed_S]
+    if channel_info.mixed_S
         D_mixed_S = total_propagator_mixed(
             process, channel, :S,
             k0, k_norm, quark_params, thermo_params, K_coeffs

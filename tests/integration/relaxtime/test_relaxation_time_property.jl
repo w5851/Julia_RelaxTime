@@ -33,7 +33,7 @@ function run_with_timeout_seconds(f::Function, timeout_seconds::Real, label::Abs
 end
 
 # A two-node quadrature can have zero or only one distinct supported s value;
-# neither defines the interval required by the thermal-weighted cache.
+# neither defines the support needed by the invariant-mass rate cache.
 const QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_points=4)
 
 @inline finite_float(minimum::Float64, maximum::Float64) =
@@ -71,16 +71,16 @@ const QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_points=4)
         nodes_p, weights_p = gauleg(0.0, 20.0, 64)
         
         @check max_examples=max_examples_relax function property_relaxation_times_equivalence(
-            # Generate random quark masses (in fm⁻¹)
-            m_u = finite_float(0.5, 2.0),
-            m_s = finite_float(2.0, 4.0),
+            # Generate random quark masses (in fm⁻¹) in a non-tachyonic hot-QGP box
+            m_u = finite_float(0.5, 1.1),
+            m_s = finite_float(1.8, 2.4),
             # Generate random chemical potentials (in fm⁻¹)
-            μ_u = finite_float(0.0, 0.5),
+            μ_u = finite_float(0.0, 0.4),
             μ_s = finite_float(0.0, 0.4),
             # Generate random thermodynamic parameters
-            T = finite_float(0.1, 0.3),
-            Φ = finite_float(0.1, 0.9),
-            Φbar = finite_float(0.1, 0.9),
+            T = finite_float(1.2, 1.5),
+            Φ = finite_float(0.4, 0.9),
+            Φbar = finite_float(0.4, 0.9),
             # Generate random densities
             n_u = finite_float(0.01, 0.5),
             n_s = finite_float(0.01, 0.2),
@@ -206,13 +206,13 @@ const QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_points=4)
         nodes_p, weights_p = gauleg(0.0, 20.0, 64)
         
         @check max_examples=max_examples_rates function property_compute_average_rates_equivalence(
-            m_u = finite_float(0.5, 2.0),
-            m_s = finite_float(2.0, 4.0),
-            μ_u = finite_float(0.0, 0.5),
+            m_u = finite_float(0.5, 1.1),
+            m_s = finite_float(1.8, 2.4),
+            μ_u = finite_float(0.0, 0.4),
             μ_s = finite_float(0.0, 0.4),
-            T = finite_float(0.1, 0.3),
-            Φ = finite_float(0.1, 0.9),
-            Φbar = finite_float(0.1, 0.9),
+            T = finite_float(1.2, 1.5),
+            Φ = finite_float(0.4, 0.9),
+            Φbar = finite_float(0.4, 0.9),
         )
             vals = (m_u, m_s, μ_u, μ_s, T, Φ, Φbar)
             all(isfinite, vals) || return true

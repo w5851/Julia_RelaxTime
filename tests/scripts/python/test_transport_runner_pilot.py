@@ -110,7 +110,7 @@ Exit status: 0
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(b"fixture\n")
             checksum = hashlib.sha256(b"fixture\n").hexdigest()
-            args = dict(mode="fixed-T-sparse-muB", case_name="fixture", sampling_profile="thermal_weighted_v1",
+            args = dict(mode="fixed-T-sparse-muB", case_name="fixture", sampling_profile="invariant_mass_v1",
                         xi_list="-0.5,0.5", muB_list="0", t_list="120", calculation_sha="a"*40)
             phase = dict(elapsed_seconds=20.0, gc_seconds=0.1, compile_seconds=5.0,
                          recompile_seconds=0.0, allocated_bytes=1000, compile_timing_available=True)

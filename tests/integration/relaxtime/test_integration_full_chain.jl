@@ -54,10 +54,10 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
     @testset "Struct parameters flow through entire chain" begin
         # Create struct parameters
         q_struct = QuarkParams(
-            (u=1.52, d=1.52, s=3.04),  # m
+            (u=1.20, d=1.20, s=2.40),  # m
             (u=0.3, d=0.3, s=0.3)       # μ
         )
-        t_struct = ThermoParams(0.15, 0.5, 0.5, 0.0)
+        t_struct = ThermoParams(1.0, 0.6, 0.6, 0.0)
         
         K_coeffs = _build_k_coeffs(q_struct, t_struct)
         
@@ -113,10 +113,10 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
     @testset "Struct vs NamedTuple equivalence through full chain" begin
         # Create struct parameters
         q_struct = QuarkParams(
-            (u=1.52, d=1.52, s=3.04),  # m
+            (u=1.20, d=1.20, s=2.40),  # m
             (u=0.3, d=0.3, s=0.3)       # μ
         )
-        t_struct = ThermoParams(0.15, 0.5, 0.5, 0.0)
+        t_struct = ThermoParams(1.0, 0.6, 0.6, 0.0)
         
         # Create equivalent NamedTuple parameters
         q_nt = as_namedtuple(q_struct)
@@ -167,10 +167,6 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
     end
     
     @testset "Different parameter combinations" begin
-        qk = QuarkParams((u=1.52, d=1.52, s=3.04), (u=0.3, d=0.3, s=0.3))
-        tk = ThermoParams(0.15, 0.5, 0.5, 0.0)
-        K_coeffs = _build_k_coeffs(qk, tk)
-        
         densities = (
             u = 0.1,
             d = 0.1,
@@ -180,12 +176,13 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
             sbar = 0.05
         )
         
-        # Test case 1: Low temperature
-        q1 = QuarkParams((u=1.5, d=1.5, s=3.0), (u=0.2, d=0.2, s=0.2))
-        t1 = ThermoParams(0.10, 0.3, 0.3, 0.0)
+        # Test case 1: Lower temperature (non-tachyonic across pi, K, and sigma_K)
+        q1 = QuarkParams((u=1.15, d=1.15, s=2.15), (u=0.2, d=0.2, s=0.2))
+        t1 = ThermoParams(0.95, 0.55, 0.55, 0.0)
+        K_coeffs1 = _build_k_coeffs(q1, t1)
         
         result1 = Main.RelaxTime.RelaxationTime.relaxation_times(
-            q1, t1, K_coeffs;
+            q1, t1, K_coeffs1;
             densities = densities,
             sigma_cutoff=5.0,
             FULL_CHAIN_QUADRATURE...
@@ -196,11 +193,12 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
         @test all(>(0), values(result1.tau))
         
         # Test case 2: High temperature
-        q2 = QuarkParams((u=1.5, d=1.5, s=3.0), (u=0.4, d=0.4, s=0.4))
-        t2 = ThermoParams(0.20, 0.7, 0.7, 0.0)
+        q2 = QuarkParams((u=1.0, d=1.0, s=2.2), (u=0.4, d=0.4, s=0.4))
+        t2 = ThermoParams(1.2, 0.7, 0.7, 0.0)
+        K_coeffs2 = _build_k_coeffs(q2, t2)
         
         result2 = Main.RelaxTime.RelaxationTime.relaxation_times(
-            q2, t2, K_coeffs;
+            q2, t2, K_coeffs2;
             densities = densities,
             sigma_cutoff=5.0,
             FULL_CHAIN_QUADRATURE...
@@ -210,12 +208,13 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
         @test all(isfinite, values(result2.tau))
         @test all(>(0), values(result2.tau))
         
-        # Test case 3: Different quark masses
-        q3 = QuarkParams((u=2.0, d=2.0, s=4.0), (u=0.3, d=0.3, s=0.3))
-        t3 = ThermoParams(0.15, 0.5, 0.5, 0.0)
+        # Test case 3: Different quark masses (non-tachyonic across pi, K, and sigma_K)
+        q3 = QuarkParams((u=1.1, d=1.1, s=2.3), (u=0.3, d=0.3, s=0.3))
+        t3 = ThermoParams(1.15, 0.65, 0.65, 0.0)
+        K_coeffs3 = _build_k_coeffs(q3, t3)
         
         result3 = Main.RelaxTime.RelaxationTime.relaxation_times(
-            q3, t3, K_coeffs;
+            q3, t3, K_coeffs3;
             densities = densities,
             sigma_cutoff=5.0,
             FULL_CHAIN_QUADRATURE...
@@ -229,10 +228,10 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
     @testset "Intermediate results consistency" begin
         # Test that intermediate functions in the chain work correctly with structs
         q_struct = QuarkParams(
-            (u=1.52, d=1.52, s=3.04),  # m
+            (u=1.20, d=1.20, s=2.40),  # m
             (u=0.3, d=0.3, s=0.3)       # μ
         )
-        t_struct = ThermoParams(0.15, 0.5, 0.5, 0.0)
+        t_struct = ThermoParams(1.0, 0.6, 0.6, 0.0)
         
         K_coeffs = _build_k_coeffs(q_struct, t_struct)
         
@@ -286,10 +285,10 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
     @testset "Mixed struct/NamedTuple usage" begin
         # Test mixing struct and NamedTuple parameters
         q_struct = QuarkParams(
-            (u=1.52, d=1.52, s=3.04),  # m
+            (u=1.20, d=1.20, s=2.40),  # m
             (u=0.3, d=0.3, s=0.3)       # μ
         )
-        t_nt = (T=0.15, Φ=0.5, Φbar=0.5, ξ=0.0)
+        t_nt = (T=1.0, Φ=0.6, Φbar=0.6, ξ=0.0)
         
         K_coeffs = _build_k_coeffs(q_struct, ThermoParams(t_nt))
         
@@ -316,7 +315,7 @@ const FULL_CHAIN_QUADRATURE = (p_nodes=4, angle_nodes=3, phi_nodes=5, n_sigma_po
         
         # Call with NamedTuple quark_params and struct thermo_params
         q_nt = as_namedtuple(q_struct)
-        t_struct = ThermoParams(0.15, 0.5, 0.5, 0.0)
+        t_struct = ThermoParams(1.0, 0.6, 0.6, 0.0)
         
         result2 = Main.RelaxTime.RelaxationTime.relaxation_times(
             q_nt, t_struct, K_coeffs;
