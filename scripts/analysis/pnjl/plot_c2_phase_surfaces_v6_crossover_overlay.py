@@ -22,6 +22,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+if __package__:
+    from .phase_artifacts import phase_input
+else:
+    from phase_artifacts import phase_input
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -218,6 +223,7 @@ def main() -> int:
         "crossover_gap": v5_root / "tables" / "crossover_cep_sampling_gap.csv",
         "claim_ledger": v5_root / "tables" / "claim_ledger.csv",
     }
+    v5_tables = {key: phase_input(path) for key, path in v5_tables.items()}
     for path in v5_tables.values():
         if not path.is_file():
             raise FileNotFoundError(path)
@@ -228,11 +234,11 @@ def main() -> int:
     require_fields(crossover_filter_rows, {"xi", "mu_MeV", "T_MeV", "rho", "physical_status"}, "v5 crossover")
     require_fields(crossover_gap_rows, {"xi", "muq_CEP_proxy_MeV", "T_CEP_bracket_low_MeV", "T_CEP_bracket_high_MeV"}, "v5 CEP")
 
-    spinodals_path = args.spinodals.resolve() if args.spinodals else None
+    spinodals_path = phase_input(args.spinodals.resolve()) if args.spinodals else None
     if spinodals_path is None:
         manifest_spinodal = v5_manifest.get("inputs", {}).get("spinodals", {}).get("path")
         if manifest_spinodal:
-            spinodals_path = Path(manifest_spinodal)
+            spinodals_path = phase_input(Path(manifest_spinodal))
     if spinodals_path is None or not spinodals_path.is_file():
         raise FileNotFoundError("v5 spinodal input is not available; pass --spinodals explicitly")
     spinodal_rows = read_csv(spinodals_path)

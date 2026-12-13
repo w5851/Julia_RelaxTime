@@ -173,3 +173,7 @@ data/outputs/figures/pnjl/magnetic_palc_validation/** -text whitespace=blank-at-
 # The recorded generator hash includes a final blank line in the original Python script.
 scripts/analysis/pnjl_magnetic/plot_validation.py -text whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 scripts/analysis/pnjl_magnetic/plot_convergence.py -text
+
+# Reproduce SHA-256 values in the PNJL artifact index on Windows and Linux.
+docs/analysis/pnjl/**/*.csv text eol=lf
+docs/analysis/pnjl/**/*.json text eol=lf

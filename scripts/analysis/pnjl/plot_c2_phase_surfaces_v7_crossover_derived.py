@@ -29,6 +29,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
 
+if __package__:
+    from .phase_artifacts import phase_input
+else:
+    from phase_artifacts import phase_input
+
 import matplotlib
 
 matplotlib.use("Agg")
@@ -310,10 +315,10 @@ def main() -> int:
     v6_manifest_hash = sha256(v6_manifest_path)
 
     v6_tables = v6_root / "tables"
-    crossover_path = v6_tables / "crossover_overlay.csv"
-    gap_path = v6_tables / "crossover_overlay_gap.csv"
-    maxwell_path = v6_tables / "v5_maxwell_surface_point_status.csv"
-    spinodal_path = v6_tables / "v5_spinodals.csv"
+    crossover_path = phase_input(v6_tables / "crossover_overlay.csv")
+    gap_path = phase_input(v6_tables / "crossover_overlay_gap.csv")
+    maxwell_path = phase_input(v6_tables / "v5_maxwell_surface_point_status.csv")
+    spinodal_path = phase_input(v6_tables / "v5_spinodals.csv")
     for path in (crossover_path, gap_path, maxwell_path, spinodal_path):
         if not path.is_file():
             raise FileNotFoundError(path)
@@ -336,7 +341,7 @@ def main() -> int:
     # v6 overlay_gap carries the endpoint geometry but the bracket values live
     # in the copied v5 gap table.  Join them explicitly instead of guessing a
     # bracket from the endpoint points.
-    v5_gap_path = v6_tables / "v5_crossover_cep_sampling_gap.csv"
+    v5_gap_path = phase_input(v6_tables / "v5_crossover_cep_sampling_gap.csv")
     v5_gap_rows = read_csv(v5_gap_path)
     for row in v5_gap_rows:
         key = xi_key(finite(row, "xi"))

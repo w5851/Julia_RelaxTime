@@ -21,6 +21,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
+if __package__:
+    from .phase_artifacts import phase_input
+else:
+    from phase_artifacts import phase_input
+
 
 CALCULATION_SHA = "3c5f6b3c9bd535cff7657364dadb2efc31f2ea48"
 SCHEMA = "pnjl_issue130_phase_reference_layers_v1"
@@ -45,7 +50,7 @@ def read_json(path: Path) -> dict[str, Any]:
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as handle:
+    with phase_input(path).open(newline="", encoding="utf-8") as handle:
         return list(csv.DictReader(handle))
 
 

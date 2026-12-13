@@ -2,6 +2,16 @@
 
 本目录是 PNJL 诊断证据集合，包含 Issue #130 phase-reference 证据线和独立的 Mott/复极点分析线。各 case 的 `manifest.json`、`decision.json` 和 `AUDIT.md` 是本 case 的边界；本索引只建立研究线和时间线，不把 diagnostic candidate 自动晋升为 production/reference。Issue #130 的 versioned import candidate 仍需独立 runtime compatibility audit。
 
+## 查找和恢复旧版相图数据
+
+[文件索引](artifact_aliases.tsv) 按本目录相对路径列出旧文件、保留副本和 SHA-256。V6、V7 和 Issue #130 分层脚本可直接读取共用输入。需要按旧清单逐项复核时，在仓库根目录运行下面的命令。目标目录必须尚未创建。
+
+```powershell
+python scripts/analysis/pnjl/phase_artifacts.py data/outputs/working/pnjl_replay
+```
+
+恢复后可从 `pnjl_replay` 读取原有文件布局。需要逐字复核历史报告和脚本时使用提交 `e70fa3b5`。
+
 ## Independent Mott evidence line
 
 | 逻辑角色 | 当前路径 | 说明 |
