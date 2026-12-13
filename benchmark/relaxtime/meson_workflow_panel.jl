@@ -11,10 +11,34 @@ function sample(f,id)
         timings=[t.time for t in trials], m.value...)))
     flush(stdout)
 end
+function phase_point(t,n,opts)
+    d = Models.solve_gap_and_phase_shift_meson_density_point(t,0.;opts...,
+        density_kwargs=(; q_nodes=n, qmax=12., omega_min=.05, omega_max=10.,
+            omega_nodes=n, eta=1e-6)).phase_shift_meson_density
+    return (; n_pi=d.n_pi, n_K=d.n_K, ratio=d.kpi_ratio)
+end
+
+# Accuracy only. Use the stored xi=0 K and pi thresholds as fixed sampling
+# coordinates on both versions, without re-fitting a threshold to each grid.
+function mott_panel(opts,dense,fine)
+    thresholds = fine ? (206.65485494613648,) : (206.65485494613648,207.4031411933899)
+    orders = fine ? (dense ? (1536,) : (768,1536,3072)) :
+                    (dense ? (384,768) : (96,192,384))
+    for T0 in thresholds, offset in (-0.01,0.01)
+        T = T0 + offset
+        for n in orders
+            point = phase_point(T/Main.Constants_PNJL.ħc_MeV_fm,n,opts)
+            println(JSON3.write((; id="phase/$T/$n", T0, offset, point...)))
+            flush(stdout)
+        end
+    end
+end
 function run_panel()
     println(JSON3.write((; host=gethostname(), cpu=Sys.CPU_NAME, julia=string(VERSION),
         threads=Threads.nthreads(), blas=BLAS.get_num_threads())))
     dense = "--dense" in ARGS
+    opts = (; mesons=(:pi,:K), p_num=96, t_num=24)
+    "--mott" in ARGS && return mott_panel(opts,dense,"--fine" in ARGS)
     for T in (208.,220.)
         t = T/Main.Constants_PNJL.ħc_MeV_fm
         for xi in (dense ? () : (0.,-0.3,0.4))
@@ -24,13 +48,9 @@ function run_panel()
                     residual=v.residual) for (k,v) in pairs(r.meson_results)])
             end
         end
-        opts = (; mesons=(:pi,:K), p_num=96, t_num=24)
         for n in (dense ? (192,384,768) : (48,96))
             sample("phase/$T/$n") do
-                d = Models.solve_gap_and_phase_shift_meson_density_point(t,0.;opts...,
-                    density_kwargs=(; q_nodes=n, qmax=12., omega_min=.05, omega_max=10.,
-                        omega_nodes=n, eta=1e-6)).phase_shift_meson_density
-                (; n_pi=d.n_pi, n_K=d.n_K, ratio=d.kpi_ratio)
+                phase_point(t,n,opts)
             end
         end
         for n in (dense ? (64,128,256) : (16,32))
