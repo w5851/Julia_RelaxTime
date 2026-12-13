@@ -1,10 +1,6 @@
-# MesonDensityWorkflow
+# 介子数密度的输入与后处理
 
-将 meson workflow 的返回值后处理为介子数密度。
-
-本页是 meson density workflow 的领域细节页，重点说明它如何与现有 meson workflow 对接，以及为什么它被约束为后处理层。
-
-如果你只是想判断“应该从哪个 `Models` 入口开始”，优先阅读 `docs/api/models/workflows/MesonDensityWorkflow.md`。
+从温度和化学势开始计算时，先看 [Models 入口与方案选择](../../models/workflows/MesonDensityWorkflow.md)。已有介子求解结果时，可以直接复用下述字段，分别计算稳定粒子、有限宽度和相移密度。
 
 ## 入口
 
@@ -46,20 +42,7 @@ solve_gap_and_meson_density_point(T_fm, mu_fm; density_kwargs=(;), kwargs...)
 solve_meson_density_from_meson_point(meson_point; density_kwargs...)
 ```
 
-因此它的物理主链固定为：
-
-```text
-gap / equilibrium
-  -> meson mass / threshold / gap
-  -> meson density
-```
-
-而不是：
-
-```text
-script 手工取温度与质量
-  -> 自行拼数密度
-```
+同一平衡态上比较不同方案时，保留 `meson_point`，分别调用各方案的后处理入口，就能复用极点求解结果。
 
 ### `solve_strict_bw_meson_density_from_meson_point`
 
@@ -294,7 +277,7 @@ BU2020/temp7 主线审计脚本：
 scripts/relaxtime/run_bu2020_meson_density_audit_scan.jl
 ```
 
-该脚本不复制 temp7 代码，只通过 `Models` workflow 输出一个可审计 CSV/README，覆盖 stable、strict BW Stage1、`phase_shift_current`、`phase_shift_gbu_reference`，并显式记录 charged-channel 化学势、`pv_b0_eta0`、inverse-propagator phase、Bose-domain policy 和 `low_energy_branch_subtraction` no-anomalous 诊断状态。
+该脚本通过 `Models` 输出 CSV 和 README，覆盖 stable、strict BW Stage1、`phase_shift_current`、`phase_shift_gbu_reference`，并显式记录 charged-channel 化学势、`pv_b0_eta0`、inverse-propagator phase、Bose-domain policy 和 `low_energy_branch_subtraction` no-anomalous 诊断状态。
 
 组合式扫描入口：
 
@@ -310,11 +293,3 @@ scripts/relaxtime/run_combined_meson_density_scan.jl
 `trho_asymmetric` 支持 `--rho-values` 或 `--rhomin/--rhomax/--rhostep`，并新增 `--asym-ud-ratio-target`、`--asym-s-target`。相移密度可通过 `--density-policy x_min_cut --bose-x-min <x>` 显式采用 Bose x 下界；该选项只作用于 BU/GBU phase-shift regimes，不改变 stable/BW 的 strict-domain 失效语义。输出额外记录约束诊断字段：`constraint_mode`、`rho_target`、`rho_norm`、`rho_u_fm3`、`rho_d_fm3`、`rho_s_fm3`、`rho_u_over_rho_d`、`asym_ud_ratio_target`、`asym_s_target`、`constraint_residual_norm`、`equilibrium_pressure_fm4`、`trho_seed_candidate_count`、`trho_branch_policy`、`mu_u_MeV`、`mu_d_MeV`、`mu_s_MeV`、`muB_MeV`、`muQ_MeV`、`muS_MeV`。
 
 需要高 DPI PNG/SVG 时，单 `mu_q` 温度扫描可用 `scripts/analysis/relaxtime/render_combined_meson_density_temperature_scan.py`，heatmap 可用 `scripts/analysis/relaxtime/render_combined_meson_density_fig3_like.py` 从 CSV 渲染。多 `mu_q` 的 `tmu` 图使用默认 `--x-field muq_MeV`；`trho_asymmetric` 图必须显式使用 `--x-field rho_target --x-label "rho/rho0" --x-unit ""`，避免把 equilibrium 输出的非规则 `muq_MeV` 误当成扫描轴。若 `K/pi` 等比值跨多个数量级，可加 `--color-scale log` 仅改变图像色标，不改变 CSV 数据。正式数据默认写入 `data/outputs/results/...`，图像与 `plot_manifest.json` 默认写入对应 `data/outputs/figures/...`；`--figure-dir` 可显式覆盖图像目录。输出包含 CSV、README、SVG 图像与图像 manifest，适合做正式数据产物和后续路径扩展的桥接入口。
-
-## 当前设计原则
-
-1. workflow 是唯一计算入口；
-2. 脚本只能消费 workflow 返回值；
-3. 数密度层不重写 meson 求解链；
-4. 稳定粒子与相移双积分都应作为 meson workflow 的后处理层演进；
-5. Stage1 reduced strict BW、Stage2 q-pole strict BW、以及未来更完整的 BU 扩展都应在此后处理边界内继续演进。

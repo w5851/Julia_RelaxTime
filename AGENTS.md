@@ -1,94 +1,43 @@
-# AGENTS.md
+# Julia_RelaxTime 协作指南
 
-Repository guidance for `Julia_RelaxTime`. Default user-facing language: Chinese.
+默认用中文沟通。项目以 `include` 组织 Julia 模块，根环境为 `Project.toml`，兼容 Julia 1.10，CI 使用 1.12.5。
 
-## Working Context
+## 从任务出发
 
-- Julia project, include-driven rather than a packaged `src/PackageName.jl` layout.
-- Module and subsystem structure lives in [the agent architecture overview](docs/architecture/agent_overview.md); command details live in [the command reference](docs/dev/agent_command_reference.md).
-- Root environment: `Project.toml`; CI uses Julia `1.12.5`, root compatibility is Julia `1.10`.
-- Use unified entrypoints in `Models` and `src/models/entrypoints.jl`. `src/pnjl/PNJL.jl` has been removed; references to it are historical migration context only, not a live entrypoint or a path to restore during unrelated work.
-- Preserve mixed-meson governance and non-fixedmu unified joint-solve semantics unless explicitly in scope.
-- QuadGK is an optional comparison oracle in the explicitly activated/stacked `benchmark/` environment. See [ADR 0006](docs/decisions/0006-isolate-optional-numerical-oracles.md).
-- `AGENTS.md` is the shared repository instruction source; `.github/copilot-instructions.md` points here. No Cursor-specific rules are maintained.
-
-## Task Scope and Records
-
-- Read and validate in proportion to the change. Before editing `src/models/`, `src/relaxtime/` or `src/simulation/`, inspect the affected entrypoint and test layer.
-- Inspect Git state and preserve unrelated work. Use one writer per file or logical block when work is delegated.
-- Continue explicit tasks directly. For ambiguous continuations, recover scope and progress from the conversation, existing issue/PR, and saved outputs.
-- Use the conversation or an existing issue/PR for ordinary planning. Maintain a task document when it serves a shared design or the user requests one.
-- Update current summaries in place. Retain the inputs, code and key results needed to support scientific conclusions; use Git history for superseded tracked material. Repeated execution logs, source copies and cleanup receipts need not become permanent project assets.
-- Search current source, scripts, tests, config, API/guides and active/backlog docs first. Read `docs/dev/archived/` for a specific historical question.
-- Complete implementation, proportionate validation and a concise report. Existing authorization covers the corresponding steps; ask again only if scope or external impact materially changes.
-
-## Correctness and Verification
-
-- New core behavior needs meaningful coverage; reuse existing tests when sufficient. Prefer behavior, formulas, limits, units, error paths and numerical drift over source wording or file-count assertions.
-- For solver, scan, cross-section and transport changes, select the affected unit/integration/regression/validation tests. Explain skipped numerical checks and their remaining risk.
-- Change tolerances only with an explanation of the numerical error and evidence for the new criterion. An algorithm upgrade alone does not justify replacing a baseline.
-- Validate public inputs with clear `ArgumentError` messages. Reuse `src/utils/ValidationUtils.jl`; keep finiteness, positivity, grid compatibility and recoverable warnings explicit.
-- Justify performance changes with profiling or benchmarks. Keep smoke deterministic, fast and independent of external services.
-- Verify effective behavior when changing entrypoints or configuration. Public API, CLI or data-contract changes need the corresponding `docs/api/` or `docs/guides/` update.
-
-## Repository Layout
-
-| Location | Responsibility |
+| 要做的事 | 从哪里开始 |
 | --- | --- |
-| `src/models/`, `src/relaxtime/`, `src/simulation/` | Unified models, transport, HTTP service and simulation helpers |
-| `config/models/<model>/`, `config/physics/` | Model configuration and shared physical constants |
-| `tests/unit/`, `tests/integration/` | Focused behavior and cross-module workflows |
-| `tests/scripts/` | Script, research diagnostic, and artifact contract tests |
-| `tests/regression/`, `tests/validation/` | Internal numerical baselines and external references |
-| `benchmark/`, `scripts/perf/` | Performance comparisons/optional oracles and profiling |
-| `scripts/analysis/` | Research and diagnostic scripts |
-| `scripts/research_archive/` | Retained entrypoints for completed research studies |
-| `data/outputs/working/` or `JRT_WORKING_ROOT` | Local scans, large grids and diagnostic artifacts; ignored by Git |
-| `data/outputs/results/`, `data/outputs/figures/` | Retained numerical results and figure outputs |
-| `releases/` | Small manuscript release indexes; archived evidence lives outside Git |
-| `docs/api/`, `docs/guides/`, `docs/analysis/` | Public contracts, usage and scientific interpretation |
-| `docs/architecture/`, `docs/decisions/`, `docs/reference/` | Module topology, ADRs and reference material |
-| `docs/notes/`, `docs/superpowers/` | Retired read-only registers (`retired_readonly`; no new files, enforced by `check_active_docs_governance.jl`) |
-| `docs/dev/active/`, `backlog/`, `archived/` | Shared ongoing work, deferred work and completed/superseded records |
+| 配置环境、跑测试或基准 | [命令速查](docs/dev/agent_command_reference.md) · [测试分层](docs/dev/testing_governance.md) |
+| 找到计算入口和调用关系 | [架构概览](docs/architecture/agent_overview.md) · [Models 入口](src/models/entrypoints.jl) |
+| 运行扫描或生产脚本 | [稳定脚本与 sysimage](docs/guides/scripts/README.md) |
+| 保存研究结果和论文证据 | [科研运行流程](docs/guides/sop/common_scientific_run.md) · [证据留存](docs/analysis/governance/research_evidence.md) |
 
-Documentation placement (first match wins):
+1. 先看 Git 状态，保留无关修改和未跟踪文件。多人协作时，每个文件或逻辑块由一人写入。
+2. 目标明确就直接推进。收到“继续”时，从对话、已有 issue 或 PR 和实际产物恢复进度。只有共享设计或明确要求才另建任务文档。
+3. 修改 `src/models/`、`src/relaxtime/` 或 `src/simulation/` 前，沿入口看调用方与对应测试。先跑最相关的检查，再针对剩余风险扩大范围。
+4. 交付时说明实际变化、验证结果和未确认的部分。已有授权覆盖的步骤连续完成，范围或外部影响发生实质变化时再确认。
 
-- Stable function/module/HTTP/data contract → `docs/api/`.
-- Internal cross-subsystem contracts, module topology or dependency direction → `docs/architecture/`.
-- How to run a command, workflow or production/plotting SOP → `docs/guides/`.
-- A decision that should not be silently reversed → `docs/decisions/` (ADR).
-- Physics formula, literature mapping, units, capability ledger or long-lived numerical-method derivations → `docs/reference/`.
-- Findings from one run or dataset → Markdown and small summary tables in `docs/analysis/<domain>/<case>_analysis/`. Keep raw grids, image dumps and intermediate logs in the working area.
-- Engineering governance, active designs, backlog → `docs/dev/`.
-- Anything else (one-off plans, debugging notes) → keep it in the conversation, issue or PR.
+## 计算与验证
 
-## Julia Conventions
+- 统一使用 `Models` 入口。保持混合介子选支规则和非 `FixedMu` 模式的联合求解语义，除非任务明确涉及这些规则。
+- 内部用自然单位。名称标明单位，如 `T_inv_fm`、`T_MeV`、`sigma_fm4`。公共输入复用 `src/utils/ValidationUtils.jl` 检查有限性、正值和网格兼容性。参数错误给出清楚的 `ArgumentError`，保留可恢复警告。
+- 沿用模块顶部显式导入、相对导入和 include 守卫。类型与模块用 PascalCase，函数用 snake_case。稳定输入用具体类型，保留现有 NamedTuple 调用。热点优先减少分配和动态派发。
+- 新行为用公式、单位、极限、异常或数值漂移验证。求解器、扫描、截面与输运改动按影响选取单元、集成、回归和外部验证。smoke 要快速、确定、离线。改入口或配置时检查实际生效值。
+- 保持原基线和容差。确需调整时给出误差来源、原基线差异及新判据的依据。性能改动用 profiling 或基准支持，包括 `@inline`、`@inbounds` 等优化。QuadGK 对照仅在 [benchmark 环境](docs/decisions/0006-isolate-optional-numerical-oracles.md)启用。
 
-- Follow local style; use `PascalCase` for modules/types and `snake_case` for functions. Tests use `test_*.jl`; benchmarks use `bench_*.jl` or `benchmark_*.jl`.
-- Put imports near the module top. Prefer explicit imports; use `import` to extend a method. Relative imports and `if !isdefined(Main, :ModuleName)` guards are normal in this include-driven project.
-- Use concrete structs for stable inputs while preserving existing `NamedTuple` support. Prefer multiple dispatch; avoid `Any` and repeated allocations in hot paths. Add `@inline`/`@inbounds` with a demonstrated hot-path benefit.
-- Internal values use natural units. New fm^-1 names use `_inv_fm`; MeV-facing values use names such as `T_MeV`. Follow existing higher-order forms such as `sigma_fm4` and `coupling_inv_fm4`. Domain Unicode names are supported.
+## 文档和数据放在哪里
 
-## Scientific and Paper Work
+| 内容 | 位置 |
+| --- | --- |
+| API、CLI、HTTP 或数据契约 | `docs/api/`，使用步骤放 `docs/guides/`。接口变更同步说明单位、值域、顺序、失败和缺失值。HTTP 以实际路由为准 |
+| 模块边界、长期决策、物理公式与方法 | 分别放 `docs/architecture/`、`docs/decisions/`、`docs/reference/` |
+| 研究结论与小型汇总 | `docs/analysis/<domain>/<case>_analysis/`。区分实测、推导条件和机制假设，保留配置、代码、输入及失败点 |
+| 工程设计与进度 | `docs/dev/` 的 active、backlog、archived。当前摘要原位更新，`docs/notes/` 和 `docs/superpowers/` 保持只读 |
+| 探索数据与正式结果 | 临时网格和日志放 `data/outputs/working/` 或 `JRT_WORKING_ROOT`。保留结果和图分别放 `data/outputs/results/`、`data/outputs/figures/` |
 
-- Check formulas, variables, units, implementation and actual evidence before writing a result or caption. Separate observations, conditional derivations and mechanism hypotheses.
-- Use [research evidence guidance](docs/analysis/governance/research_evidence.md) for retained studies, and the relevant production/plotting SOP for formal deliveries.
-- Follow the [science workflow](docs/guides/sop/common_scientific_run.md): explore in `working`, export one PNG/PDF pair with `plot_meta.json` per manuscript figure, and archive the cited data only when the manuscript is frozen. Always retain the effective configuration and failed point evidence.
-- The paper checkout selects figures in `My_Paper/figures_provenance.tsv`. Pull updates with its `sync_figures.py`. Keep legacy figure packages and their acceptance records intact.
-- Document numerical API units, domains, missing/error values and ordering; map HTTP requests to implemented handlers before describing availability.
-- Literature-to-implementation agents are available when explicitly requested; see [the protocol](docs/analysis/governance/literature_to_implementation_protocol.md). Citation/BibTeX curation belongs in the separately maintained paper repository (its `paper/bib` directory), not in this repository.
+稿件图保存 PNG、PDF 和 `plot_meta.json`。论文仓的 `My_Paper/figures_provenance.tsv` 选择图件，由 `sync_figures.py` 拉取。定稿时归档引用数据，`releases/` 保留索引。保留历史发布包及验收记录。文献代理仅在明确要求时依[协作协议](docs/analysis/governance/literature_to_implementation_protocol.md)使用，BibTeX 由论文仓维护。
 
-## Reusable Guidance
+## 维护约定
 
-- Keep a rule or helper where it has an ongoing consumer and reduces maintenance. Consolidate duplicated instructions; retire obsolete scripts with their dedicated tests.
-- Repository skills in `.agents/skills/` are canonical. Keep them focused on project decisions and reusable operations; link shared rules instead of copying them.
-- Generate `.claude/skills/` adapters with `scripts/dev/sync_claude_skills.jl`. `.claude/commands/` is for parameterized action macros.
-- Commit subjects are concise, single-line descriptions of staged changes; familiar prefixes include `docs:`, `fix:`, `refactor:`, `ci:` and `feat:`.
-
-## Command Reference
-
-- [Environment, focused tests, governance and benchmarks](docs/dev/agent_command_reference.md)
-- [Stable script entrypoints and sysimage wrappers](docs/guides/scripts/README.md)
-- [Test layers and profile selection](docs/dev/testing_governance.md)
-
-Start with focused selectors; expand checks to resolve a concrete remaining risk.
+- 测试文件用 `test_*.jl`，基准用 `bench_*.jl` 或 `benchmark_*.jl`。清理旧实现前查清消费者，连同失去用途的专属测试一起评估。
+- 共享规则写在本页，专项步骤写入 `.agents/skills/`。修改技能后运行 `julia --project=. scripts/dev/sync_claude_skills.jl` 生成 Claude 适配文件。
+- 提交标题用一行概括暂存内容，前缀沿用仓库惯例。

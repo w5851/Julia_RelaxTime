@@ -18,24 +18,17 @@ Julia PNJL/NJL 计算平台：相图与扫描、Mott 相变/介子质量、各�
 
 查看其他计算路线、公式信源和验证范围，可查阅[已实现计算能力与方法追踪清单](docs/reference/implemented_capabilities.md)。
 
-[中文](#中文) | [面向-llm--agent](#面向-llm--agent)
+[快速开始](#中文) · [计算脚本](docs/guides/scripts/README.md) · [协作指南](AGENTS.md)
 
 ---
 
 <a name="中文"></a>
 
-## 中文
-
-Latest Release: [releases/latest](https://github.com/w5851/Julia_RelaxTime/releases/latest)
-
 ## 1) 三步 Quickstart（脚本链路优先）
 
-下面是新用户默认路径：先跑通相图最小产线，再按文档扩展。
+先跑一次小规模相图扫描，检查摘要和报告。
 
 > 预期时长：完成环境准备后，主命令通常在 5-10 分钟内得到最小产物（视机器配置而定）。
-
-<details open>
-<summary><b>面向人类用户</b></summary>
 
 ### Step 1. 环境准备
 
@@ -65,37 +58,17 @@ julia --project=. -e 'println(isfile("data/outputs/results/phase_smoke/phase_sum
 
 输出为 `true` 表示最小链路成功。
 
-可选次级入口（非主链路）：
-
-```powershell
-julia --project=. scripts/server/server_full.jl
-```
-
-Quickstart 运行后若不希望保留示例产物，可清理：
-
-```powershell
-Remove-Item -Recurse -Force "data/outputs/results/phase_smoke"
-```
-
-</details>
+如需启动 HTTP 服务，运行 `julia --project=. scripts/server/server_full.jl`。
 
 <a id="面向-llm--agent"></a>
 
-<details>
-<summary><b>面向 LLM / Agent</b></summary>
-
-协作规则以 [AGENTS.md](AGENTS.md) 与 [.github/copilot-instructions.md](.github/copilot-instructions.md) 为准。
-按变化影响选择已有验证，命令见 [Agent command reference](docs/dev/agent_command_reference.md)；稳定入口和数值语义变化时同步相应文档与回归证据。
-
-</details>
+参与开发请看[协作指南](AGENTS.md)和[命令速查](docs/dev/agent_command_reference.md)。
 
 ## 2) 稳定脚本入口矩阵（白名单）
 
-稳定用户入口以 `docs/guides/scripts/README.md` 为准；README 仅列核心白名单。
+完整参数和使用示例见[稳定脚本指南](docs/guides/scripts/README.md)。
 
 ### 这个项目能做哪些物理计算（以及用哪个脚本）
-
-下面按“核心稳定入口 + 专题能力入口”给出可执行能力矩阵。
 
 #### A. 核心稳定入口（默认优先）
 
@@ -152,10 +125,8 @@ Remove-Item -Recurse -Force "data/outputs/results/phase_smoke"
   - 用户说明：`docs/guides/scripts/README.md`
   - API 入口：`docs/api/relaxtime/transport/README.md`
   - 当前默认算法：`thermal_weighted_v1`，采用完整 A^xi 与 cm 相对速度；背景、热平均、末端积分和采样误差统一配置。
-  - 历史 CM 处方先得到 1819 点，后以 η 加密网格扩展为 1867 点；两批结果及其晋升记录均可追溯。覆盖范围见[历史输运生产计划](docs/analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)。
-  - 当前输运稿审阅数据：采用 Ward/Møller 结果（[ward_moller_sphere_20261121_v1](data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/README.md)，1867 个背景点 / 31739 条通道率）及对应的论文矢量交付包。当前稿件图件、数值层和晋升状态以 [publication_clean_current.json](docs/analysis/relaxtime/phase_guided_transport/publication_clean_current.json) 为唯一选择入口；`publication_clean_v15` 是已退役的历史图层，不是当前正式图层。通用输运运行默认配置 `thermal_weighted_v1` 与论文 Ward/Møller 结果管线属于不同层次，不能据此混同其相对速度约定。现行口径见[输运专题](docs/analysis/relaxtime/phase_guided_transport/README.md)。
-  - 历史图层：原 v15（`publication_clean_v15_pdf`，76 张 PDF，基于 1867 点 η 加密网格）作为历史接受记录保留，不再作为当前审阅数据源；其图件与 manifest 已从当前树退役，可从 Git 历史恢复。v14 是已验收的前驱，其重复图件及 v14/raw 渲染依赖均已退役；相关晋升与资格材料仅作为历史证据保留。
-  - 工程源码、测试、逐文件清单和恢复方式见[工程交付](data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/engineering_delivery_20261104_v1/README.md)；旧prod_v1/prod_v2及旧图层只保留历史证据和恢复用途。
+  - 输运稿采用 [Ward/Møller 数据](data/outputs/results/relaxtime/transport/ward_moller/ward_moller_sphere_20261121_v1/README.md)，覆盖 1,867 个背景点和 31,739 条通道率。复现稿件时使用[审阅数据与图件索引](docs/analysis/relaxtime/phase_guided_transport/publication_clean_current.json)所选处方，注意与通用运行的相对速度约定区分。
+  - [输运专题](docs/analysis/relaxtime/phase_guided_transport/README.md)记录现行口径，[历史生产记录](docs/analysis/relaxtime/threshold_cache_upgrade_20261021_analysis/production_plan_20261023.md)和[工程交付清单](data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/engineering_delivery_20261104_v1/README.md)提供旧版材料与恢复方法。
 - 介子热力学 / 介子数密度
   - 介子热力学 SOP：`docs/guides/sop/workflows/meson_thermodynamics.md`
   - 介子数密度 SOP：`docs/guides/sop/workflows/meson_density.md`
@@ -235,5 +206,3 @@ web/            前端框架与静态资源
 - 行为准则：`.github/CODE_OF_CONDUCT.md`
 - 安全策略：`.github/SECURITY.md`
 - 文档治理：`scripts/dev/check_docs_consistency.jl`、`scripts/dev/check_sop_governance.jl` 与 `scripts/dev/check_script_entrypoints.jl`
-
-协作原则：README 保持“入口与边界”，深内容以 `docs/` 为准。

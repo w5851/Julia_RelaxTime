@@ -1,6 +1,6 @@
 # Agent command reference
 
-This page is the detailed command catalog referenced by the root `AGENTS.md`. It keeps frequently changing command syntax out of the always-loaded instruction file while preserving one reviewable repository source.
+Run these commands from the repository root. Start with the environment and test profile for the component you changed. See [AGENTS.md](../../AGENTS.md) for repository conventions.
 
 ## Environment and setup
 

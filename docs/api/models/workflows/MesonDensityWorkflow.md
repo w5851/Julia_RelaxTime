@@ -1,6 +1,6 @@
 # Models Meson Density Workflow
 
-本文档从 `Models` 统一入口视角描述 meson density workflow。底层实现位于 `src/models/workflow_apps/MesonDensityWorkflow.jl`，领域细节页保留在 `docs/api/relaxtime/workflow/MesonDensityWorkflow.md`。
+本文档从 `Models` 统一入口视角描述 meson density workflow。底层实现位于 `src/models/workflow_apps/MesonDensityWorkflow.jl`，字段与扫描细节见[介子数密度的输入与后处理](../../relaxtime/workflow/MesonDensityWorkflow.md)。
 
 ## 统一入口
 
