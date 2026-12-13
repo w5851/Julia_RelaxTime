@@ -9,11 +9,11 @@ Beth--Uhlenbeck density integral.
 
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
-include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
+isdefined(Main, :Models) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
 
 using CSV
 using Printf: @printf
-using .Models
+using Main.Models
 using Main.Constants_PNJL: ħc_MeV_fm
 using Main.RelaxTime.AFieldBuilder: build_A_triplet
 using Main.RelaxTime.ChargedRPAKernel: charged_rpa_spec, charged_rpa_coupling,

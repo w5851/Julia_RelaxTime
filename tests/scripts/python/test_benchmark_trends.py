@@ -57,7 +57,9 @@ class BenchmarkTrendsTests(unittest.TestCase):
 
     def test_first_run_writes_complete_reports_and_action_summary(self):
         summary_path = self.directory / "action-summary.md"
-        with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary_path)}):
+        # Replacing os.environ in place drops empty variables on Windows.
+        with patch.object(trends, "os") as environment:
+            environment.environ = {**os.environ, "GITHUB_STEP_SUMMARY": str(summary_path)}
             self.assertEqual(trends.main(["--results-dir", str(self.directory),
                                           "--threshold-status", "success"]), 0)
         self.assertEqual(trends.read_json(self.directory / "comparison.json")["status"], "missing_baseline")

@@ -6,6 +6,8 @@ from pathlib import Path
 
 import pytest
 
+from scripts.pnjl import plot_phase_diagram as plotter
+
 
 ROOT = Path(__file__).resolve().parents[3]
 PLOTTER = ROOT / "scripts" / "pnjl" / "plot_phase_diagram.py"
@@ -31,14 +33,32 @@ def run(*arguments: str) -> subprocess.CompletedProcess[str]:
         (("--review-c2", "--type", "combined"), "does not accept --type"),
         (("--review-c2", "--phase-reference-layer", "strict"), "does not accept --phase-reference-layer"),
         (("--review-c2", "--no-spinodal"), "does not accept --no-spinodal"),
-        (("--review-c2", "--output-dir", "data/outputs/figures/guard"), "requires --output-dir and --results-dir together"),
-        (("--review-c2", "--results-dir", "data/outputs/results/guard"), "requires --output-dir and --results-dir together"),
+        (("--review-c2",), "requires a fresh --output-dir"),
+        (("--review-c2", "--results-dir", "review"), "requires a fresh --output-dir"),
     ],
 )
-def test_review_mode_rejects_quick_plot_flags(arguments: tuple[str, ...], expected: str) -> None:
-    completed = run(*arguments)
-    assert completed.returncode == 2, completed.stderr
-    assert expected in completed.stderr
+def test_review_mode_rejects_quick_plot_flags(arguments, expected, monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", [str(PLOTTER), *arguments])
+    with pytest.raises(SystemExit) as error:
+        plotter.main()
+    assert error.value.code == 2
+    assert expected in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("historical", [False, True])
+def test_review_output_routes(tmp_path, monkeypatch, historical):
+    output = tmp_path / "figure"
+    results = tmp_path / "review"
+    argv = [str(PLOTTER), "--review-c2", "--output-dir", str(output)]
+    if historical:
+        argv.extend(["--results-dir", str(results)])
+    calls = []
+    monkeypatch.setattr(sys, "argv", argv)
+    monkeypatch.setattr(plotter, "render_c2_review_figure", lambda **kw: calls.append(kw))
+    plotter.main()
+    (call,) = calls
+    assert call["output_dir"] == output.resolve()
+    assert call["results_dir"] == (results.resolve() if historical else None)
 
 
 def test_quick_plot_keeps_its_default_output_directory() -> None:

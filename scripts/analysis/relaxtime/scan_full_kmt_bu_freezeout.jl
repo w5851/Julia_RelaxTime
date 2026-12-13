@@ -12,18 +12,18 @@ equations or the PNJL grand potential in this script.
 const PROJECT_ROOT = normpath(joinpath(@__DIR__, "..", "..", ".."))
 
 isdefined(Main, :Constants_PNJL) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "Constants_PNJL.jl"))
-include(joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
-include(joinpath(@__DIR__, "meson_conserved_charge_feedback_utils.jl"))
-include(joinpath(@__DIR__, "meson_conserved_charge_feedback_runtime.jl"))
+isdefined(Main, :Models) || Base.include(Main, joinpath(PROJECT_ROOT, "src", "models", "Models.jl"))
+isdefined(Main, :MesonConservedChargeFeedbackUtils) || Base.include(Main, joinpath(@__DIR__, "meson_conserved_charge_feedback_utils.jl"))
+isdefined(Main, :MesonConservedChargeFeedbackRuntime) || Base.include(Main, joinpath(@__DIR__, "meson_conserved_charge_feedback_runtime.jl"))
 
 using JSON
 using Printf: @printf
-using .Constants_PNJL: ħc_MeV_fm
-using .Models
-using .MesonConservedChargeFeedbackUtils: charged_meson_conserved_densities,
+using Main.Constants_PNJL: ħc_MeV_fm
+using Main.Models
+using Main.MesonConservedChargeFeedbackUtils: charged_meson_conserved_densities,
                                            choose_freezeout_sqrts_grid,
                                            total_conserved_charge_residual
-using .MesonConservedChargeFeedbackRuntime: FeedbackSettings, solve_quark_only_bu_ab_point
+using Main.MesonConservedChargeFeedbackRuntime: FeedbackSettings, solve_quark_only_bu_ab_point
 
 const FULL_KMT_COST_FACTOR = 2.0
 

@@ -18,14 +18,12 @@ PNJL 相图绘制脚本
     --dpi VALUE       分辨率 (默认 200)
     --no-show         不显示图形窗口
 
-审阅交付模式（Issue 130 C2，PNG + manifest）：
-    python scripts/pnjl/plot_phase_diagram.py --review-c2 \
-        [--output-dir DIR --results-dir DIR] [--phase-reference-root PATH]
+Issue 130 C2 稿件图：
+    python scripts/pnjl/plot_phase_diagram.py --review-c2 --output-dir DIR \
+        [--results-dir DIR] [--phase-reference-root PATH]
 
-    --review-c2 只接受 accepted 层的原生认证行，产出 171.45 mm 审阅 PNG、
-    灰度派生图与哈希绑定 manifest；--output-dir/--results-dir 必须成对给出，
-    省略时使用 transport_issue130_c2_v1 的默认目录。该模式与 --format、
-    --xi、--dpi、--type、--phase-reference-layer 等快速绘图参数互斥。
+    指定新的输出目录，使用 accepted 层原生认证行。追加 --results-dir
+    可按历史审阅格式输出 PNG 与 manifest。快速绘图参数单独使用。
 """
 
 from __future__ import annotations
