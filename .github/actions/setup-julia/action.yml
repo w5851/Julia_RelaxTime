@@ -1,0 +1,21 @@
+name: Prepare Julia
+description: Install the CI Julia version and optionally prepare the root project
+inputs:
+  cache-name:
+    description: Cache key for jobs that need the root project dependencies
+    required: false
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: julia-actions/setup-julia@v2
+      with:
+        version: "1.12.5"
+    - uses: julia-actions/cache@v2
+      if: inputs.cache-name != ''
+      with:
+        cache-name: ${{ inputs.cache-name }}
+    - name: Instantiate and precompile
+      if: inputs.cache-name != ''
+      shell: bash
+      run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.precompile()'

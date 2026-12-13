@@ -12,6 +12,7 @@ on:
       - "data/outputs/figures/**"
       - "data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/RETIRED_ARCHIVES.md"
       - ".github/workflows/data-output-path-guard.yml"
+      - ".github/actions/setup-julia/action.yml"
       - "Project.toml"
       - "Manifest.toml"
   push:
@@ -26,6 +27,7 @@ on:
       - "data/outputs/figures/**"
       - "data/outputs/results/relaxtime/transport/threshold_cache_upgrade_20261021/RETIRED_ARCHIVES.md"
       - ".github/workflows/data-output-path-guard.yml"
+      - ".github/actions/setup-julia/action.yml"
       - "Project.toml"
       - "Manifest.toml"
   workflow_dispatch:
@@ -39,10 +41,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1.12.5"
+      - uses: ./.github/actions/setup-julia
 
       - name: Check data output path guard
         shell: bash

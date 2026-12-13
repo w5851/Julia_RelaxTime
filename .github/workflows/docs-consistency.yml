@@ -10,6 +10,7 @@ on:
       - "scripts/dev/check_sop_governance.jl"
       - "tests/scripts/config/test_sop_governance.jl"
       - ".github/workflows/docs-consistency.yml"
+      - ".github/actions/setup-julia/action.yml"
   push:
     branches: ["main"]
     paths:
@@ -20,6 +21,7 @@ on:
       - "scripts/dev/check_sop_governance.jl"
       - "tests/scripts/config/test_sop_governance.jl"
       - ".github/workflows/docs-consistency.yml"
+      - ".github/actions/setup-julia/action.yml"
   workflow_dispatch:
 
 jobs:
@@ -31,10 +33,7 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Setup Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1.12.5"
+      - uses: ./.github/actions/setup-julia
 
       - name: Run docs consistency check
         run: julia --project=. scripts/dev/check_docs_consistency.jl

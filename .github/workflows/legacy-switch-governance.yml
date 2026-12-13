@@ -7,6 +7,7 @@ on:
       - "tests/**"
       - "scripts/dev/check_legacy_solver_switch_leakage.jl"
       - ".github/workflows/legacy-switch-governance.yml"
+      - ".github/actions/setup-julia/action.yml"
   push:
     branches: ["main"]
     paths:
@@ -14,6 +15,7 @@ on:
       - "tests/**"
       - "scripts/dev/check_legacy_solver_switch_leakage.jl"
       - ".github/workflows/legacy-switch-governance.yml"
+      - ".github/actions/setup-julia/action.yml"
   workflow_dispatch:
 
 jobs:
@@ -23,10 +25,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1.12.5"
+      - uses: ./.github/actions/setup-julia
 
       - name: Run legacy switch leakage guard
         run: julia --project=. scripts/dev/check_legacy_solver_switch_leakage.jl

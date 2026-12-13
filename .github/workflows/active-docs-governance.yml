@@ -10,6 +10,7 @@ on:
       - "scripts/dev/check_active_docs_governance.jl"
       - "tests/scripts/config/test_active_docs_governance.jl"
       - ".github/workflows/active-docs-governance.yml"
+      - ".github/actions/setup-julia/action.yml"
   push:
     branches: ["main"]
     paths:
@@ -20,6 +21,7 @@ on:
       - "scripts/dev/check_active_docs_governance.jl"
       - "tests/scripts/config/test_active_docs_governance.jl"
       - ".github/workflows/active-docs-governance.yml"
+      - ".github/actions/setup-julia/action.yml"
   workflow_dispatch:
 
 jobs:
@@ -29,10 +31,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Julia
-        uses: julia-actions/setup-julia@v2
-        with:
-          version: "1.12.5"
+      - uses: ./.github/actions/setup-julia
 
       - name: Check active docs governance
         run: julia scripts/dev/check_active_docs_governance.jl
