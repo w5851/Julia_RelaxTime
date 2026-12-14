@@ -55,6 +55,35 @@ end
     process=:us_to_us
     cfg=as.InvariantMassSamplingConfig(rtol=1e-3)
     options=(p_nodes=4,angle_nodes=3,phi_nodes=5,n_sigma_points=4,sigma_cutoff=2.0,sampling_config=cfg)
+    @testset "Exact transfer reuse does not alias charge-dependent blocking" begin
+        cs = rt.TotalCrossSection
+        pair = cs._us_amplitudes()
+        anti = :ubarsbar_to_ubarsbar
+        context = as._prepare_rate_problem(process, qp, tp, kc; options...).context
+        @test cs._bound_rows!(pair, anti, context) === nothing
+        @test cs._bound_rows!(pair, process, context) === pair
+        @test cs._bound_rows!(pair, :ss_to_ss, context) === nothing
+        @test cs._bound_rows!(pair, anti, merge(context, (n_sigma_points=8,))) === nothing
+        @test cs._bound_rows!(pair, anti, merge(context, (thermo_params=merge(tp, (ξ=-0.3,)),))) === nothing
+        @test cs._bound_rows!(pair, anti, context) === pair
+        s = 9.5
+        direct(k, w=s) = cs.total_cross_section(k, w, qp, tp, kc; n_points=4)
+        paired(k, w=s) = cs._total_cross_section_core(k, w, qp, tp, kc; n_points=4, us_rows=pair)
+        @test paired(process) === direct(process)
+        @test length(pair.rows[s]) == 4
+        @test direct(anti) != direct(process)
+        @test paired(anti) === direct(anti)
+        @test paired(anti, nextfloat(s)) === direct(anti, nextfloat(s))
+        # Trap approximate hits, partially filled rows and capacity overflow.
+        t0 = pair.rows[s][1][1]
+        pair.rows[s][1] = (nextfloat(t0), NaN)
+        @test paired(anti) === direct(anti)
+        pop!(pair.rows[s])
+        @test paired(anti) === direct(anti)
+        pair.remaining = 0
+        @test paired(process, 10.0) === direct(process, 10.0)
+        @test !haskey(pair.rows, 10.0)
+    end
     cache=as.build_invariant_mass_cache(process,qp,tp,kc;options...)
     @test cache.statistics.reason=="invariant_mass_gauss"
     @test cache.estimated_error<=cfg.atol+cfg.rtol*cache.rate

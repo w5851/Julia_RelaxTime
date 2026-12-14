@@ -47,6 +47,11 @@ r = Models.solve_gap_and_transport(profile, T, 0.0; xi=0.0)
 ## 缓存、诊断与失败
 
 每个背景独立持有静态圈表、最近运动学点和入射热权重。严格相等的同位旋或电荷共轭条件成立时复用通道率。
+在串行计算中，若 `us_to_us` 与 `ubarsbar_to_ubarsbar` 均需重算且不能直接复用整道率，
+只在有序味码、交换道和传播子背景一致时复用相同 `(s,t)` 上的 `|M|²`。
+末态阻塞、截面、入射热权重与自适应积分仍分开计算，不要求有限化学势下两道率相等。
+每个背景最多保存 98,304 对 `(t, |M|²)`，只发布完整行；节点不符或超出容量时按原公式计算。
+单侧恢复和并发通道不启用这张表。
 17 道按 `RelaxationTime.REQUIRED_RATE_KEYS_FOR_TAU` 的顺序交给 workflow。
 不变量质量 profile 可设 `channel_workers=n`（CLI：`--channel-workers n`），
 其中 `1 ≤ n ≤ Threads.nthreads()`；并行时工作区归各任务，回调顺序保持一致。

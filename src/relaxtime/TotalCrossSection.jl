@@ -95,7 +95,7 @@ using ..KinematicChecks: check_kinematic_threshold, kinematic_error_mode, emit_r
 using ..GaussLegendre: standard_nodes_weights
 using Main.PNJLQuarkDistributions_Aniso: quark_distribution_aniso, antiquark_distribution_aniso
 using ..ScatteringAmplitude: scattering_amplitude_squared, prepare_scattering_context, scattering_amplitude_squared_prepared, prepare_s_propagator
-using ..ParticleSymbols: parse_scattering_process, is_antiquark
+using ..ParticleSymbols: parse_scattering_process, is_antiquark, parse_scattering_process_flavor_codes
 using ..DifferentialCrossSection: differential_cross_section
 using ..OneLoopIntegrals: distribution_value
 
@@ -637,6 +637,34 @@ function total_cross_section(
     return _total_cross_section_core(process, s, quark_nt, thermo_nt, K_coeffs; n_points=n_points, fast_path=fast_path)
 end
 
+# A serial pair shares only |M|². Both maps route the same ordered flavours
+# through the same t/u exchanges in this implementation, even at finite μ.
+# Occupations, blocking and adaptive s nodes remain channel-specific.
+mutable struct _USAmplitudeRows
+    binding::Union{Nothing,NamedTuple}
+    rows::Dict{Float64,Vector{NTuple{2,Float64}}}
+    remaining::Int
+end
+
+function _us_amplitudes()
+    a, b = :us_to_us, :ubarsbar_to_ubarsbar
+    SCATTERING_MESON_MAP[a] == SCATTERING_MESON_MAP[b] &&
+        SCATTERING_MESON_MAP[a][:type] === :qq &&
+        parse_scattering_process_flavor_codes(a) == parse_scattering_process_flavor_codes(b) ||
+        return nothing
+    # At most 1.5 MiB of (t, |M|²) payload per point, not a global table.
+    return _USAmplitudeRows(nothing, Dict{Float64,Vector{NTuple{2,Float64}}}(), 98_304)
+end
+
+function _bound_rows!(memo, process, context)
+    memo === nothing && return nothing
+    process in (:us_to_us, :ubarsbar_to_ubarsbar) || return nothing
+    if memo.binding === nothing && process === :us_to_us
+        memo.binding = context
+    end
+    return memo.binding === context ? memo : nothing
+end
+
 function _total_cross_section_core(
     process::Symbol,
     s::Float64,
@@ -645,6 +673,7 @@ function _total_cross_section_core(
     K_coeffs::NamedTuple;
     n_points::Int=DEFAULT_T_INTEGRAL_POINTS,
     fast_path::Bool=true,
+    us_rows::Union{Nothing,_USAmplitudeRows}=nothing,
 )::Float64
     # 步骤1: 预解析过程上下文（热点路径复用）
     ctx = prepare_scattering_context(process, quark_params)
@@ -726,6 +755,14 @@ function _total_cross_section_core(
     # 步骤7: 对 t 积分（高斯求积）
     s_propagator = fast_path && ctx.scattering_type === :qqbar ?
         prepare_s_propagator(process,s,quark_params,thermo_params,K_coeffs) : nothing
+    count = n_points * (length(edges) - 1)
+    record = us_rows !== nothing && process === :us_to_us && count <= us_rows.remaining
+    row = if record
+        Vector{NTuple{2,Float64}}(undef, count)
+    elseif us_rows !== nothing && process === :ubarsbar_to_ubarsbar
+        get(us_rows.rows, s, nothing)
+    end
+    reuse = !record && row !== nothing && length(row) == count
     σ = 0.0
     @inbounds for j in 1:length(edges)-1
       scale_t=(edges[j+1]-edges[j])/2
@@ -735,7 +772,10 @@ function _total_cross_section_core(
         w = scale_t * weights_std[i]
         
         # 7.1 计算散射矩阵元
-        M_squared = if fast_path
+        slot = (j - 1) * n_points + i
+        M_squared = if reuse && row[slot][1] === t
+            row[slot][2]
+        elseif fast_path
             scattering_amplitude_squared_prepared(
                 ctx, s, t, quark_params, thermo_params, K_coeffs, s_propagator
             )
@@ -745,6 +785,7 @@ function _total_cross_section_core(
             )
         end
 
+        record && (row[slot] = (t, M_squared))
         if !isfinite(M_squared)
             get(thermo_params,:split_transfer,false) && throw(DomainError((process,s,t,M_squared),
                 "nonfinite squared amplitude in the invariant mass integral"))
@@ -797,6 +838,11 @@ function _total_cross_section_core(
       end
     end
     
+    if record
+        # Publish only a complete row; a failed integral must not expose uninitialised entries.
+        us_rows.rows[s] = row
+        us_rows.remaining -= count
+    end
     return σ
 end
 

@@ -5,6 +5,7 @@
 using LinearAlgebra: eigvals
 using ..PairLoopQuadrature: PairLoopPlan, pair_b0_pv
 using ..PolarizationCache: PointScatteringContext
+using ..TotalCrossSection: _bound_rows!, _total_cross_section_core
 
 struct InvariantMassSamplingConfig
     rtol::Float64
@@ -603,6 +604,7 @@ end
 function _build_invariant_mass_cache(
     process, problem;
     point_context::Union{Nothing,PointScatteringContext}=nothing,
+    us_amplitudes=nothing,
     shapes::Union{Nothing,Dict{Tuple{Float64,Float64,Bool,Float64,Float64,Bool},PairShapeTable}}=nothing,
 )
     ctx, cfg = problem.context, problem.sampling
@@ -654,6 +656,7 @@ function _build_invariant_mass_cache(
     end
     sort!(unique!(breaks))
     ts = merge(tp, (point_scattering=point, split_transfer=true))
+    rows = _bound_rows!(us_amplitudes, process, ctx)
     samples = Dict{Float64,Float64}()
     function integrand(w)
         ps, _, _ = _pair_kinematics(tab.pair, w)
@@ -663,7 +666,8 @@ function _build_invariant_mass_cache(
                 throw(ArgumentError("invariant mass evaluation budget exhausted"))
             length(samples) < cfg.max_nodes ||
                 throw(ArgumentError("invariant mass node budget exhausted"))
-            z = total_cross_section(process, s, qp, ts, ctx.K_coeffs; n_points=ctx.n_sigma_points)
+            z = _total_cross_section_core(process, s, qp, ts, ctx.K_coeffs;
+                n_points=ctx.n_sigma_points, us_rows=rows)
             isfinite(z) && z >= 0 || throw(DomainError((s, z), "invalid cross section"))
             z
         end

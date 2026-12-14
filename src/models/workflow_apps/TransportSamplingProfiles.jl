@@ -265,7 +265,13 @@ function _profile_rates(runtime, state, options, on_cache, existing_rates, chann
     1 <= channel_workers <= Threads.nthreads() ||
         throw(ArgumentError("channel_workers must be between 1 and the Julia thread count"))
     channel_workers > 1 && return _profile_rates_parallel(runtime, state, options, on_cache, existing_rates, channel_workers)
+    # Only the serial pair shares a context. Skip the extra workspace when a
+    # channel was resumed or the entire conjugate rate is already an alias.
+    pair = !haskey(existing_rates,:us_to_us) && !haskey(existing_rates,:ubarsbar_to_ubarsbar) &&
+        _equivalent_rate(:ubarsbar_to_ubarsbar,state.quark_params,state.thermo_params,
+            state.propagator_quark_params) !== :us_to_us
     point = RT.PolarizationCache.PointScatteringContext(interpolate_static=true)
+    us_amplitudes = pair ? RT.TotalCrossSection._us_amplitudes() : nothing
     rates = Dict{Symbol,Float64}()
     caches = Dict{Symbol,AS.InvariantMassRateCache}()
     diagnostics = NamedTuple[]
@@ -290,7 +296,8 @@ function _profile_rates(runtime, state, options, on_cache, existing_rates, chann
                     merge(c.statistics, (evaluations=0, reason="exact_symmetry:" * String(alias))),
                 )
             else
-                AS._build_invariant_mass_cache(process, prob; point_context=point, shapes=shapes)
+                AS._build_invariant_mass_cache(process, prob; point_context=point, shapes=shapes,
+                    us_amplitudes=us_amplitudes)
             end
         end
         cache = measured.value
