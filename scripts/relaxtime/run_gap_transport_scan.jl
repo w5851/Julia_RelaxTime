@@ -286,9 +286,6 @@ function run_scan(opts::ScanOptions, ctx::ProvenanceMetadata.RunContext;
 
     existing = opts.resume && isfile(opts.output) && !opts.overwrite ? read_existing_keys(opts.output) : Set{Tuple{Float64,Float64,Float64}}()
 
-    if opts.overwrite && isfile(opts.output)
-        rm(opts.output)
-    end
     if opts.channel_diagnostics_output !== nothing && opts.overwrite && isfile(opts.channel_diagnostics_output)
         rm(opts.channel_diagnostics_output)
     end

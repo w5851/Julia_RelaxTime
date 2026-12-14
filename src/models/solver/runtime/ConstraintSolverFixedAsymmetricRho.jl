@@ -42,6 +42,7 @@ function _solve_constraint_fixedasymrho(
     xi::Real=0.0,
     p_num::Int=24,
     t_num::Int=8,
+    thermo_quadrature_policy::Symbol=_default_finite_policy(model),
     residual_norm_max::Real=1e-6,
     nlsolve_method::Symbol=:trust_region,
     rho0::Real,
@@ -58,6 +59,7 @@ function _solve_constraint_fixedasymrho(
         p_num=p_num,
         t_num=t_num,
         model_kind=model_kind,
+        thermo_quadrature_policy=thermo_quadrature_policy,
     )
     joint_residual! = _instrument_fixedasymrho_residual(Conditions._joint_solver_residual(mode, joint_params, model), work_telemetry)
 
@@ -95,6 +97,7 @@ function _solve_constraint_fixedasymrho(
             xi=xi,
             p_num=p_num,
             t_num=t_num,
+            thermo_quadrature_policy=thermo_quadrature_policy,
             rho0_scale=rho0,
             state_n=5,
             mu_n=3,
@@ -116,6 +119,7 @@ function _solve_constraint_fixedasymrho(
             xi=xi,
             p_num=p_num,
             t_num=t_num,
+            thermo_quadrature_policy=thermo_quadrature_policy,
         )
 
         joint_thermo_finite = isfinite(joint_thermo.omega) && isfinite(joint_thermo.pressure) &&

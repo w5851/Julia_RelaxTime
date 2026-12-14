@@ -331,7 +331,7 @@ function _fixedrho_joint_problem_spec_forward_solve(model::AbstractQCDModel, mod
     xi = Float64(get(kwargs, :xi, 0.0))
     p_num = Int(get(kwargs, :p_num, 24))
     t_num = Int(get(kwargs, :t_num, 8))
-    thermo_quadrature_policy = Symbol(get(kwargs, :thermo_quadrature_policy, :tensor_gauss))
+    thermo_quadrature_policy = Symbol(get(kwargs, :thermo_quadrature_policy, _default_finite_policy(model)))
     thermo_quadrature_rtol = Float64(get(kwargs, :thermo_quadrature_rtol, 1e-8))
     thermo_quadrature_atol = Float64(get(kwargs, :thermo_quadrature_atol, 1e-10))
     thermo_quadrature_maxevals = Int(get(kwargs, :thermo_quadrature_maxevals, 10^7))

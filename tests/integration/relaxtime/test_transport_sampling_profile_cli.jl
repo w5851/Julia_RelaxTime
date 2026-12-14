@@ -51,6 +51,11 @@ end
         write(opts.output,"T_MeV,muB_MeV,xi\n200,0,0\n")
         original=read(opts.output)
         @test helpers.prepare_sampling_output!(opts)==contract
+        @test_throws ArgumentError helpers.prepare_sampling_output!(merge(opts,(sampling_profile="invariant_mass_v2",)))
+        if hasfield(Main.Models.PNJLModel, :finite_rs_rule)
+            model = Main.Models.PNJLModel(helpers.model_for_options(opts).params; finite_rs_rule=:rs_finite_c2)
+            @test_throws ArgumentError helpers.prepare_sampling_output!(merge(opts,(;model)))
+        end
         @test_throws ArgumentError helpers.prepare_sampling_output!(merge(opts,(compute_bulk=false,)))
         @test_throws ArgumentError helpers.prepare_sampling_output!(merge(opts,(propagator_xi_policy=:isotropic,)))
         @test_throws ArgumentError helpers.prepare_sampling_output!(merge(opts,(resume=false,)))
@@ -61,6 +66,7 @@ end
         write(helpers.sampling_diagnostics_path(opts),"old diagnostic")
         @test isfile(helpers.prepare_sampling_output!(merge(opts,(overwrite=true,))))
         @test !isfile(helpers.sampling_diagnostics_path(opts))
+        @test !isfile(opts.output)
     end
 end
 
@@ -83,5 +89,27 @@ end
         @test manifest["summary"]["success_count"]==0
         @test manifest["summary"]["error_count"]==1
         @test occursin("evaluation budget",read(opts.failed_points_output,String))
+    end
+end
+
+@testset "active CLI default, raw 48-point compatibility and explicit conflict" begin
+    mktempdir() do dir
+        args = ["--mode","fixed-T-sparse-muB","--xi-list","0.2","--muB-list","0",
+                "--T-list","200","--outdir",dir,"--dry-run"]
+        for (extra,id,n) in ((String[], "invariant_mass_v1", 48),
+                (["--sampling-profile","invariant_mass_v2"], "invariant_mass_v2", 16),
+                (["--tau-n-sigma","48"], "invariant_mass_v1", 48),
+                (["--sampling-profile","invariant_mass_v1"], "invariant_mass_v1", 48))
+            phase = Main.PhaseGuidedCLI.parse_args(vcat(args, extra))
+            scan = Main._build_runtime_scan_opts(joinpath(dir,"out.csv"), phase)
+            direct = Main.parse_args(vcat(["--output",joinpath(dir,"direct.csv")],extra))
+            for opts in (scan, direct)
+                rt = Main.build_scan_runtime(opts)
+                @test rt.profile.id == id
+                @test rt.tau_kwargs.n_sigma_points == n
+            end
+        end
+        @test_throws ArgumentError Main.PhaseGuidedCLI.parse_args(vcat(args,
+            ["--sampling-profile","invariant_mass_v2","--tau-n-sigma","48"]))
     end
 end

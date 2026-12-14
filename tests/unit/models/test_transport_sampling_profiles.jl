@@ -9,6 +9,7 @@ const TSP = Models.TransportSamplingProfiles
     eq = (x_state=[-0.1,-0.1,-0.2,0.4,0.3],mu_vec=[0.2,0.2,0.2],masses=[1.0,1.0,2.0])
     @test_throws ArgumentError Models.solve_transport_from_equilibrium(runtime.profile,eq,1.,0.2)
     @test_throws ArgumentError TSP.solve_profile_transport(runtime,merge(eq,(residual_norm=2e-9,)),1.,0.2)
+    @test_throws ArgumentError TSP.solve_profile_transport(runtime,merge(eq,(residual_norm=0.,)),1.,0.2)
 end
 
 @testset "transport sampling profile effective numerical context" begin
@@ -76,7 +77,9 @@ end
     mktempdir() do dir
         for (section,key,value) in (("tau_integral","p_nodes",0),("background","thermal_p_max_inv_fm",Inf),
             ("a_integral","ignored_knob",3),("sampling","max_evaluations",0),
-            ("sampling","max_events",100),("sampling","weighted_window",0.1))
+            ("sampling","max_events",100),("sampling","weighted_window",0.1),
+            ("sampling","transfer_map","typo"),("sampling","transfer_map",1),
+            ("background","finite_rs_rule","typo"))
             data=deepcopy(source)
             data[section][key]=value
             path=joinpath(dir,"invalid.toml")
@@ -94,5 +97,41 @@ end
             end
             @test_throws ArgumentError TSP.load_profile(path)
         end
+    end
+end
+
+@testset "transport v2 is opt-in; v1 and raw APIs remain reproducible" begin
+    @test TSP.build_runtime().profile.id == "invariant_mass_v1"
+    @test TSP.AS.DEFAULT_INVARIANT_MASS_CONFIG.transfer_map === :affine
+    @test TSP.AS.DEFAULT_INVARIANT_MASS_CONFIG.rtol == 6e-5
+    for family in ("invariant_mass", "ward_moller_sphere_invariant")
+        legacy = TSP.load_profile(family * "_v1")
+        active = TSP.load_profile(family * "_v2")
+        @test legacy.physics == active.physics
+        @test legacy.sampling.relative_velocity == active.sampling.relative_velocity
+        for (profile, rule, mapping, n, rtol, shape) in (
+                (legacy, :tensor_gauss, :affine, 48, 6e-5, 1e-5),
+                (active, :tensor_gauss, :cubic, 16, 6e-6, 1.2e-6))
+            config = TSP.effective_config(profile)
+            rt = TSP.build_runtime(profile)
+            actual = hasproperty(rt.model, :finite_rs_rule) ? rt.model.finite_rs_rule : :tensor_gauss
+            @test actual === config.background.finite_rs_rule === rule
+            @test rt.tau_kwargs.sampling_config.transfer_map === config.sampling.transfer_map === mapping
+            @test rt.tau_kwargs.n_sigma_points == config.tau_integral.t_nodes == n
+            @test rt.tau_kwargs.sampling_config.rtol == config.sampling.rtol == rtol
+            @test config.shape_tol ≈ shape
+        end
+    end
+    mktempdir() do dir
+        input = TOML.parsefile(TSP.load_profile("invariant_mass_v2").source_path)
+        input["tau_integral"]["t_nodes"] = 29
+        input["sampling"]["transfer_map"] = "affine"
+        input["sampling"]["rtol"] = 4e-6
+        path = joinpath(dir,"custom.toml")
+        open(io->TOML.print(io,input),path,"w")
+        config = TSP.effective_config(TSP.load_profile(path))
+        @test config.tau_integral.t_nodes == 29
+        @test config.sampling.transfer_map === :affine
+        @test config.shape_tol ≈ 8e-7
     end
 end

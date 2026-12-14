@@ -11,7 +11,7 @@ const _PNJLFirstOrder = Union{Float64,ForwardDiff.Dual{<:Any,Float64}}
         T isa _PNJLFirstOrder && ForwardDiff.value(T) > 0 &&
         eltype(x) <: _PNJLFirstOrder && eltype(mu) <: _PNJLFirstOrder &&
         promote_type(eltype(x),eltype(mu),typeof(T)) <: _PNJLFirstOrder &&
-        get(kw, :thermo_quadrature_policy, :tensor_gauss) === :tensor_gauss
+        get(kw, :thermo_quadrature_policy, _default_finite_policy(model)) in (:tensor_gauss, :rs_finite_c2)
 end
 
 # L = log(1 + 3 Phi z + 3 PhiBar z^2 + z^3), t=log(z).
@@ -99,8 +99,8 @@ function _pnjl_moments(model::PNJLModel,x,mu,T,xi,p_num,t_num,full::Val{Full},kw
         get(kw,:thermo_quadrature_rtol,1e-8),get(kw,:thermo_quadrature_atol,1e-10),
         get(kw,:thermo_quadrature_maxevals,10^7))
     nodes = isnothing(trial) ?
-        _pnjl_model_cached_nodes(p_num,iszero(xi) && t_num > 0 ? 1 : t_num;
-            p_max_inv_fm=model.params.thermal_p_max_inv_fm) : trial
+        PNJLIntegrals.finite_thermal_nodes(get(kw, :thermo_quadrature_policy, _default_finite_policy(model)),
+            p_num, iszero(xi) && t_num > 0 ? 1 : t_num, xi, model.params.thermal_p_max_inv_fm) : trial
     phi = SVector(x[1],x[2],x[3])
     masses = calculate_mass_vec(model,phi)
     y = SVector(phi...,x[4],x[5],T)
@@ -157,7 +157,9 @@ function _radial_trial_rule(p_num,t_num,cutoff,xi)
 end
 
 function _trial_rule(model,T,xi,p_num,t_num,policy)
-    model isa PNJLModel && policy === :tensor_gauss && T isa Float64 &&
+    # C2 already uses the same small rule throughout each eligible solve.
+    PNJLIntegrals.use_finite_rs(policy, p_num, t_num, xi) && return nothing
+    model isa PNJLModel && policy in (:tensor_gauss, :rs_finite_c2) && T isa Float64 &&
         xi isa Float64 && 0 < abs(xi) <= 0.6 && 64 <= p_num <= 128 && t_num >= 8 ||
         return nothing
     cutoff = model.params.thermal_p_max_inv_fm
@@ -171,6 +173,6 @@ function _trial_rule(model,T,xi,p_num,t_num,policy)
     end
 end
 
-# Always recompute near a root on the requested tensor grid. Acceptance,
+# Always recompute near a root on the requested finite grid. Acceptance,
 # thermodynamics and implicit derivatives also use that grid, independently.
 @inline _requires_tensor(F) = maximum(x -> abs(ForwardDiff.value(x)), F) < 1e-6

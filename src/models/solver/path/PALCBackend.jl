@@ -53,7 +53,7 @@ function _scan_path_controls_supported(kwargs)
 end
 
 function _path_options(model, path; residual_norm_max::Real=1e-6,
-    iterations::Integer=300, thermo_quadrature_policy::Symbol=:tensor_gauss,
+    iterations::Integer=300, thermo_quadrature_policy::Symbol=_default_finite_policy(model),
     thermo_quadrature_rtol::Real=1e-8, thermo_quadrature_atol::Real=1e-10,
     thermo_quadrature_maxevals::Integer=10^7, physicality_check::Function=((_, _) -> true),
     hard_constraints=nothing, reuse_corrector::Bool=false,
@@ -75,8 +75,9 @@ function _path_options(model, path; residual_norm_max::Real=1e-6,
     end
     PNJLIntegrals.validate_rs_anisotropy(path.xi)
     PNJLIntegrals.validate_thermal_quadrature_policy(thermo_quadrature_policy)
-    thermo_quadrature_policy === :tensor_gauss || throw(ArgumentError(
-        "PALC paths currently support thermo_quadrature_policy=:tensor_gauss"))
+    (thermo_quadrature_policy === :tensor_gauss ||
+        (model isa PNJLModel && thermo_quadrature_policy === :rs_finite_c2)) ||
+        throw(ArgumentError("PALC requires tensor_gauss or scalar PNJL rs_finite_c2"))
     residual_tol = _path_positive_real(residual_norm_max, :residual_norm_max)
     iteration_limit = _path_positive_int(iterations, :iterations)
     PNJLIntegrals.validate_thermal_quadrature_controls(
@@ -133,7 +134,11 @@ function _path_residual(model, path, options)
     nodes = cached_nodes(path.p_num, path.t_num;
         p_max_inv_fm=thermal_p_max_inv_fm(model))
     params = GapParams(_path_temperature(path, first(_path_values(path))), nodes, path.xi;
-        p_num=path.p_num, t_num=path.t_num, model_kind=_joint_model_kind(model))
+        p_num=path.p_num, t_num=path.t_num, model_kind=_joint_model_kind(model),
+        thermo_quadrature_policy=options.thermo.thermo_quadrature_policy,
+        thermo_quadrature_rtol=options.thermo.thermo_quadrature_rtol,
+        thermo_quadrature_atol=options.thermo.thermo_quadrature_atol,
+        thermo_quadrature_maxevals=options.thermo.thermo_quadrature_maxevals)
     return JointPathResidual(path, params)
 end
 
@@ -374,7 +379,8 @@ function resolve_scan_continuation(strategy::Symbol, model_kind::Symbol,
     constraint_mode::Symbol=:fixed_rho, controls_supported::Bool=true)
     strategy in (:auto, :legacy, :single_pass, :palc, :natural) || throw(ArgumentError(
         "continuation must be :auto, :legacy, :single_pass, :palc or :natural, got $(strategy)"))
-    supported = model_kind in (:PNJL, :RPNJL) && thermo_policy === :tensor_gauss &&
+    supported = ((model_kind in (:PNJL, :RPNJL) && thermo_policy === :tensor_gauss) ||
+        (model_kind === :PNJL && thermo_policy === :rs_finite_c2)) &&
         semantic_mode === :ground_state && selector === nothing && controls_supported &&
         constraint_mode in (:fixed_mu, :fixed_rho, :fixed_asymmetric_rho,
             :fixed_entropy, :fixed_sigma, :fixed_mub_conserved_charges)
@@ -391,7 +397,7 @@ function resolve_scan_continuation(strategy::Symbol, model_kind::Symbol,
     strategy === :natural && !(constraint_mode in (:fixed_rho,:fixed_asymmetric_rho)) &&
         throw(ArgumentError("natural continuation requires a density path"))
     strategy in (:palc, :single_pass, :natural) && !supported && throw(ArgumentError(
-        "$(strategy) scan requires PNJL/RPNJL, tensor_gauss, the standard ground_state selector " *
+        "$(strategy) scan requires PNJL/RPNJL with a supported finite rule, the standard ground_state selector " *
         "and supported path solver controls"))
     return strategy
 end
@@ -407,7 +413,7 @@ end
 function _constraint_path_route(strategy, model, path::ConstraintTPath; kwargs...)
     kind = model isa PNJLModel ? :PNJL : model isa RPNJLModel ? :RPNJL : model_kind_symbol(model)
     return resolve_scan_continuation(strategy, kind,
-        get(kwargs, :thermo_quadrature_policy, :tensor_gauss), :ground_state, nothing,
+        get(kwargs, :thermo_quadrature_policy, _default_finite_policy(model)), :ground_state, nothing,
         length(path.T_values); constraint_mode=_path_constraint_symbol(path),
         controls_supported=_scan_path_controls_supported(kwargs))
 end

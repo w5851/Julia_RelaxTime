@@ -14,6 +14,7 @@ struct InvariantMassSamplingConfig
     max_nodes::Int
     max_rounds::Int
     relative_velocity::Symbol
+    transfer_map::Symbol
     function InvariantMassSamplingConfig(;
         rtol::Real=6e-5,
         atol::Real=1e-12,
@@ -21,6 +22,7 @@ struct InvariantMassSamplingConfig
         max_nodes::Integer=12_000,
         max_rounds::Integer=40,
         relative_velocity=:cm,
+        transfer_map::Symbol=:affine,
     )
         rtol_f = Float64(rtol)
         atol_f = Float64(atol)
@@ -30,11 +32,13 @@ struct InvariantMassSamplingConfig
             max_evaluations > 0 && max_nodes >= 2 && max_rounds > 0 ||
             throw(ArgumentError("invalid invariant-mass sampling node/evaluation/round budget"))
         velocity_mode = _normalize_relative_velocity_policy(relative_velocity)
-        new(rtol_f, atol_f, Int(max_evaluations), Int(max_nodes), Int(max_rounds), velocity_mode)
+        transfer_map in (:affine, :cubic) || throw(ArgumentError("invalid transfer_map: $transfer_map"))
+        new(rtol_f, atol_f, Int(max_evaluations), Int(max_nodes), Int(max_rounds), velocity_mode, transfer_map)
     end
 end
 
 const DEFAULT_INVARIANT_MASS_CONFIG = InvariantMassSamplingConfig()
+_shape_tolerance(cfg::InvariantMassSamplingConfig) = min(1e-5, cfg.rtol / 5)
 
 struct SigmaSampleTable
     nodes::Vector{Float64}
@@ -577,7 +581,7 @@ function _prepare_rate_problem(
     _, lo, hi = _resolve_sigma_support_bounds(mi, mj, mc, md, cutoff, p_grid, p_w)
     lo < hi || throw(ArgumentError("empty invariant mass support: s_bo=$(lo) >= s_up=$(hi)"))
     identity = (
-        version=2,
+        version=3,
         algorithm=:invariant_mass,
         boosted=boosted,
         process=process,
@@ -597,7 +601,8 @@ function _prepare_rate_problem(
         sampling=_invariant_sampling_identity(sampling_config),
     )
     outer = (quark_params=qp, thermo_params=tp, np=length(p), nc=length(cw))
-    context = (quark_params=pq, thermo_params=pt, K_coeffs=K_coeffs, n_sigma_points=n_sigma_points, bounds=(lo, hi))
+    context = (quark_params=pq, thermo_params=pt, K_coeffs=K_coeffs, n_sigma_points=n_sigma_points,
+        transfer_map=sampling_config.transfer_map, bounds=(lo, hi))
     return (outer=outer, identity=identity, context=context, sampling=sampling_config, boosted=boosted)
 end
 
@@ -619,7 +624,7 @@ function _build_invariant_mass_cache(
     tab = get!(shape_cache, key) do
         pair = pair_weight(process, outer_q, outer_t, cfg, problem.outer.np, problem.outer.nc;
             boosted=problem.boosted)
-        _shape_table(pair, problem.identity.cutoff; tol=min(1e-5, cfg.rtol / 5))
+        _shape_table(pair, problem.identity.cutoff; tol=_shape_tolerance(cfg))
     end
     state = (quark_params=qp, thermo_params=tp, K_coeffs=ctx.K_coeffs)
     breaks = Float64[a, b]
@@ -667,7 +672,7 @@ function _build_invariant_mass_cache(
             length(samples) < cfg.max_nodes ||
                 throw(ArgumentError("invariant mass node budget exhausted"))
             z = _total_cross_section_core(process, s, qp, ts, ctx.K_coeffs;
-                n_points=ctx.n_sigma_points, us_rows=rows)
+                n_points=ctx.n_sigma_points, transfer_map=ctx.transfer_map, us_rows=rows)
             isfinite(z) && z >= 0 || throw(DomainError((s, z), "invalid cross section"))
             z
         end
@@ -756,7 +761,7 @@ function get_sigma(cache::InvariantMassRateCache, s::Float64; direct::Bool=true)
     end
     tp = merge(ctx.thermo_params, (split_transfer=true,))
     value = total_cross_section(cache.process, s, ctx.quark_params, tp, ctx.K_coeffs;
-        n_points=ctx.n_sigma_points)
+        n_points=ctx.n_sigma_points, transfer_map=get(ctx, :transfer_map, :affine))
     isfinite(value) && value >= 0 || throw(DomainError((s, value), "invalid direct cross section"))
     return value
 end

@@ -27,7 +27,7 @@
 - `continuation`（`:auto`、`:legacy`、`:single_pass`、`:palc`）与 `palc_options`
 - `solver_backend`
 - `p_num`, `t_num`
-- `thermo_quadrature_policy`（`:tensor_gauss` 或 PNJL 标量热核的 `:rs_reduced_adaptive`）
+- `thermo_quadrature_policy`（`:tensor_gauss`、标量 PNJL 的 `:rs_finite_c2` 或 `:rs_reduced_adaptive`）
 - `thermo_quadrature_rtol`, `thermo_quadrature_atol`, `thermo_quadrature_maxevals`
 - `progress_cb`
 
@@ -79,6 +79,11 @@ PNJL 默认采用三次目标预测、带回溯的 Newton 校正和中心有限�
 [路径校正与 Jacobian 选项](../solver/Overview.md)。
 
 ## 输出合同
+
+标量 PNJL 可传 `thermo_quadrature_policy=:rs_finite_c2`，按[有限热积分规则](../solver/ConstraintModes.md)处理非零 ξ；
+兼容默认值仍是 `:tensor_gauss`。有限消角扫描生成同名 `.finite_rule`，
+与 CSV 一并保留。续扫时，已有记录的规则或阶数不符，或准备以 C2 追加未标识的结果，都会拒绝；
+请另选输出文件，不要给历史文件手工补标签。
 
 T-μ 扫描的稳定跨模块产物是 CSV，而不是 Julia 内部结构本身。当前 header 为：
 

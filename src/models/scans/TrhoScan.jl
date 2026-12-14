@@ -263,6 +263,8 @@ function run_trho_scan(;
             _effective_solver_backend(solver_backend, model_kind; auto_pnjl_backend) === :models)
     model_kind === :PNJL && foreach(PNJLIntegrals.validate_rs_anisotropy, xi_values)
     PNJLIntegrals.validate_thermal_quadrature_policy(thermo_quadrature_policy)
+    thermo_quadrature_policy === :rs_finite_c2 && model_kind !== :PNJL &&
+        throw(ArgumentError("rs_finite_c2 requires the scalar PNJL model"))
     if thermo_quadrature_policy === :rs_reduced_adaptive
         model_kind === :PNJL || throw(ArgumentError(
             "rs_reduced_adaptive thermal quadrature is supported only for model_kind=:PNJL",
@@ -287,7 +289,10 @@ function run_trho_scan(;
 
     Models._check_scan_stop(stop_requested)
     mkpath(dirname(output_path))
-    completed = (resume && !overwrite && isfile(output_path)) ? ScanCommon.load_completed_keys3(output_path; digits=6) : Set{NTuple{3, Float64}}()
+    exact_xi = thermo_quadrature_policy === :rs_finite_c2
+    rule_record = ScanCommon.finite_rule_record(output_path, model_kind, thermo_quadrature_policy,
+        p_num, t_num; overwrite)
+    completed = (resume && !overwrite && isfile(output_path)) ? ScanCommon.load_completed_keys3(output_path; digits=6, exact_xi=exact_xi) : Set{NTuple{3, Float64}}()
     io_mode = (overwrite || !isfile(output_path)) ? "w" : "a"
     io_mode == "a" && ScanCommon.ensure_convergence_header!(output_path, LEGACY_HEADER, HEADER)
 
@@ -308,6 +313,7 @@ function run_trho_scan(;
     rho_scan_order = reverse_rho ? reverse(collect(rho_values)) : collect(rho_values)
 
     open(output_path, io_mode) do io
+        isnothing(rule_record) || write(rule_record.tag, rule_record.key * "\n")
         if io_mode == "w"
             println(io, HEADER)
         end
@@ -329,7 +335,7 @@ function run_trho_scan(;
                 Models.FixedRhoPath(T / ħc_MeV_fm, rho_scan_order; xi, p_num, t_num)
             path_results = nothing
             single_previous = nothing
-            if continuation_mode in (:palc,:natural) && any(rho -> !(ScanCommon.key3(T, rho, xi; digits=6) in completed), rho_scan_order)
+            if continuation_mode in (:palc,:natural) && any(rho -> !(ScanCommon.key3(T, rho, xi; digits=6, exact_xi=exact_xi) in completed), rho_scan_order)
                 path_result = Models.solve_path(create_model(model_kind), path;
                     anchor_strategy=reuse_temperature_anchor && model_kind === :PNJL ?
                         Models._reusable_endpoint_anchor(previous_path, path) : nothing,
@@ -345,7 +351,7 @@ function run_trho_scan(;
             for (rho_index, rho) in enumerate(rho_scan_order)
             Models._check_scan_stop(stop_requested)
             stats[:total] += 1
-            key = ScanCommon.key3(T, rho, xi; digits=6)
+            key = ScanCommon.key3(T, rho, xi; digits=6, exact_xi=exact_xi)
             
             if key in completed
                 stats[:skipped] += 1
@@ -925,7 +931,7 @@ function _write_row(io, T, rho, xi, result, message;
         acceptable_residual=ACCEPTABLE_RESIDUAL, accepted=_is_success(result)))
     if result === nothing
         values = (
-            _fmt(T), _fmt(rho), _fmt(xi),
+            _fmt(T), _fmt(rho), ScanCommon.fmt_xi(xi, thermo_quadrature_policy === :rs_finite_c2),
             "NaN", "NaN", "NaN", "NaN",
             "NaN", "NaN", "NaN",
             "NaN", "NaN", "NaN",
@@ -970,7 +976,7 @@ function _write_row(io, T, rho, xi, result, message;
     values = (
         _fmt(T),
         _fmt(rho),
-        _fmt(xi),
+        ScanCommon.fmt_xi(xi, thermo_quadrature_policy === :rs_finite_c2),
         _fmt(mu_vec_mev[1]),
         _fmt(mu_vec_mev[2]),
         _fmt(mu_vec_mev[3]),
@@ -1067,6 +1073,9 @@ function new_rho_point_session(; model_kind::Symbol=:PNJL,
         continuation::Symbol=:auto,
         palc_options::NamedTuple=(;),
         reuse_temperature_anchor::Bool=true)
+    PNJLIntegrals.validate_thermal_quadrature_policy(thermo_quadrature_policy)
+    thermo_quadrature_policy === :rs_finite_c2 && model_kind !== :PNJL &&
+        throw(ArgumentError("rs_finite_c2 requires the scalar PNJL model"))
     Models.resolve_scan_continuation(continuation, model_kind, thermo_quadrature_policy,
         :ground_state, nothing, 5)
     model_kind in ScanCommon.SUPPORTED_SCAN_MODEL_KINDS ||
@@ -1106,7 +1115,11 @@ function prepare_rho_path!(session::RhoPointSession, T::Real, xi::Real, values)
     path = Models.FixedRhoPath(T / ħc_MeV_fm, pending;
         xi, p_num=session.p_num, t_num=session.t_num)
     model = create_model(session.model_kind)
-    common = (; iterations=session.iterations, work_telemetry=session.telemetry)
+    common = (; iterations=session.iterations, work_telemetry=session.telemetry,
+        thermo_quadrature_policy=session.thermo_quadrature_policy,
+        thermo_quadrature_rtol=session.thermo_quadrature_rtol,
+        thermo_quadrature_atol=session.thermo_quadrature_atol,
+        thermo_quadrature_maxevals=session.thermo_quadrature_maxevals)
     result = Models.solve_path(model, path;
         anchor_strategy=session.reuse_temperature_anchor && session.model_kind === :PNJL ?
             Models._reusable_endpoint_anchor(session.previous_path, path) : nothing,

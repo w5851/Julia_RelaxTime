@@ -29,7 +29,7 @@
 - `hybrid_weighted_fallback`
 - `solver_backend`
 - `p_num`, `t_num`
-- `thermo_quadrature_policy`（`:tensor_gauss` 或 PNJL 标量热核的 `:rs_reduced_adaptive`）
+- `thermo_quadrature_policy`（`:tensor_gauss`、标量 PNJL 的 `:rs_finite_c2` 或 `:rs_reduced_adaptive`）
 - `thermo_quadrature_rtol`, `thermo_quadrature_atol`, `thermo_quadrature_maxevals`
 
 返回值与 T-μ 扫描一致，也是 `(total, success, failure, skipped, output)` 风格的命名元组。
@@ -82,6 +82,11 @@ resume 保留已有行；部分完成的等温线会重建所选路径，仅写�
 - 若 Maxwell 失败集中在少数温度切片，优先局部加密 `ρ`，不要先盲目增大全局积分参数
 
 ## 输出合同
+
+标量 PNJL 可传 `thermo_quadrature_policy=:rs_finite_c2`，按[有限热积分规则](../solver/ConstraintModes.md)处理非零 ξ；
+兼容默认值仍是 `:tensor_gauss`。有限消角扫描生成同名 `.finite_rule`，
+与 CSV 一并保留。续扫时，已有记录的规则或阶数不符，或准备以 C2 追加未标识的结果，都会拒绝；
+请另选输出文件，不要给历史文件手工补标签。
 
 T-ρ 扫描的稳定跨模块产物同样是 CSV。当前 header 为：
 

@@ -429,7 +429,7 @@ function solve_gap(
     if model isa PNJLModel && s.jacobian === :forward && s.ftol < 1e-6 &&
             eltype(normalize_mu_vec(mu_vec)) === Float64
         trial = _trial_rule(model, T, get(kwargs,:xi,0.), get(kwargs,:p_num,64),
-            get(kwargs,:t_num,8), get(kwargs,:thermo_quadrature_policy,:tensor_gauss))
+            get(kwargs,:t_num,8), get(kwargs,:thermo_quadrature_policy,_default_finite_policy(model)))
         if trial !== nothing
             residual! = _trial_gap_residual(residual!, trial)
         end

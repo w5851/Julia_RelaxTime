@@ -7,7 +7,7 @@ function _solve_constraint_fixedmu(
     xi::Real=0.0,
     p_num::Int=24,
     t_num::Int=8,
-    thermo_quadrature_policy::Symbol=:tensor_gauss,
+    thermo_quadrature_policy::Symbol=_default_finite_policy(model),
     thermo_quadrature_rtol::Float64=1e-8,
     thermo_quadrature_atol::Float64=1e-10,
     thermo_quadrature_maxevals::Int=10^7,

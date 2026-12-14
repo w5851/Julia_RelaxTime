@@ -85,7 +85,7 @@ function run_phase_guided_scan(opts::PhaseGuidedCLI.PhaseGuidedScanOptions, ctx;
     Main.TransportSamplingScanConfig.prepare_sampling_output!(scan_opts)
 
     if opts.overwrite
-        for path in (paths.result_csv, paths.plan_csv, paths.readme, paths.effective_config, paths.failed_points, paths.channel_diagnostics)
+        for path in (paths.plan_csv, paths.readme, paths.effective_config, paths.failed_points, paths.channel_diagnostics)
             isfile(path) && rm(path)
         end
     end
@@ -115,10 +115,6 @@ function run_phase_guided_scan(opts::PhaseGuidedCLI.PhaseGuidedScanOptions, ctx;
     existing = scan_opts.resume && isfile(paths.result_csv) && !scan_opts.overwrite ?
         Main.read_existing_keys(paths.result_csv) :
         Set{Tuple{Float64,Float64,Float64}}()
-
-    if scan_opts.overwrite && isfile(paths.result_csv)
-        rm(paths.result_csv)
-    end
 
     io = open(paths.result_csv, "a")
     failed_io = open(paths.failed_points, "a")

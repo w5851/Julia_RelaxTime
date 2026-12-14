@@ -82,7 +82,8 @@ function solve_weighted_block_fallback(mode::FixedAsymmetricRho, T_fm::Real;
 
     thermal_nodes = cached_nodes(p_num, t_num)
     params = GapParams(Float64(T_fm), thermal_nodes, Float64(xi);
-        p_num=p_num, t_num=t_num, model_kind=model_kind)
+        p_num=p_num, t_num=t_num, model_kind=model_kind,
+        thermo_quadrature_policy=get(nlsolve_kwargs, :thermo_quadrature_policy, :tensor_gauss))
     raw_residual! = build_residual!(mode, params)
 
     best_x = copy(base_seed)

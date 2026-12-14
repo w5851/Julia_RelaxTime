@@ -1,7 +1,7 @@
 """Regenerate the twelve-point phase-guided transport baseline.
 
 `tests/baselines/relaxtime/baseline_invariant_mass_transport_v1.csv` records
-`candidate`/`qualified_candidate` from the default `invariant_mass_v1` profile
+`candidate`/`qualified_candidate` from the pinned `invariant_mass_v1` profile
 and `reference` from the tighter companion `invariant_mass_reference_v1`. Both
 are driven through the same production entrypoint that the regression exercises.
 
@@ -73,7 +73,8 @@ function main(args)
     rows = NamedTuple[]
     for (id, T, muB, xi) in points
         println("  computing $id (T=$T muB=$muB xi=$xi)"); flush(stdout)
-        cand = scan_point(; outdir=joinpath(workroot, id, "candidate"), T_MeV=T, muB_MeV=muB, xi=xi)
+        cand = scan_point(; outdir=joinpath(workroot, id, "candidate"), T_MeV=T, muB_MeV=muB, xi=xi,
+                           profile="invariant_mass_v1")
         ref = scan_point(; outdir=joinpath(workroot, id, "reference"), T_MeV=T, muB_MeV=muB, xi=xi,
                           profile=_REFERENCE_PROFILE)
         for observable in OBSERVABLES

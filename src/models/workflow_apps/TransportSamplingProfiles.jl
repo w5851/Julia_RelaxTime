@@ -41,7 +41,9 @@ function _section(data, name, int_keys, real_keys)
     return NamedTuple{(int_keys..., real_keys...)}((integers..., reals...))
 end
 
-function load_profile(name_or_path::AbstractString)
+const DEFAULT_PROFILE = "invariant_mass_v1"
+
+function load_profile(name_or_path::AbstractString=DEFAULT_PROFILE)
     path = isfile(name_or_path) ? abspath(name_or_path) : joinpath(PROFILE_ROOT, String(name_or_path) * ".toml")
     isfile(path) || throw(ArgumentError("transport sampling profile does not exist: $name_or_path"))
     bytes = read(path)
@@ -57,7 +59,11 @@ function load_profile(name_or_path::AbstractString)
         throw(ArgumentError("unknown transport sampling algorithm: $algorithm; expected :invariant_mass"))
     id = String(data["id"])
     isempty(strip(id)) && throw(ArgumentError("sampling profile id must not be empty"))
-    background = _section(data, "background", (:p_nodes, :cos_nodes), (:thermal_p_max_inv_fm, :residual_norm_max))
+    # Omitted fields in archived profiles always mean the historical tensor/affine rules.
+    rule = pop!(data["background"], "finite_rs_rule", "tensor_gauss")
+    rule in ("tensor_gauss", "rs_finite_c2") || throw(ArgumentError("invalid finite_rs_rule: $rule"))
+    bg = _section(data, "background", (:p_nodes, :cos_nodes), (:thermal_p_max_inv_fm, :residual_norm_max))
+    background = merge(bg, (finite_rs_rule=Symbol(rule),))
     a = _section(data, "a_integral", (:p_nodes, :cos_nodes), (:scale_inv_fm,))
     q = _section(data, "tau_integral", (:p_nodes, :cos_nodes, :phi_nodes, :t_nodes), (:scale_inv_fm,))
     terminal = _section(data, "terminal_integral", (:p_nodes, :cos_nodes), (:scale_inv_fm,))
@@ -67,6 +73,11 @@ function load_profile(name_or_path::AbstractString)
         throw(ArgumentError("unsupported fields in sampling section: $(setdiff(Set(keys(sampling_values)), allowed_sampling))"))
     if haskey(sampling_values, :relative_velocity)
         sampling_values[:relative_velocity] = Symbol(sampling_values[:relative_velocity])
+    end
+    if haskey(sampling_values, :transfer_map)
+        value = sampling_values[:transfer_map]
+        value isa AbstractString || throw(ArgumentError("transfer_map must be a string"))
+        sampling_values[:transfer_map] = Symbol(value)
     end
     sampling = AS.InvariantMassSamplingConfig(; sampling_values...)
     raw_physics = get(data, "physics", Dict("a_method" => "quadrature", "b0_direction" => "aligned"))
@@ -86,8 +97,13 @@ function profile_model(profile::SamplingProfile; template=create_model(:PNJL),
         throw(ArgumentError("thermal_p_max_inv_fm must be positive and finite"))
     p = template.params
     values = NamedTuple{fieldnames(typeof(p))}(Tuple(getfield(p, k) for k in fieldnames(typeof(p))))
-    return PNJLModel(typeof(p)(; merge(values,
-        (thermal_p_max_inv_fm=Float64(thermal_p_max_inv_fm),))...))
+    params = typeof(p)(; merge(values, (thermal_p_max_inv_fm=Float64(thermal_p_max_inv_fm),))...)
+    rule = profile.background.finite_rs_rule
+    if !hasfield(PNJLModel, :finite_rs_rule)
+        rule === :tensor_gauss || throw(ArgumentError("finite RS quadrature not available in this model"))
+        return PNJLModel(params)
+    end
+    return PNJLModel(params; finite_rs_rule=rule)
 end
 
 function effective_config(profile::SamplingProfile)
@@ -101,6 +117,7 @@ function effective_config(profile::SamplingProfile)
         tau_integral=profile.tau_integral,
         terminal_integral=profile.terminal_integral,
         sampling=AS._invariant_sampling_identity(profile.sampling),
+        shape_tol=AS._shape_tolerance(profile.sampling),
         a_polarization=profile.physics.a_method === :ward_matched ? "ward_matched_RS" : "full_RS",
         a_coupling=profile.physics.a_method === :ward_matched ? "ward_matched_RS" : "full_RS",
         b0_direction=String(profile.physics.b0_direction),
@@ -111,7 +128,7 @@ function effective_config(profile::SamplingProfile)
     )
 end
 
-function build_runtime(profile::SamplingProfile)
+function build_runtime(profile::SamplingProfile=load_profile())
     model = profile_model(profile)
     cache = WorkflowCache()
     cache.model_cache[:PNJL] = model
@@ -369,14 +386,19 @@ function solve_profile_transport(runtime, equilibrium, T_inv_fm, mu_inv_fm; xi=0
     compute_bulk::Bool=true, propagator_xi_policy::Symbol=:match_thermo, on_channel=nothing,
     channel_workers::Int=1)
     profile = runtime.profile
-    # An externally supplied equilibrium may be a plain NamedTuple with
-    # no solver diagnostics. Check its equations on the profile background.
+    # A residual recorded on a different grid is not evidence that this state
+    # solves the requested equations. Validate the supplied branch, never reselect it.
     bg = profile.background
-    residual = hasproperty(equilibrium, :residual_norm) ? equilibrium.residual_norm :
-        _gap_norm_from_state(runtime.model, equilibrium.x_state, equilibrium.mu_vec, T_inv_fm;
-            xi, p_num=bg.p_nodes, t_num=bg.cos_nodes)
-    residual isa Real && isfinite(residual) && 0 <= residual <= min(1e-9, bg.residual_norm_max) ||
-        throw(ArgumentError("invariant mass transport requires an equilibrium residual ≤ 1e-9"))
+    rule = hasproperty(runtime.model, :finite_rs_rule) ? runtime.model.finite_rs_rule : :tensor_gauss
+    rule === bg.finite_rs_rule || throw(ArgumentError("runtime model does not match background rule"))
+    limit = min(1e-9, bg.residual_norm_max)
+    valid(x) = x isa Real && isfinite(x) && 0 <= x <= limit
+    if hasproperty(equilibrium, :residual_norm) && !valid(equilibrium.residual_norm)
+        throw(ArgumentError("invariant mass transport requires an equilibrium residual ≤ $limit"))
+    end
+    residual = _gap_norm_from_state(runtime.model, equilibrium.x_state, equilibrium.mu_vec, T_inv_fm;
+        xi, p_num=bg.p_nodes, t_num=bg.cos_nodes)
+    valid(residual) || throw(ArgumentError("state fails the profile background equations: $residual > $limit"))
     state_time = @timed point_state(profile, equilibrium, T_inv_fm, mu_inv_fm; xi=xi, propagator_xi_policy=propagator_xi_policy)
     state = state_time.value
     options = merge(runtime.tau_kwargs, (propagator_xi_policy=propagator_xi_policy,

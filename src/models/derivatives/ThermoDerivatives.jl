@@ -933,7 +933,7 @@ function bulk_viscosity_coefficients(T_fm::Real, mu_fm::Real;
     backend === :taylordiff || error("unreachable derivative backend: $backend")
     stationary = derivative_backend === :auto && resolved_model isa Models.PNJLModel &&
         series_iterations === nothing && linear_solve === :auto && isfinite(series_residual_tol) &&
-        get(thermo_quadrature_kwargs,:thermo_quadrature_policy,:tensor_gauss) === :tensor_gauss
+        get(thermo_quadrature_kwargs, :thermo_quadrature_policy, Models._default_finite_policy(resolved_model)) in (:tensor_gauss, :rs_finite_c2)
     return _bulk_viscosity_coefficients_taylordiff(
         T_fm,
         mu_fm;

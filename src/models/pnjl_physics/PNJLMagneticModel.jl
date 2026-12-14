@@ -51,7 +51,7 @@ function PNJLMagneticModel(
     kwargs...,
 )
     isempty(kwargs) || throw(ArgumentError("unsupported PNJLMagneticModel keyword(s): $(collect(keys(kwargs)))"))
-    base = PNJLModel(; profile=profile, physics_profile=physics_profile)
+    base = PNJLModel(; profile, physics_profile, finite_rs_rule=:tensor_gauss)
     thermo = _magnetic_thermodynamics_module()
     config_defaults = thermo.default_magnetic_config(
         eB_fm2=float(eB_fm2),

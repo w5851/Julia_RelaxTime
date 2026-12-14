@@ -213,6 +213,8 @@ function run_tmu_scan(;
             _effective_solver_backend(solver_backend, model_kind; auto_pnjl_backend) === :models)
     model_kind === :PNJL && foreach(PNJLIntegrals.validate_rs_anisotropy, xi_values)
     PNJLIntegrals.validate_thermal_quadrature_policy(thermo_quadrature_policy)
+    thermo_quadrature_policy === :rs_finite_c2 && model_kind !== :PNJL &&
+        throw(ArgumentError("rs_finite_c2 requires the scalar PNJL model"))
     if thermo_quadrature_policy === :rs_reduced_adaptive && model_kind !== :PNJL
         throw(ArgumentError("rs_reduced_adaptive thermal quadrature is supported only for model_kind=:PNJL"))
     end
@@ -231,7 +233,10 @@ function run_tmu_scan(;
 
     Models._check_scan_stop(stop_requested)
     mkpath(dirname(output_path))
-    completed = (resume && !overwrite && isfile(output_path)) ? ScanCommon.load_completed_keys3(output_path; digits=6) : Set{NTuple{3, Float64}}()
+    exact_xi = thermo_quadrature_policy === :rs_finite_c2
+    rule_record = ScanCommon.finite_rule_record(output_path, model_kind, thermo_quadrature_policy,
+        p_num, t_num; overwrite)
+    completed = (resume && !overwrite && isfile(output_path)) ? ScanCommon.load_completed_keys3(output_path; digits=6, exact_xi=exact_xi) : Set{NTuple{3, Float64}}()
     io_mode = (overwrite || !isfile(output_path)) ? "w" : "a"
     io_mode == "a" && ScanCommon.ensure_convergence_header!(output_path, LEGACY_HEADER, HEADER)
 
@@ -241,6 +246,7 @@ function run_tmu_scan(;
     continuation_seeds = Dict{Tuple{Float64, Float64}, Vector{Float64}}()
 
     open(output_path, io_mode) do io
+        isnothing(rule_record) || write(rule_record.tag, rule_record.key * "\n")
         if io_mode == "w"
             println(io, HEADER)
         end
@@ -256,7 +262,7 @@ function run_tmu_scan(;
                     Models.FixedMuPath(T / ħc_MeV_fm, Float64.(mu_values) ./ ħc_MeV_fm; xi, p_num, t_num)
                 path_results = nothing
                 single_previous = nothing
-                if continuation_mode === :palc && any(mu -> !(ScanCommon.key3(T, mu, xi; digits=6) in completed), mu_values)
+                if continuation_mode === :palc && any(mu -> !(ScanCommon.key3(T, mu, xi; digits=6, exact_xi=exact_xi) in completed), mu_values)
                     path_result = Models.solve_path(create_model(model_kind), path;
                         anchor_strategy=reuse_temperature_anchor && model_kind === :PNJL ?
                             Models._reusable_endpoint_anchor(previous_path, path) : nothing,
@@ -269,7 +275,7 @@ function run_tmu_scan(;
                 for (mu_index, mu) in enumerate(mu_values)
                     Models._check_scan_stop(stop_requested)
                     stats[:total] += 1
-                    key = ScanCommon.key3(T, mu, xi; digits=6)
+                    key = ScanCommon.key3(T, mu, xi; digits=6, exact_xi=exact_xi)
                     
                     if key in completed
                         stats[:skipped] += 1
@@ -314,7 +320,7 @@ function run_tmu_scan(;
 
                     # 写入结果
                     Models._check_scan_stop(stop_requested)
-                    _write_row(io, T, mu, xi, result, message)
+                    _write_row(io, T, mu, xi, result, message; exact_xi)
                     flush(io)
                     push!(completed, key)
 
@@ -636,13 +642,13 @@ function _solve_with_models(mode::ConstraintMode, T_fm, μ_fm;
 end
 
 """写入一行结果"""
-function _write_row(io, T, mu, xi, result, message)
+function _write_row(io, T, mu, xi, result, message; exact_xi=false)
     diagnostic_values = ScanCommon.convergence_csv_values(scan_acceptance_diagnostics(result;
         acceptable_residual=ACCEPTABLE_RESIDUAL, accepted=_is_success(result),
         physical_valid=result === nothing ? nothing : _scan_physical_valid(result)))
     if result === nothing
         values = (
-            _fmt(T), _fmt(mu), _fmt(xi),
+            _fmt(T), _fmt(mu), ScanCommon.fmt_xi(xi, exact_xi),
             "NaN", "NaN", "NaN", "NaN",
             "NaN", "NaN", "NaN", "NaN", "NaN",
             "NaN", "NaN", "NaN",
@@ -662,7 +668,7 @@ function _write_row(io, T, mu, xi, result, message)
     values = (
         _fmt(T),
         _fmt(mu),
-        _fmt(xi),
+        ScanCommon.fmt_xi(xi, exact_xi),
         _fmt(result.pressure),
         _fmt(result.rho_norm),
         _fmt(result.entropy),

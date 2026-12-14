@@ -64,6 +64,7 @@ end
         @test cs._bound_rows!(pair, process, context) === pair
         @test cs._bound_rows!(pair, :ss_to_ss, context) === nothing
         @test cs._bound_rows!(pair, anti, merge(context, (n_sigma_points=8,))) === nothing
+        @test cs._bound_rows!(pair, anti, merge(context, (transfer_map=:cubic,))) === nothing
         @test cs._bound_rows!(pair, anti, merge(context, (thermo_params=merge(tp, (ξ=-0.3,)),))) === nothing
         @test cs._bound_rows!(pair, anti, context) === pair
         s = 9.5
@@ -100,6 +101,26 @@ end
     middle=cache.table.nodes[mid_idx]
     @test as.get_sigma(cache,middle;direct=false)==cache.table.sigma[mid_idx]
     @test as.get_sigma(cache,middle;direct=true)==direct(middle)
+    @test cache.context.transfer_map === :affine
+    cubic_cfg = as.InvariantMassSamplingConfig(rtol=cfg.rtol, transfer_map=:cubic)
+    alt = merge(options, (sampling_config=cubic_cfg,))
+    @test_throws ArgumentError as.average_scattering_rate(process,qp,tp,kc;
+        alt...,cs_cache=cache,sigma_cache_policy=:invariant_mass)
+    cubic = as.build_invariant_mass_cache(process,qp,tp,kc;alt...)
+    @test cubic.identity.sampling.transfer_map === cubic.context.transfer_map === :cubic
+    j = length(cubic.table.nodes) ÷ 2
+    s = cubic.table.nodes[j]
+    exact = rt.TotalCrossSection.total_cross_section(process,s,qp,merge(tp,(split_transfer=true,)),kc;
+        n_points=4, transfer_map=:cubic)
+    @test exact == as.get_sigma(cubic,s;direct=true)
+    # Table construction (unlike the direct API) interpolates static loops.
+    # Check both paths bit-for-bit with their own scattering context.
+    point = as.PointScatteringContext(interpolate_static=true)
+    sampled = rt.TotalCrossSection.total_cross_section(process,s,qp,
+        merge(tp,(split_transfer=true,point_scattering=point)),kc;n_points=4,transfer_map=:cubic)
+    @test sampled == as.get_sigma(cubic,s;direct=false) == cubic.table.sigma[j]
+    @test exact != direct(s)
+    @test_throws ArgumentError as.InvariantMassSamplingConfig(transfer_map=:quadratic)
     @test as.get_sigma(cache,first(cache.context.bounds))==0
     @test as.get_sigma(cache,last(cache.context.bounds))==0
     before=copy(cache.table.sigma)

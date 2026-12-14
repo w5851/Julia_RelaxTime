@@ -189,6 +189,11 @@ function frozen_main(args)
     if isfile(contract)
         JSON3.write(JSON3.read(read(contract,String))) == JSON3.write(identity) || error("resume identity mismatch")
     else
+        # Never bless an unbound checkpoint with the current profile's identity.
+        files = ("transport.csv", "rates.csv")
+        orphan = any(name -> isfile(joinpath(outdir,name)), files) ||
+            any(isfile(joinpath(outdir,id,name)) for (_,_,id) in selected for name in files)
+        orphan && error("existing frozen result has no contract; rebuild in a new output directory")
         write(contract,JSON3.write(identity))
     end
     write(joinpath(outdir,"effective_config.json"),JSON3.write(SP_FROZEN.effective_config(profile)))

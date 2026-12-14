@@ -2,15 +2,15 @@
 
 `Models.TransportSamplingProfiles` 把输运计算的背景、A、热平均及末端积分绑定为同一版本配置。
 配置位于 `config/models/pnjl/transport_sampling/`。`run_gap_transport_scan.jl` 和
-`run_phase_guided_transport_scan.jl` 默认使用 `invariant_mass_v1`；Ward 口径显式选择
-`ward_moller_sphere_invariant_v1`。旧 5 维离散事件 profile（`thermal_weighted_v1`、
+`run_phase_guided_transport_scan.jl` 默认保留 `invariant_mass_v1`。试用 `invariant_mass_v2`，或对 Ward 口径显式选择
+`ward_moller_sphere_invariant_v2`。旧 5 维离散事件 profile（`thermal_weighted_v1`、
 `thermal_weighted_reference_v1`、`ward_moller_aligned_v1`、`ward_moller_sphere_v1`）已退役，
 如需重放历史 p48 结果须在对应 Git 历史提交（如 `2abec019`）的独立 checkout 运行。
-[性能与精度报告](../../../analysis/relaxtime/invariant_mass_transport_analysis/README.md)给出 12 点主面板和补充混合道阈值点的误差与计时。
+[原 v1 性能与精度报告](../../../analysis/relaxtime/invariant_mass_transport_analysis/README.md)给出 12 点主面板和补充混合道阈值点的误差与计时。
 
 ```julia
 include("src/models/Models.jl")  # 在仓库根目录启动 julia --project=.
-profile = Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")
+profile = Models.TransportSamplingProfiles.load_profile("invariant_mass_v2")  # 可选
 T = 200.0 / Main.Constants_PNJL.ħc_MeV_fm
 r = Models.solve_gap_and_transport(profile, T, 0.0; xi=0.0)
 (tau=r.tau, eta_over_s=r.transport.eta/r.thermo_background.entropy,
@@ -25,24 +25,67 @@ r = Models.solve_gap_and_transport(profile, T, 0.0; xi=0.0)
 `rt = Models.TransportSamplingProfiles.build_runtime(profile)`，逐点调用
 `Models.TransportSamplingProfiles.solve_profile_transport(rt, eq, T, mu; xi)`。
 该入口需要 `x_state`、`masses` 和 `mu_vec`；不变量质量算法要求能隙残差 ≤10⁻⁹，
-输入未携带 `residual_norm` 时按该 profile 的背景方程计算。共存处可显式传入各自的分支。
+即使输入已有 `residual_norm`，仍按当前 profile 的背景方程复核。共存处由调用者声明和传入所需分支；
+复核只能确认这是当前离散方程的根，不能认证全局最低势，也不会代为重选分支。外传的热力学量
+（如压强、熵、能量）由调用者保证出自同一模型和网格；跨网格时请先重求平衡态。
 
 ## 配置与实际积分
 
-| 层次 | 默认 `invariant_mass_v1` | `ward_moller_sphere_invariant_v1` |
+| 层次 | 可选 `invariant_mass_v2` | `ward_moller_sphere_invariant_v2` |
 | --- | --- | --- |
 | 物理处方 | `full_RS` + `aligned` + `cm` | `ward_matched` + `sphere_average` + `medium_moller` |
-| PNJL 背景 | 热上限 25 fm⁻¹，p96/cos24，残差 ≤10⁻⁹ | 相同 |
+| PNJL 背景 | 热上限 25 fm⁻¹，p96/cos24，显式使用原张量背景；残差 ≤10⁻⁹ | 相同 |
 | 极化与耦合 A | full-RS，半无穷 p32/cos16，尺度 5 fm⁻¹ | ward_matched，半无穷 p32/cos16，尺度 5 fm⁻¹ |
-| 热平均 | 连续 w=√s；ξ=0 时占据的能量原函数，ξ≠0 时共享入射对的转动平均；t48 按转移折点分段 | 相同（相对速度改用 `medium_moller`） |
+| 热平均 | 连续 w=√s；ξ=0 时占据的能量原函数，ξ≠0 时共享入射对的转动平均；按转移折点分段，每段三次映射 t16 | 相同（相对速度改用 `medium_moller`） |
 | 热平均内部密度 | 半无穷 p64，尺度 5 fm⁻¹，使用精确 RS 变量变换 | 相同 |
 | workflow 密度与末端积分 | 密度上限 25 fm⁻¹、p64/cos8；末端半无穷 p32/cos16、尺度 5 fm⁻¹ | 相同 |
-| 每道积分预算 | 针对率的求积误差估计，rtol=6×10⁻⁵、atol=10⁻¹² | 相同 |
+| 每道积分预算 | 针对率的求积误差估计，rtol=6×10⁻⁶、atol=10⁻¹² | 相同 |
 
 物理散射支持仍使用模型的 Λ 截断。半无穷动量积分不代表放宽物理散射支持。
 `effective_config(profile)` 返回结构化配置、源路径及 SHA-256；
-`profile_model(profile; template=..., thermal_p_max_inv_fm=...)` 只替换 PNJL 模型的热积分上限。
+`profile_model(profile; template=..., thermal_p_max_inv_fm=...)` 按配置绑定 PNJL 热积分上限与有限球规则。
 自定义 TOML 仅接受 `algorithm = "invariant_mass"`，可以改变数值参数，但不会自动继承已验收配置的收敛资格。
+
+## 选择与回退
+
+- 常规 gap、phase-guided、manual 和 offline-patch 入口默认 v1。显式传 `--sampling-profile invariant_mass_v2` 试用新版；改回 `--sampling-profile invariant_mass_v1`
+  即可恢复原线性 t48、rtol=6×10⁻⁵ 与张量背景，Ward 版本使用 `ward_moller_sphere_invariant_v1`。
+  API 对应 `Models.TransportSamplingProfiles.load_profile("invariant_mass_v1")`。原始低层截面与
+  `InvariantMassSamplingConfig()` 保持原默认值。历史基线导出和冻结重算仍按指定版本执行。
+- gap / phase-guided 中单独传旧 `--tau-n-sigma 48` 且未指定 profile 时，保留旧口径。
+  显式 profile 与命令行阶数冲突时拒绝，不会把阶数不同的表复用。
+- v1 和 v2 均固定使用原张量背景。有限球消角 C2（`rs_finite_c2`）须显式选择，
+  可能改变离散方程和多根选支。换支后的差异不能归因于 t 积分；下方对照未使用 C2。
+- 自定义配置从完整 TOML 复制、另取 id，单独调整 `[sampling].transfer_map`（`"affine"` 或 `"cubic"`）、
+  `[tau_integral].t_nodes`、`[sampling].rtol` 和 `[background].finite_rs_rule`（`"tensor_gauss"`
+  或 `"rs_finite_c2"`）。旧表缺少映射或背景规则时分别按线性或张量处理。
+  三次映射为每段标准坐标 `x → x(3−x²)/2`，权重乘 `3(1−x²)/2`。热权重插值精度
+  `shape_tol=min(1e-5, rtol/5)` 按原联动关系计算，v2 为 1.2×10⁻⁶，v1 为 10⁻⁵。
+- 离线补算不会从已有 CSV 识别历史档位，必须明确选择与原始运行一致的 profile、物理处方和容差。
+  旧版来源请显式选对应 v1，不要用另一档结果填补同一条曲线。
+- 对比或回退用独立输出目录。v1 与 v2 的旧结果可按相应配置重跑；源码已变、缺少合同的旧断点不得拼接，
+  完全一致的历史复现应保留原提交、环境、输入与完整配置。仅提供可选配置不启动 [#402](https://github.com/w5851/Julia_RelaxTime/issues/402) 的观察期。
+  新默认首次实际用于生产后，至少观察 14 天，再人工复核旧档是否可退役。
+
+## t16 的冷密区限制
+
+在 μB=1200 MeV（μq=400 MeV）、ξ=0.4 时，`invariant_mass_v2` 的奇异夸克弛豫时间 τs 对转移动量积分的阶数仍然敏感。
+复算使用原张量背景（`tensor_gauss`，上限 25 fm⁻¹，96×24 节点），在每个温度分别锁定同一轻质量解。
+复制 v2 配置并另取 id，保留三次映射、`rtol=6e-6` 和 `shape_tol=1.2e-6`，只改变 `[tau_integral].t_nodes`。
+下表的相对差定义为 `|τs(tN) / τs(tM) − 1|`，以较高阶 M 作比较基准。
+
+| T (MeV) | 轻夸克质量 (fm⁻¹) | t16 对 t96 | t96 对 t128 |
+| ---: | ---: | ---: | ---: |
+| 75 | 0.188155 | 1.043% | 0.637% |
+| 85 | 0.176064 | 0.180% | 0.481% |
+
+两点的 t96 与 t128 之差也超过 0.1%，因此这些差值不是相对真值的误差。
+旧档 v1 使用线性映射和不同的容差；固定其自身设置时，t48 对线性 t128 在两点分别相差 0.710% 和 0.157%。
+回退到 v1 可复现旧口径，不能保证冷密区已收敛。两档都应先核对解支，再逐点加密检查。
+
+同一 μB 下，T=80 MeV、ξ=−0.3 时，v2 的 t16、t96、t128 均报
+`incoming pair weight interpolation did not converge`。这是入射对权重插值失败，没有可用于比较的 τs；
+不得记作零速率或数值误差。仅加密转移动量积分未解决这次失败。
 
 ## 缓存、诊断与失败
 

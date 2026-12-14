@@ -9,6 +9,25 @@ using ..Models: evaluate_candidate_success, select_pressure_max_candidate
 using ..SeedStrategies: SeedStrategy
 import ..SeedStrategies: get_seed
 
+# Avoid mixing finite-sphere C2 rows and legacy tensor rows on resume.
+# Unmarked files predate C2. Read those only through the original path;
+# never infer the policy from rounded xi values in the result CSV.
+function finite_rule_record(path, model_kind, policy, p_num, t_num; overwrite)
+    tag = path * ".finite_rule"
+    # Record the request even if the first batch contains zero xi only.
+    guard = model_kind === :PNJL && policy === :rs_finite_c2
+    guard || isfile(tag) || return nothing
+    key = join(("pnjl-grid-v1", model_kind, policy, p_num, t_num), ":")
+    occupied = isfile(path) && filesize(path) > 0
+    if occupied && !overwrite
+        isfile(tag) && strip(read(tag, String)) == key || throw(ArgumentError(
+            "finite thermal grid identity missing or changed; use a fresh output or the original :tensor_gauss policy"))
+        return nothing
+    end
+    # Publish only after opening/truncating the matching output, before its first row.
+    return (; tag, key)
+end
+
 export fmt
 export clean_message
 export quote_csv
@@ -71,6 +90,8 @@ end
 fmt(x::Float64) = @sprintf("%.6f", x)
 fmt(x::Real) = fmt(Float64(x))
 fmt(x) = string(x)
+# A rounded nonzero xi must never masquerade as the tensor-only zero row.
+fmt_xi(x, exact) = exact && Float64(x) != round(Float64(x); digits=6) ? repr(Float64(x)) : fmt(x)
 
 function clean_message(msg::AbstractString)
     stripped = replace(strip(msg), '\n' => ' ')
@@ -145,11 +166,11 @@ end
 
 Scan 用的三元 key（用于 completed set）。
 """
-function key3(a, b, c; digits::Integer=6)
+function key3(a, b, c; digits::Integer=6, exact_xi::Bool=false)
     return (
         round(Float64(a); digits=digits),
         round(Float64(b); digits=digits),
-        round(Float64(c); digits=digits),
+        exact_xi ? Float64(c) : round(Float64(c); digits=digits),
     )
 end
 
@@ -169,7 +190,7 @@ end
 从 scan CSV（默认 header + 前三列为 key）加载已完成点，供 resume 使用。
 约定：前三列为 (T, x, xi)，其中 x 可为 mu 或 rho。
 """
-function load_completed_keys3(path::AbstractString; digits::Integer=6)
+function load_completed_keys3(path::AbstractString; digits::Integer=6, exact_xi::Bool=false)
     completed = Set{NTuple{3, Float64}}()
     open(path, "r") do io
         first_line = true
@@ -183,7 +204,7 @@ function load_completed_keys3(path::AbstractString; digits::Integer=6)
             length(cols) < 3 && continue
             a, b, c = (tryparse(Float64, strip(cols[i])) for i in 1:3)
             any(isnothing, (a, b, c)) && continue
-            push!(completed, key3(a, b, c; digits=digits))
+            push!(completed, key3(a, b, c; digits=digits, exact_xi=exact_xi))
         end
     end
     return completed

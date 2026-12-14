@@ -49,6 +49,28 @@
 
 这些接口更适合“我明确要控制某个约束求解子路径”的场景，而不是首页首屏主推荐入口。
 
+## 标量 PNJL 的有限热积分
+
+`Models.create_model(:PNJL)` 保留原张量默认值。可显式选择 `Models.create_model(:PNJL; finite_rs_rule=:rs_finite_c2)`，
+或对单次求解传 `thermo_quadrature_policy=:rs_finite_c2`。仅在有限球、正温、热核实际收到固定的
+`Float64` 形变 `-1 < xi <= 2`、`xi != 0`、`p_num >= 32` 且 `t_num > 0` 时启用。
+先用 `q=p√(1+xi·cos²θ)` 消去角度，再在折点处分段求积；低动量区保留 p 阶，
+高动量区做二次变换，边缘区的阶数仍受 t 控制。部分求解入口会先将普通输入转为 Float64。不会把有限球替成半无穷积分。
+
+- `xi=0.0` 和 `-0.0` 仍走原各向同性规则；非零形变没有近零截断。
+  对 ξ 求导（包括原值为零的 Dual）、超出验证区的形变及低阶网格保留原张量规则。
+  数密度若传入自定义 `thermal_nodes`，优先按传入节点积分。非物理形变仍报错。
+- 单次回退：`Models.solve(model, Models.FixedMu(), T, mu; xi=0.4, thermo_quadrature_policy=:tensor_gauss)`。
+  按模型回退：`Models.PNJLModel(model.params; finite_rs_rule=:tensor_gauss)`。
+  RPNJL、磁场模型及显式 `:rs_reduced_adaptive` 的原算法不变。
+- 兼容接口 `Models.solve_with_derivatives(model, Models.FixedMu(), T, mu; ...)` 目前重建模型，
+  不继承传入实例的网格选择或自定义模型参数。采用默认模型参数时，通过该接口或
+  `Models.solve_pnjl_with_derivatives` 试用 C2 必须另传 `thermo_quadrature_policy=:rs_finite_c2`。
+  自定义参数不能依赖这个兼容入口。
+- C2 改变离散求积，曾在冷密多根问题改变收敛分支；不能仅凭残差等于零判定两支一致。
+  冷密区、临界点及极端形变应核对分支和势并做节点加密。
+  精确零点按旧网格计算，若旧网格未收敛，零点与左右极限之间会有离散误差，不宜跨网格做 ξ 差分。
+
 ## `GapParams`、`build_conditions` 与 `build_residual!`
 
 约束模式不会单独工作，它们需要配合条件构建层：
@@ -176,7 +198,7 @@ PALC 延拓异常时先从同一根缩小步长重试。初猜只影响求解过
 自定义求解控制使用 legacy。`FixedEntropy` 保留 legacy 默认：相同 s 可对应正、负
 mu 的电荷共轭分支，压力微小舍入差会改变符号选择；需要调用者明确分支约束后再使用
 显式 PALC。PALC 支持配置一致的 PNJL/RPNJL 模型及
-`thermo_quadrature_policy=:tensor_gauss`；结果按输入温度顺序返回，失败点为 `nothing`。
+`thermo_quadrature_policy=:tensor_gauss`；标量 PNJL 还支持显式选择 `:rs_finite_c2`。结果按输入温度顺序返回，失败点为 `nothing`。
 `rho_norm` 为 nB/rho0，`residual_norm` 是完整八维约束残差的范数。
 路径层协调求根、硬约束检查和候选压力排序。
 

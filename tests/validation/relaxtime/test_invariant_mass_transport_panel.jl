@@ -13,9 +13,9 @@ end
     @test mixed.id == "mixed_eta" && all(r -> r.id != mixed.id, rows)
     sp = Models.TransportSamplingProfiles
     ks = RelaxTime.RelaxationTime.REQUIRED_RATE_KEYS_FOR_TAU
-    for row in Iterators.flatten((rows,(mixed,)))
-        @testset "$(row.id)" begin
-            profile = sp.load_profile(row.profile)
+    for row in Iterators.flatten((rows,(mixed,))), name in (row.profile, replace(String(row.profile), "_v1" => "_v2"))
+        @testset "$name/$(row.id)" begin
+            profile = sp.load_profile(name)
             rt = sp.build_runtime(profile)
             T, mu = row.T_MeV / ħc_MeV_fm, row.muB_MeV / (3ħc_MeV_fm)
             if row.branch == "stable"

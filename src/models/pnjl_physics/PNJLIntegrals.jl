@@ -47,7 +47,7 @@ export DEFAULT_THETA_COUNT, DEFAULT_MOMENTUM_COUNT, DEFAULT_THERMAL_P_MAX_INV_FM
 const DEFAULT_THETA_COUNT = length(DEFAULT_COSΘ_HALF_NODES)
 const DEFAULT_MOMENTUM_COUNT = length(DEFAULT_MOMENTUM_NODES)
 const DEFAULT_THERMAL_P_MAX_INV_FM = 10.0
-const SUPPORTED_THERMAL_QUADRATURE_POLICIES = (:tensor_gauss, :rs_reduced_adaptive)
+const SUPPORTED_THERMAL_QUADRATURE_POLICIES = (:tensor_gauss, :rs_finite_c2, :rs_reduced_adaptive)
 const THETA_DEFAULT_NODES = DEFAULT_COSΘ_HALF_NODES
 const THETA_DEFAULT_WEIGHTS = DEFAULT_COSΘ_HALF_WEIGHTS .* 2.0
 const THERMAL_DEFAULT_NODES = DEFAULT_MOMENTUM_NODES
@@ -100,6 +100,76 @@ end
 @inline function rs_anisotropy_measure_factor(xi)
     validate_rs_anisotropy(xi)
     return inv(sqrt(one(xi) + xi))
+end
+
+# Push forward the finite spherical cut with q=p*sqrt(1+xi*c^2).
+# The primitive of (1+xi*c^2)^(-3/2) is c/sqrt(1+xi*c^2).
+# Below Q=P*min(1,g), g=sqrt(1+xi), the angular factor is 1/g.
+# Above Q the remaining finite shoulder has a positive measure for either sign.
+# This is not the infinite-domain rs_reduced_adaptive prescription.
+const _FINITE_RS_RULES=Dict{Tuple{Int,Int,Float64,Float64},NTuple{3,Matrix{Float64}}}()
+const _FINITE_RS_LOCK=ReentrantLock()
+function _build_finite_rs_nodes(n::Int,t::Int,P::Float64,xi::Float64)
+    g=sqrt(1+xi)
+    Q=P*min(1.,g)
+    fac=2/(2π)^2
+    q=Float64[]; wt=Float64[]
+    shoulder=max(t,cld(n,3))
+    # Low-q interval covers the Fermi layer for |mu| <= 500 MeV.
+    # High q uses a separate positive rule, not an infinite-tail replacement.
+    edge=3.5
+    function panel(f,lo,hi,order)
+        hi>lo || return
+        x,w=gauleg(lo,hi,order)
+        for j in eachindex(x)
+            y,jac=f(x[j])
+            push!(q,y);push!(wt,fac*w[j]*jac)
+        end
+    end
+    panel(z->(z,z*z/g),0.,min(edge,Q),n)
+    if Q>edge
+        # Polynomial pullback preserves moments instead of compressing high q
+        # through the pole of a rational mapping. Degree 4*l+5 for q^(2*l).
+        panel(0.,1.,max(t,cld(n,2))) do x
+            y=edge+(Q-edge)*x^2
+            (y,2x*y*y*(Q-edge)/g)
+        end
+    end
+    if xi>0
+        panel(0.,1.,shoulder) do v
+            r=sqrt(1+xi*v*v)
+            (P*r,P^3*xi*v*(1-v*v)/(g*(r+v*g)))
+        end
+    elseif xi<0
+        # q=Q+D(1-v²), D=P-Q. Use P|xi|/(1+g) to avoid cancellation.
+        D=P*abs(xi)/(1+g)
+        border=Q>=edge ? 1. : sqrt(max(0.,(P-edge)/D))
+        function edgefun(v)
+            y=Q+D*(1-v*v)
+            return (y,2D*sqrt(P/(1+g))*v*v*y*sqrt(P+y))
+        end
+        panel(edgefun,0.,border,max(shoulder,cld(n,2)))
+        panel(edgefun,border,1.,n)
+    end
+    return reshape(q,:,1),zeros(length(q),1),reshape(wt,:,1)
+end
+# A dual/Taylor xi, even at primal zero, needs the original angle nodes.
+# For fixed zero xi the caller decides whether the old one-node shortcut applies.
+@inline use_finite_rs(policy, p_num, t_num, xi) =
+    policy === :rs_finite_c2 && xi isa Float64 && !iszero(xi) &&
+    -1.0 < xi <= 2.0 && p_num >= 32 && t_num > 0
+
+function finite_thermal_nodes(policy, p_num::Int, t_num::Int, xi, P::Float64)
+    if use_finite_rs(policy, p_num, t_num, xi)
+        key=(p_num,t_num,P,xi)
+        return lock(_FINITE_RS_LOCK) do
+            get!(_FINITE_RS_RULES,key) do
+                length(_FINITE_RS_RULES)>=32 && delete!(_FINITE_RS_RULES,first(keys(_FINITE_RS_RULES)))
+                _build_finite_rs_nodes(key...)
+            end
+        end
+    end
+    return cached_nodes(p_num,t_num;p_max_inv_fm=P)
 end
 
 @inline function theta_nodes(t_num::Int)

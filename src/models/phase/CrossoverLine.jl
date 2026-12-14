@@ -387,8 +387,8 @@ function detect_crossover(μ_fm::Real, T_range::Tuple{Real, Real};
 		thermo_quadrature_maxevals,
 	)
 	model_kind === :PNJL && PNJLIntegrals.validate_rs_anisotropy(xi)
-	if thermo_quadrature_policy === :rs_reduced_adaptive && model_kind !== :PNJL
-		throw(ArgumentError("rs_reduced_adaptive thermal quadrature is supported only for model_kind=:PNJL"))
+	if thermo_quadrature_policy !== :tensor_gauss && model_kind !== :PNJL
+		throw(ArgumentError("$thermo_quadrature_policy thermal quadrature is supported only for model_kind=:PNJL"))
 	end
 	evaluate_point = _build_crossover_evaluator(
 		Float64(μ_fm), xi, p_num, t_num, model_kind, solver_backend, thermo_quadrature_kwargs,

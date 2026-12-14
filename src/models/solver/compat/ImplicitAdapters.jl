@@ -34,6 +34,7 @@ end
             p_num=p_num,
             t_num=t_num,
             model_kind=_model_kind_for_shared_core(model),
+            thermo_quadrature_policy=get(kwargs, :thermo_quadrature_policy, _default_finite_policy(model)),
         )
         Tout = promote_type(eltype(x), typeof(T_fm), typeof(mu_vec[1]))
         out = Vector{Tout}(undef, state_n)

@@ -20,9 +20,10 @@ const _pnjl_model_cached_nodes = PNJLCore.cached_nodes
 const _pnjl_model_log_sum = PNJLCore.calculate_log_sum
 
 # At exact zero temperature the medium term is the analytic Fermi sea.
-# Positive-temperature callers retain their existing tensor-grid default.
-@inline _pnjl_default_thermal_policy(T) =
-    iszero(PNJLCore.PNJLIntegrals._primal_float(T)) ? :rs_reduced_adaptive : :tensor_gauss
+# Each model carries its own finite-grid policy (including legacy profiles).
+@inline _default_finite_policy(::AbstractQCDModel) = :tensor_gauss
+@inline _pnjl_default_thermal_policy(model, T) =
+    iszero(PNJLCore.PNJLIntegrals._primal_float(T)) ? :rs_reduced_adaptive : _default_finite_policy(model)
 
 
 """采用 RS 各向异性分布自变量的 PNJL 模型（参数通过 `PNJLCore.PNJLParams` 注入）。
@@ -32,7 +33,15 @@ const _pnjl_model_log_sum = PNJLCore.calculate_log_sum
 struct PNJLModel <: AbstractPNJLModel
     params::PNJLCore.PNJLParams
     consts::NamedTuple
+    finite_rs_rule::Symbol
+    function PNJLModel(params::PNJLCore.PNJLParams, consts::NamedTuple; finite_rs_rule::Symbol=:tensor_gauss)
+        finite_rs_rule in (:tensor_gauss, :rs_finite_c2) ||
+            throw(ArgumentError("finite_rs_rule must be :tensor_gauss or :rs_finite_c2"))
+        new(params, consts, finite_rs_rule)
+    end
 end
+
+@inline _default_finite_policy(model::PNJLModel) = model.finite_rs_rule
 
 @inline model_capabilities(::PNJLModel) = ModelCapabilities(
     supports_solve_gap=true,
@@ -40,21 +49,18 @@ end
     supports_number_densities=true,
 )
 
-function PNJLModel(; profile::String=get(ENV, "PNJL_PARAM_PROFILE", "default"), physics_profile::String=get(ENV, "PHYSICS_PARAM_PROFILE", "default"))
+function PNJLModel(; profile::String=get(ENV, "PNJL_PARAM_PROFILE", "default"),
+    physics_profile::String=get(ENV, "PHYSICS_PARAM_PROFILE", "default"),
+    finite_rs_rule::Symbol=:tensor_gauss)
     params = PNJLCore.pnjl_params(profile=profile, physics_profile=physics_profile)
-    return PNJLModel(params)
+    return PNJLModel(params; finite_rs_rule)
 end
 
-function PNJLModel(params::PNJLCore.PNJLParams)
-    return PNJLModel(params, PNJLCore.as_namedtuple(params))
-end
+PNJLModel(params::PNJLCore.PNJLParams; finite_rs_rule::Symbol=:tensor_gauss) =
+    PNJLModel(params, PNJLCore.as_namedtuple(params); finite_rs_rule)
 
-function PNJLModel(consts::NamedTuple)
-    params = PNJLCore.pnjl_params(consts)
-    return PNJLModel(params, PNJLCore.as_namedtuple(params))
-end
-
-PNJLModel() = PNJLModel(; profile=get(ENV, "PNJL_PARAM_PROFILE", "default"), physics_profile=get(ENV, "PHYSICS_PARAM_PROFILE", "default"))
+PNJLModel(consts::NamedTuple; finite_rs_rule::Symbol=:tensor_gauss) =
+    PNJLModel(PNJLCore.pnjl_params(consts); finite_rs_rule)
 
 # -------------------------
 # Interface implementations
@@ -93,7 +99,7 @@ function thermal_contribution(
     p_num::Int=PNJLCore.DEFAULT_MOMENTUM_COUNT,
     t_num::Int=PNJLCore.DEFAULT_THETA_COUNT,
     xi=0.0,
-    thermo_quadrature_policy::Symbol=_pnjl_default_thermal_policy(T_fm),
+    thermo_quadrature_policy::Symbol=_pnjl_default_thermal_policy(model, T_fm),
     thermo_quadrature_rtol::Float64=1e-8,
     thermo_quadrature_atol::Float64=1e-10,
     thermo_quadrature_maxevals::Int=10^7,
@@ -132,11 +138,8 @@ function thermal_contribution(
     # Gauss node carries its full weight of two, also for T/field derivatives.
     # A dual or Taylor variable at xi=0 must keep the original angular rule.
     angular_order = t_num > 0 && xi isa Union{AbstractFloat,Integer} && iszero(xi) ? 1 : t_num
-    p_mesh, cosθ_mesh, coefficients = _pnjl_model_cached_nodes(
-        p_num,
-        angular_order;
-        p_max_inv_fm=model.params.thermal_p_max_inv_fm,
-    )
+    p_mesh, cosθ_mesh, coefficients = PNJLIntegrals.finite_thermal_nodes(
+        policy, p_num, angular_order, xi, model.params.thermal_p_max_inv_fm)
     return _pnjl_model_log_sum(masses, p_mesh, cosθ_mesh, coefficients, Φ, Φbar, mu_vec, T_fm, xi)
 end
 
@@ -153,7 +156,7 @@ function number_densities(
     p_num::Int=PNJLCore.DEFAULT_MOMENTUM_COUNT,
     t_num::Int=PNJLCore.DEFAULT_THETA_COUNT,
     xi=0.0,
-    thermo_quadrature_policy::Symbol=_pnjl_default_thermal_policy(T_fm),
+    thermo_quadrature_policy::Symbol=_pnjl_default_thermal_policy(model, T_fm),
     thermo_quadrature_rtol::Float64=1e-8,
     thermo_quadrature_atol::Float64=1e-10,
     thermo_quadrature_maxevals::Int=10^7,
@@ -201,7 +204,7 @@ function number_densities(
     ))
 
     nodes = isnothing(thermal_nodes) ?
-        _pnjl_model_cached_nodes(p_num, t_num; p_max_inv_fm=model.params.thermal_p_max_inv_fm) :
+        PNJLIntegrals.finite_thermal_nodes(policy, p_num, t_num, xi, model.params.thermal_p_max_inv_fm) :
         thermal_nodes
     thermal_p_mesh, cosθ_mesh, thermal_coefficients = nodes
     pref = Float64(2 * model.params.N_color)
@@ -308,7 +311,7 @@ function solve_gap(
     xi::Real=0.0,
     p_num::Int=PNJLCore.DEFAULT_MOMENTUM_COUNT,
     t_num::Int=PNJLCore.DEFAULT_THETA_COUNT,
-    thermo_quadrature_policy::Symbol=_pnjl_default_thermal_policy(T_fm),
+    thermo_quadrature_policy::Symbol=_pnjl_default_thermal_policy(model, T_fm),
     kwargs...
 )
     T_value = Float64(T_fm)

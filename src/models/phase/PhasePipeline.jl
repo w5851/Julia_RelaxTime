@@ -225,8 +225,8 @@ function _run_phase_pipeline_core(model_kind::Symbol=:PNJL;
         thermo_quadrature_maxevals,
     )
     model_kind === :PNJL && PNJLIntegrals.validate_rs_anisotropy(xi)
-    if thermo_quadrature_policy === :rs_reduced_adaptive && model_kind !== :PNJL
-        throw(ArgumentError("rs_reduced_adaptive thermal quadrature is supported only for model_kind=:PNJL"))
+    if thermo_quadrature_policy !== :tensor_gauss && model_kind !== :PNJL
+        throw(ArgumentError("$thermo_quadrature_policy thermal quadrature is supported only for model_kind=:PNJL"))
     end
     minimum(Float64.(T_grid)) > 0.0 || throw(ArgumentError(
         "phase pipeline requires T_grid > 0 MeV; strict T=0 PNJL five-field solves are Polyakov-degenerate",

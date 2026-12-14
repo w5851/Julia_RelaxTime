@@ -154,9 +154,9 @@ end
         ))
     end
     policy = Models.PNJLIntegrals.validate_thermal_quadrature_policy(thermo_quadrature_policy)
-    if policy === :rs_reduced_adaptive && model_kind !== :PNJL
+    if policy !== :tensor_gauss && model_kind !== :PNJL
         throw(ArgumentError(
-            "thermo_quadrature_policy=:rs_reduced_adaptive is supported only for the scalar PNJL phase thermodynamics path; got model_kind=$(model_kind)",
+            "thermo_quadrature_policy=$policy is supported only for the scalar PNJL phase thermodynamics path; got model_kind=$(model_kind)",
         ))
     end
     Models.PNJLIntegrals.validate_thermal_quadrature_controls(
@@ -425,6 +425,7 @@ function build_residual!(model::AbstractQCDModel, mode::FixedMu, T_fm::Real, μ_
         p_num=p_num,
         t_num=t_num,
         model_kind=_model_kind_symbol(model),
+        thermo_quadrature_policy=Models._default_finite_policy(model),
     )
     mu_vec = SVector{3}(Float64(μ_fm), Float64(μ_fm), Float64(μ_fm))
     return build_residual!(mode, mu_vec, params, model)
@@ -440,6 +441,7 @@ function build_residual!(model::AbstractQCDModel, mode::Union{FixedRho, FixedAsy
         p_num=p_num,
         t_num=t_num,
         model_kind=_model_kind_symbol(model),
+        thermo_quadrature_policy=Models._default_finite_policy(model),
     )
     return build_residual!(mode, params, model)
 end

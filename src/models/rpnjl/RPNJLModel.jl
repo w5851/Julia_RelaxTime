@@ -197,7 +197,7 @@ function RPNJLModel(
     extension = use_rpnjl_extensions ?
         _load_rpnjl_extension(profile=profile, hbarc_MeV_fm=Float64(base_params.hbarc_MeV_fm), log_config=log_config) :
         merge(_RPNJL_DEFAULT_EXTENSION, (profile=profile, path=nothing))
-    return RPNJLModel(PNJLModel(merged_params), extension, use_rpnjl_extensions)
+    return RPNJLModel(PNJLModel(merged_params; finite_rs_rule=:tensor_gauss), extension, use_rpnjl_extensions)
 end
 
 RPNJLModel() = RPNJLModel(; profile=_rpnjl_profile_default(), physics_profile=get(ENV, "PHYSICS_PARAM_PROFILE", "default"))

@@ -129,9 +129,11 @@ support、coexistence/spinodal densities 的并集及两端 `0.025` padding 内�
 
 ## Phase 热积分策略
 
-PNJL 标量 phase thermodynamics 入口支持两种显式策略：
+PNJL 标量 phase thermodynamics 入口支持三种显式策略：
 
 - `thermo_quadrature_policy=:tensor_gauss`：保留既有有限动量截断的 `p_num × t_num` Gauss--Legendre 路径，也是兼容默认值；
+- `thermo_quadrature_policy=:rs_finite_c2`：显式启用[有限球消角](../solver/ConstraintModes.md)，
+  仅对支持的非零固定形变生效。CLI 用 `--thermo_quadrature_policy=rs_finite_c2`。多根区需单独核对选支；
 - `thermo_quadrature_policy=:rs_reduced_adaptive`：仅用于角度依赖完全包含在 RS 分布自变量
   `E_xi = sqrt(m^2 + p^2(1 + xi*cos(theta)^2))` 的标量热项，把角积分约化为测度因子 `1/sqrt(1+xi)`，并在 `[0, Inf)` 上执行一维自适应径向积分。
 

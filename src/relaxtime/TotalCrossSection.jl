@@ -567,7 +567,8 @@ end
 - `quark_params`: 夸克参数，可以是 `QuarkParams` 结构体或 NamedTuple（质量、化学势）
 - `thermo_params`: 热力学参数，可以是 `ThermoParams` 结构体或 NamedTuple（T, Φ, Φbar）
 - `K_coeffs::NamedTuple`: 有效耦合常数
-- `n_points::Int=6`: 高斯-勒让德积分点数（默认 6 点）
+- `n_points::Int=6`: 每段高斯-勒让德积分点数（默认 6 点）
+- `transfer_map::Symbol=:affine`: 线性映射；可用 `:cubic` 在每段两端加密。
 
 # 返回
 
@@ -618,9 +619,10 @@ function total_cross_section(
     thermo_params::NamedTuple,
     K_coeffs::NamedTuple;
     n_points::Int=DEFAULT_T_INTEGRAL_POINTS,
+    transfer_map::Symbol=:affine,
     fast_path::Bool=true,
 )::Float64
-    return _total_cross_section_core(process, s, quark_params, thermo_params, K_coeffs; n_points=n_points, fast_path=fast_path)
+    return _total_cross_section_core(process, s, quark_params, thermo_params, K_coeffs; n_points=n_points, transfer_map=transfer_map, fast_path=fast_path)
 end
 
 function total_cross_section(
@@ -630,11 +632,12 @@ function total_cross_section(
     thermo_params::Union{NamedTuple, ThermoParams},
     K_coeffs::NamedTuple;
     n_points::Int=DEFAULT_T_INTEGRAL_POINTS,
+    transfer_map::Symbol=:affine,
     fast_path::Bool=true,
 )::Float64
     quark_nt = normalize_quark_input(quark_params)
     thermo_nt = normalize_thermo_input(thermo_params)
-    return _total_cross_section_core(process, s, quark_nt, thermo_nt, K_coeffs; n_points=n_points, fast_path=fast_path)
+    return _total_cross_section_core(process, s, quark_nt, thermo_nt, K_coeffs; n_points=n_points, transfer_map=transfer_map, fast_path=fast_path)
 end
 
 # A serial pair shares only |M|². Both maps route the same ordered flavours
@@ -672,9 +675,11 @@ function _total_cross_section_core(
     thermo_params::NamedTuple,
     K_coeffs::NamedTuple;
     n_points::Int=DEFAULT_T_INTEGRAL_POINTS,
+    transfer_map::Symbol=:affine,
     fast_path::Bool=true,
     us_rows::Union{Nothing,_USAmplitudeRows}=nothing,
 )::Float64
+    transfer_map in (:affine, :cubic) || throw(ArgumentError("invalid transfer_map: $transfer_map"))
     # 步骤1: 预解析过程上下文（热点路径复用）
     ctx = prepare_scattering_context(process, quark_params)
     particle_i = ctx.particle_i
@@ -768,8 +773,16 @@ function _total_cross_section_core(
       scale_t=(edges[j+1]-edges[j])/2
       shift_t=edges[j]+scale_t
       for i in 1:n_points
-        t = scale_t * nodes_std[i] + shift_t
-        w = scale_t * weights_std[i]
+        x = nodes_std[i]
+        if transfer_map === :cubic
+            # Smoothstep on each physical interval. The zero endpoint slope
+            # resolves both edges; retain the Jacobian in the quadrature weight.
+            t = scale_t * (0.5x * (3.0 - x*x)) + shift_t
+            w = scale_t * (1.5 * (1.0 - x*x)) * weights_std[i]
+        else
+            t = scale_t * x + shift_t
+            w = scale_t * weights_std[i]
+        end
         
         # 7.1 计算散射矩阵元
         slot = (j - 1) * n_points + i

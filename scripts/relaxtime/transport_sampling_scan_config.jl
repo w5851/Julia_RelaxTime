@@ -34,9 +34,13 @@ function calculation_identity(opts)
     append!(files,[joinpath(SOURCE_ROOT,"Project.toml"),joinpath(SOURCE_ROOT,"Manifest.toml")])
     sources = [(path=replace(relpath(path,SOURCE_ROOT),'\\'=>'/'),
         sha256=bytes2hex(sha256(read(path)))) for path in sort!(unique!(files))]
-    params = model_for_options(opts).params
+    model = model_for_options(opts)
+    params = model.params
     model_parameters = NamedTuple{fieldnames(typeof(params))}(Tuple(getfield(params,k) for k in fieldnames(typeof(params))))
-    return (schema_version=1,profile_id=profile.id,profile_sha256=profile.source_sha256,
+    return (schema_version=2,profile_id=profile.id,profile_sha256=profile.source_sha256,
+        transfer_map=profile.sampling.transfer_map, t_nodes=profile.tau_integral.t_nodes,
+        rtol=profile.sampling.rtol, shape_tol=Main.Models.TransportSamplingProfiles.effective_config(profile).shape_tol,
+        finite_rs_rule=hasproperty(model,:finite_rs_rule) ? model.finite_rs_rule : :tensor_gauss,
         propagator_xi_policy=String(opts.propagator_xi_policy),compute_bulk=opts.compute_bulk,
         model_parameters=model_parameters,sources=sources)
 end
@@ -48,6 +52,11 @@ function prepare_sampling_output!(opts)
     if profile === nothing
         isfile(path) && !opts.overwrite &&
             throw(ArgumentError("result belongs to a sampling profile; use that profile or a new output path"))
+        if opts.overwrite
+            isfile(opts.output) && rm(opts.output)
+            isfile(sampling_diagnostics_path(opts)) && rm(sampling_diagnostics_path(opts))
+            isfile(path) && rm(path)
+        end
         return nothing
     end
     identity = calculation_identity(opts)
@@ -62,8 +71,10 @@ function prepare_sampling_output!(opts)
         elseif occupied || isfile(sampling_diagnostics_path(opts))
             throw(ArgumentError("existing result has no sampling identity; cannot resume it with this profile"))
         end
-    elseif isfile(sampling_diagnostics_path(opts))
-        rm(sampling_diagnostics_path(opts))
+    else
+        # On --overwrite, never retag a legacy CSV before its replacement.
+        isfile(opts.output) && rm(opts.output)
+        isfile(sampling_diagnostics_path(opts)) && rm(sampling_diagnostics_path(opts))
     end
     mkpath(dirname(path))
     open(path,"w") do io
@@ -91,6 +102,7 @@ end
 
 function configure_profile!(opts,args;phase_guided=false)
     opts[:sampling_profile] === nothing && return opts
+    order = phase_guided ? :tau_n_sigma_points : :tau_n_sigma
     p = Main.Models.TransportSamplingProfiles.load_profile(opts[:sampling_profile])
     workers=get(opts,:channel_workers,1)
     1<=workers<=Threads.nthreads() || throw(ArgumentError("--channel-workers must be between 1 and the Julia thread count"))
@@ -99,7 +111,7 @@ function configure_profile!(opts,args;phase_guided=false)
         (:tau_p_nodes,p.tau_integral.p_nodes,"--tau-p-nodes"),
         (:tau_angle_nodes,p.tau_integral.cos_nodes,"--tau-angle-nodes"),
         (:tau_phi_nodes,p.tau_integral.phi_nodes,"--tau-phi-nodes"),
-        (phase_guided ? :tau_n_sigma_points : :tau_n_sigma,p.tau_integral.t_nodes,"--tau-n-sigma"),
+        (order,p.tau_integral.t_nodes,"--tau-n-sigma"),
         (:sigma_cache_policy,:invariant_mass,"--sigma-cache-policy")]
     phase_guided || append!(settings,[(:tr_p_nodes,p.terminal_integral.p_nodes,"--tr-p-nodes"),
         (:integration_mode,:semi_infinite,"--mode")])

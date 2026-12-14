@@ -378,7 +378,7 @@ function _usage()
     println("  --reverse_rho=true|false")
     println("  --p_num=12             动量积分点数")
     println("  --t_num=4              角度积分点数")
-    println("  --thermo_quadrature_policy=tensor_gauss|rs_reduced_adaptive")
+    println("  --thermo_quadrature_policy=tensor_gauss|rs_finite_c2|rs_reduced_adaptive")
     println("  --thermo_quadrature_rtol=1e-8")
     println("  --thermo_quadrature_atol=1e-10")
     println("  --thermo_quadrature_maxevals=10000000")
@@ -604,11 +604,11 @@ function parse_args(args, project_root::AbstractString)
     cfg.solver_backend in (:models, :auto) || throw(ArgumentError("invalid --solver_backend=$(cfg.solver_backend); accepted values: models, auto"))
     cfg.continuation in (:auto, :legacy, :single_pass, :palc, :natural) || throw(ArgumentError(
         "invalid --continuation=$(cfg.continuation); accepted values: auto, legacy, single_pass, palc, natural"))
-    cfg.thermo_quadrature_policy in (:tensor_gauss, :rs_reduced_adaptive) || throw(ArgumentError(
+    cfg.thermo_quadrature_policy in (:tensor_gauss, :rs_finite_c2, :rs_reduced_adaptive) || throw(ArgumentError(
         "unsupported thermo_quadrature_policy=$(cfg.thermo_quadrature_policy)",
     ))
-    if cfg.thermo_quadrature_policy === :rs_reduced_adaptive && cfg.model_kind !== :PNJL
-        throw(ArgumentError("rs_reduced_adaptive thermal quadrature is supported only for model_kind=PNJL"))
+    if cfg.thermo_quadrature_policy !== :tensor_gauss && cfg.model_kind !== :PNJL
+        throw(ArgumentError("$(cfg.thermo_quadrature_policy) thermal quadrature is supported only for model_kind=PNJL"))
     end
     isfinite(cfg.thermo_quadrature_rtol) && cfg.thermo_quadrature_rtol > 0 || throw(ArgumentError("thermo_quadrature_rtol must be finite and positive"))
     isfinite(cfg.thermo_quadrature_atol) && cfg.thermo_quadrature_atol >= 0 || throw(ArgumentError("thermo_quadrature_atol must be finite and nonnegative"))
