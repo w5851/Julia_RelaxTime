@@ -1,0 +1,104 @@
+{
+  "schema": "q0_charge_sources_v1",
+  "scope": "Compare charge-specific ratios only: both signs reported by the same source at the same energy and acceptance. Midrapidity and full phase space are distinct. No cross-source averaging or fit.",
+  "positive_index": {
+    "path": "data/inputs/meson_freezeout_experiment_20261107/experimental_ratios.csv",
+    "sha256": "d8866a6ac027f9b6a0eff16c2fccae79e6f1e02ad334fe159698d97d8dfbd6c3",
+    "use": "Select source, energy, collision system, acceptance and centrality; also check K+/pi+ central value and both error sides. Corrected NA49 17.27 GeV: 0-5%, in both acceptances."
+  },
+  "exclusions": [
+    "2.35 GeV negative charge missing in both NA49 compilations.",
+    "125 and 195 GeV points in Table 10 are older RHIC compilation points, not in the positive reference edition; use the original STAR Table IX at the stated energies instead.",
+    "HADES digitization, derived STAR 14.5 and preliminary BES-II, NA61 preliminary and BRAHMS midrapidity 62.4: no directly published matched ratio in this local input set.",
+    "ALICE K-sum over pion-sum is not a sign-resolved ratio."
+  ],
+  "uncertainty": "Retain a single published error, or add the published statistical/systematic magnitudes in quadrature separately on each side. No re-estimation from yields, covariance fit, energy offset or acceptance conversion.",
+  "hepdata": [
+    {
+      "path": "data/inputs/meson_freezeout_experiment_20261017/raw/na492008_kpi_hepdata.json",
+      "sha256": "721df72deac9a1f1370dd594147d571bb5b707642ef9f74240874d1597fff05d",
+      "doi": "10.17182/hepdata.25169.v1/t10",
+      "paper": "NA49 (2008), Fig. 6, Table 10; includes low-energy Au+Au AGS compilation",
+      "acceptance": "midrapidity",
+      "plus_group": 0,
+      "minus_group": 1,
+      "count": 9
+    },
+    {
+      "path": "data/inputs/meson_freezeout_experiment_20261107/raw/na49_4pi_energy_hepdata.json",
+      "sha256": "de687e977abbbd09f621eab3b2d1f3e66439d8250e3bf598ec21dc6faa48c9f2",
+      "doi": "10.17182/hepdata.25169.v1/t9",
+      "paper": "NA49 (2008), Fig. 4, Table 9; includes AGS and BRAHMS (PRL 94, 162301) Au+Au compilation",
+      "acceptance": "4pi",
+      "plus_group": 0,
+      "minus_group": 1,
+      "count": 10
+    },
+    {
+      "path": "data/inputs/meson_freezeout_experiment_20261017/raw/star2017_kpi_hepdata.json",
+      "sha256": "109388be00a2fa7906a04c5a41ac71b5d0574e35c62b04e412ff26f54dd56bba",
+      "doi": "10.17182/hepdata.76977.v1/t55",
+      "paper": "STAR (2017), Fig. 24, Table 55; Au+Au 0-5%, |y|<0.1; use the per-group qualifiers, NOT the order of the other tables",
+      "acceptance": "midrapidity",
+      "plus_group": 1,
+      "minus_group": 0,
+      "count": 5
+    },
+    {
+      "path": "data/inputs/meson_freezeout_experiment_20261107/raw/star2026_54p4_kpi_hepdata.json",
+      "sha256": "49090f30337c4074a8077764a03e3977535a6206732e879264321f84ca6fc580",
+      "doi": "10.17182/hepdata.168419.v1/t14",
+      "paper": "STAR, Phys. Rev. C 113, 054907 (2026), Fig. 9, Table 14, doi:10.1103/4161-dflc; Au+Au 0-5%, |y|<0.1",
+      "acceptance": "midrapidity",
+      "plus_group": 0,
+      "minus_group": 1,
+      "count": 1
+    }
+  ],
+  "star2009": {
+    "path": "data/inputs/meson_freezeout_experiment_20261017/raw/star2009_tableIX_crop.png",
+    "sha256": "34c59e7a43a855852ff636c18f79097f3980bd7141b8c341654101b3259cb3fe",
+    "paper": "STAR, Phys. Rev. C 79, 034909 (2009), arXiv:0808.2041 p.27, Table IX",
+    "doi": "10.1103/PhysRevC.79.034909 Table IX",
+    "acceptance": "midrapidity",
+    "method": "Visual transcription of K-/pi- and cross-check of K+/pi+ from the most central Au+Au row in each energy block. The published uncertainties combine statistical and systematic errors. No digitization of curves.",
+    "rows": [
+      {
+        "energy": 62.4,
+        "centrality": "0-5%",
+        "plus": [
+          0.162,
+          0.012
+        ],
+        "minus": [
+          0.137,
+          0.01
+        ]
+      },
+      {
+        "energy": 130,
+        "centrality": "0-6%",
+        "plus": [
+          0.167,
+          0.011
+        ],
+        "minus": [
+          0.153,
+          0.01
+        ]
+      },
+      {
+        "energy": 200,
+        "centrality": "0-5%",
+        "plus": [
+          0.159,
+          0.019
+        ],
+        "minus": [
+          0.151,
+          0.018
+        ]
+      }
+    ]
+  }
+}

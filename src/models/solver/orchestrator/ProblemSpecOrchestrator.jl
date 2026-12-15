@@ -866,6 +866,7 @@ function _fixedmub_conserved_problem_spec_forward_solve(
         flavor = flavor_mu_from_bqs(mode.muB_fm, 0.0, mode.muB_fm / 3)
         kwargs[:mu0] = Float64[flavor.mu_u, flavor.mu_d, flavor.mu_s]
     end
+    verified = _configure_bqs_phase!(kwargs, model, mode, T_fm)
     return _governed_nonrho_problem_spec_forward_solve(
         model,
         mode,
@@ -877,6 +878,7 @@ function _fixedmub_conserved_problem_spec_forward_solve(
             model,
             T_fm,
             mode;
+            verified_single_seed=verified,
             pairs(local_kwargs)...,
         ),
     )

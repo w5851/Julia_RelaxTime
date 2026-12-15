@@ -1,0 +1,76 @@
+{
+  "schema": "branch_verified_20261215_v1",
+  "role": "manuscript-in-use",
+  "git_head": "3a2964c2ac7f2fbac915e68f1de64395ba8210cf",
+  "code_dirty": true,
+  "julia": "1.12.5",
+  "BLAS_threads": 1,
+  "generator": "scripts/analysis/relaxtime/run_q0_bqs_branch_pair.jl",
+  "environment": "isolated partial checkout, committed project plus source snapshot and present Manifest",
+  "args": [
+    "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/run.json",
+    "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_standard/run.json",
+    "NEW_OUTPUT",
+    "OPTIONAL_DEFAULT_GRID"
+  ],
+  "settings": "run.json; {fine,standard}/run.json",
+  "numerical_contract": "quark-only PNJL, nS=0, nQ=0.4nB, xi=0, finite-window q0 reference",
+  "scope": "finite multi-seed homogeneous candidates; no claim about global, inhomogeneous or mixed-phase stability",
+  "recovered": "andronic2018 17.27 GeV",
+  "solved_cases": {
+    "paired": 100,
+    "standard_positive": 96,
+    "current_positive": 142
+  },
+  "failed_points": {
+    "official_fine": 0,
+    "official_standard": 0,
+    "current_positive": 0,
+    "directions": 0,
+    "six_windows": 0,
+    "finite_q_representatives": 0
+  },
+  "warning_points": 62,
+  "warning_shells": 195,
+  "channel": "K_plus",
+  "data_manifest_sha256": "47698e2dd165b0094ca0be9e6395ffa01efc933347d1a5bf8b48565e8965c308",
+  "source_hashes": {
+    "src/models/solver/runtime/ConstraintSolverFixedMuBConservedCharges.jl": "e0968f756a0a3e3f1f3046efa630a9511b31fcb276e47365ccc6d9d3213ba163",
+    "src/models/solver/runtime/ConstraintSolver.jl": "fd1bd64a87a880feaaaa490eea8d41c42ecadb0f3192acb62368d33c304b15f6",
+    "src/models/solver/runtime/BQSPhaseSelection.jl": "d992b746854e4d6def77d55aeff8c4783cdfa0d4144dc15fab0763e698c72779",
+    "src/models/solver/orchestrator/ProblemSpecOrchestrator.jl": "6ba2077747e11dfdb9b25867d7fc82b65f7a647d7bcf79b12fe991184a73fcce",
+    "src/models/workflow_apps/ChargedGBUWorkflow.jl": "47286dacfd99ece921f6d991903abc34463d823f5c60a15cc4e08b4145d8385f",
+    "scripts/analysis/relaxtime/charged_gbu_saved_backgrounds.jl": "e9117b73db20591a391928b96d0ecc4d4cbaf9a0eda209b9da842e4c5e22f4ec",
+    "scripts/analysis/relaxtime/run_charged_gbu_contour_scan.jl": "02d6eb986a899b37cd24cfe9a81058d7e96ed0cf6ff321ff9774d2d008153f02",
+    "tests/integration/relaxtime/test_bqs_phase_selection.jl": "4a803bf19ce7dc3bc46e47c6af03bb7c0caeda7c282201800a2ff3dda5e30f22",
+    "scripts/analysis/relaxtime/plot_q0_bqs_branch.py": "b7ca1a854ba161e429c9108b5255c4ee1940d7662027f24a416e33eda9de167b",
+    "scripts/analysis/relaxtime/run_q0_bqs_branch_pair.jl": "883dad8fa62d6b98bcccaa3a23ee71e6865c73add181f4a6087ded8ce5bf9cac"
+  },
+  "audit_sha256": {
+    "all_100_deltas.csv": "adaa7cebfb67cf656bc5b6ed7d24dc4047a10b91c5172ffd96d669d8fc1ed8b2",
+    "directional_362.csv": "1307c4d7391859b9bb544439ee02713c03a1bf249e6508ea2e657de80b7d976d",
+    "intervals_32.csv": "8b64fb58a5bf96409e0cf3a958e61e8bdfb67deb8423989b8739ccaa30f8c6b4",
+    "six_cases.csv": "d0dcb08c42a15597749c4486b7408e15087dcefcc2d23b6beeef1c66805571f7",
+    "summary.json": "ada855b36d92918689436758d90273056ebba02abea1c6dc5a452be42d1f515a"
+  },
+  "evidence_root": "data/outputs/working/branch_fix_20261215/traces",
+  "evidence_archives": {
+    "directions_verified.tar.gz": "de46e241c5977844e43936c16f71116b302120d5a6c8d00e50ae0df42cec876a",
+    "fixed_background.tar.gz": "083f3270c6e3e360bd128d5b1cdba0121a05575ad233a669205cb886c632ce35",
+    "history_verified.tar.gz": "19dcd4ddfad190c560dc25c36683480f1e16e7e6ced84b7fb1089b3d9f55c13a",
+    "native_verified.tar.gz": "6325fcb102f343f97bbd96846324e4ed40b0ea4cb378364026d30eab4425307f",
+    "pub_and_dense.tar.gz": "2400d4cb95cf45c96d3117a840255c099b31751f53fe9097b892052050b19a7d",
+    "sensitivity_verified.tar.gz": "7fcd7521f06793982b330fec0c3885d2c39f49ad65ca0dcf12fe040727dd4813",
+    "v2.tar.gz": "38cc8b8fa7322c2bdc156931b1db1281664e0e592f465ce82c823b7e3557ff62",
+    "v3.tar.gz": "a4b47619aa4c882266d2f2326356c3cb24e309899eac76ad078be8dc6fee5ebe",
+    "windows_verified.tar.gz": "9823c3e84946ff720490ec14425960ba81a2fe78064d04a3b8ec4cf0e4aa50c4"
+  },
+  "checks_sources": {
+    "audit3.jl": "4f86310b596b4b4550539c118365a0f8cc0dfb443097c9285e8e2ca94d16bca1",
+    "crosscheck.jl": "4c57e1e6efabbe34b689fae00e41ce7c403ae191e266abda5f7ddccc809eec59",
+    "kernelcheck.jl": "3a5610bc4072f12a0b0e862dda37b28fab7fb25e6362f1b911b66563a1b9066c",
+    "reg3.jl": "ae6c05c30c8eda83a6491bab991445d676b544806c8b241b7bb81855642a94dc",
+    "sensitivity3.jl": "6175715e44c15fbba6fea308d15bc2d7c91befc697b884002d0d42d6eecc4af9",
+    "verify.py": "b41b49cd44ef7077501a545c089acc5ab0d2dfe84f24b5181267246dfea7b39c"
+  }
+}

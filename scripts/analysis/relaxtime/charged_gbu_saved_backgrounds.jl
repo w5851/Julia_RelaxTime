@@ -41,6 +41,9 @@ function read_snapshot(input_root, T_values, muB_values; config_path=W.DEFAULT_C
         # Only density/postprocessing code may differ from the saved scan.
         for rel in ("src/models/Models.jl",
                 "src/models/solver/runtime/ConstraintSolverFixedMuBConservedCharges.jl",
+                "src/models/solver/runtime/BQSPhaseSelection.jl",
+                "src/models/solver/runtime/ConstraintSolver.jl",
+                "src/models/solver/orchestrator/ProblemSpecOrchestrator.jl",
                 "src/models/workflow_apps/ChargedGBUWorkflow.jl",
                 replace(relpath(config_path, ROOT), '\\'=>'/'))
             haskey(m.source_hashes, rel) && hashfile(joinpath(ROOT, rel)) == m.source_hashes[rel] ||

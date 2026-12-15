@@ -124,6 +124,9 @@ end
 function source_hashes(config_path)
     paths = [joinpath(ROOT, "src", "models", "Models.jl"),
         joinpath(ROOT, "src", "models", "solver", "runtime", "ConstraintSolverFixedMuBConservedCharges.jl"),
+        joinpath(ROOT, "src", "models", "solver", "runtime", "BQSPhaseSelection.jl"),
+        joinpath(ROOT, "src", "models", "solver", "runtime", "ConstraintSolver.jl"),
+        joinpath(ROOT, "src", "models", "solver", "orchestrator", "ProblemSpecOrchestrator.jl"),
         joinpath(ROOT, "src", "models", "workflow_apps", "ChargedGBUWorkflow.jl"),
         joinpath(ROOT, "scripts", "analysis", "relaxtime", "charged_gbu_q0_reference.jl"),
         joinpath(ROOT, "scripts", "analysis", "relaxtime", "charged_gbu_saved_backgrounds.jl"),

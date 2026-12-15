@@ -1,0 +1,91 @@
+{
+  "schema": "q0_bqs_check_v1",
+  "base": "3a2964c2ac7f2fbac915e68f1de64395ba8210cf",
+  "table_sha256": "fa928e487e3cc1f36dbb9c0e457ca8607adfe310933ec2140e4c09f6154a59d9",
+  "accepted": {
+    "paired": 100,
+    "standard_positive": 96,
+    "current_positive": 142
+  },
+  "current_intersection_max_rel": 2.5930368963145156e-12,
+  "standard_vs_fine_max_percent": {
+    "cleymans2006": 0.014130165780756876,
+    "andronic2018": 0.015799335766342182
+  },
+  "warning": [
+    62,
+    195
+  ],
+  "common99_max_rel_Rplus_Rminus_G_F": [
+    1.7703529753276825e-09,
+    1.7293827481168478e-09,
+    2.0484947071963688e-11,
+    1.749867806211114e-09
+  ],
+  "peak34_max_rel_Rplus_Rminus_G_F": [
+    1.074895727981584e-11,
+    1.0812128969917012e-11,
+    3.1530333899354446e-14,
+    1.0780487613715195e-11
+  ],
+  "peaks": {
+    "cleymans2006": {
+      "at": 9.5,
+      "old": 0.4197915461252066,
+      "new": 0.4197915461252027,
+      "bound": 0.42428134283525687,
+      "change_percent": -1.058212147640325
+    },
+    "andronic2018": {
+      "at": 9.25,
+      "old": 0.3954858274379151,
+      "new": 0.39548582743791494,
+      "bound": 0.3995107403612851,
+      "change_percent": -1.00746050524958
+    }
+  },
+  "figure3_max_abs_slope_change": 1.5664791686020862e-10,
+  "directional_max": [
+    6.912248551316225e-13,
+    2.567501766748137e-12,
+    2.614242156084856e-12
+  ],
+  "max_field_charge_total_condensate": [
+    1.145784855882681e-15,
+    5.603969979034451e-16,
+    1.3969695880395763e-15,
+    2.220446049250313e-15
+  ],
+  "min_chiral_curvature": 0.3486958350564023,
+  "attempts": 13012,
+  "omega_peak_spread": [
+    7.960831993614192e-11,
+    7.686984382360151e-11
+  ],
+  "omega_full_spread": [
+    5.031555172507751e-10,
+    5.009497261454499e-10
+  ],
+  "finite_q_12_max_q_relative": 0.0002511346100949588,
+  "alt_seed_66_max_abs_solution": 1.773026170326375e-13,
+  "tests": 1027,
+  "unchanged_background_kernel_regression": {
+    "max_rel": [
+      1.1168843627729075e-13,
+      1.2023715356690445e-13
+    ],
+    "valid_channels": 398,
+    "matched_shells": 12736
+  },
+  "archives": {
+    "directions_verified.tar.gz": "de46e241c5977844e43936c16f71116b302120d5a6c8d00e50ae0df42cec876a",
+    "fixed_background.tar.gz": "083f3270c6e3e360bd128d5b1cdba0121a05575ad233a669205cb886c632ce35",
+    "history_verified.tar.gz": "19dcd4ddfad190c560dc25c36683480f1e16e7e6ced84b7fb1089b3d9f55c13a",
+    "native_verified.tar.gz": "6325fcb102f343f97bbd96846324e4ed40b0ea4cb378364026d30eab4425307f",
+    "pub_and_dense.tar.gz": "2400d4cb95cf45c96d3117a840255c099b31751f53fe9097b892052050b19a7d",
+    "sensitivity_verified.tar.gz": "7fcd7521f06793982b330fec0c3885d2c39f49ad65ca0dcf12fe040727dd4813",
+    "v2.tar.gz": "38cc8b8fa7322c2bdc156931b1db1281664e0e592f465ce82c823b7e3557ff62",
+    "v3.tar.gz": "a4b47619aa4c882266d2f2326356c3cb24e309899eac76ad078be8dc6fee5ebe",
+    "windows_verified.tar.gz": "9823c3e84946ff720490ec14425960ba81a2fe78064d04a3b8ec4cf0e4aa50c4"
+  }
+}

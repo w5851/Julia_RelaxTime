@@ -72,10 +72,11 @@ function energy_grid(values)
     return sort(e;rev=true)
 end
 
-function background(model,pt,c;seed=nothing)
+function background(model,pt,c;seed=nothing,bqs_branch_policy=:verified,bqs_branch_trace=nothing)
     h=ħc_MeV_fm
     kw=(p_num=Int(c["numerics"]["background_nodes"]),t_num=8,
-        residual_norm_max=c["gates"]["background_residual"],iterations=300,xi=0.)
+        residual_norm_max=c["gates"]["background_residual"],iterations=300,xi=0.,
+        bqs_branch_policy=bqs_branch_policy,bqs_branch_trace=bqs_branch_trace)
     seed===nothing || (kw=merge(kw,(seed_guess=seed,)))
     eq=solve(model,FixedMuBConservedCharges(pt.muB_MeV/h,c["charge_to_baryon_ratio"],c["strangeness_density_fm3"]),pt.T_MeV/h;kw...)
     eq.converged && eq.residual_norm<=c["gates"]["background_residual"] || throw(ConvergenceError("equilibrium residual not accepted"))

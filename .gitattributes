@@ -177,3 +177,36 @@ scripts/analysis/pnjl_magnetic/plot_convergence.py -text
 # Reproduce SHA-256 values in the PNJL artifact index on Windows and Linux.
 docs/analysis/pnjl/**/*.csv text eol=lf
 docs/analysis/pnjl/**/*.json text eol=lf
+
+# Hash-bound BQS freezeout audit and plot inputs, captured before this commit.
+data/outputs/results/relaxtime/meson_density/q0_bqs_branch_20261215_v1/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/analysis/relaxtime/q0_bqs_branch_20261215_v1_analysis/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+data/outputs/figures/relaxtime/meson_density/q0_thermal_background_20261215_v2/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+data/outputs/figures/relaxtime/meson_density/q0_charge_pair_20261215_v3/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+data/outputs/figures/relaxtime/meson_density/q0_charge_peak_20261214_v3/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+data/outputs/figures/relaxtime/meson_density/q0_charge_peak_20261214_v2/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+data/outputs/results/relaxtime/meson_density/q0_charge_pair_20261214_v1/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/analysis/relaxtime/q0_charge_peak_20261214_v1_analysis/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+docs/analysis/relaxtime/q0_charge_peak_20261214_v3_analysis/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+scripts/analysis/relaxtime/charged_gbu_saved_backgrounds.jl text eol=lf
+scripts/analysis/relaxtime/plot_q0_bqs_branch.py -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+scripts/analysis/relaxtime/plot_q0_charge_pair.py text eol=lf
+scripts/analysis/relaxtime/plot_q0_charge_pair_v2.py text eol=lf
+scripts/analysis/relaxtime/plot_q0_charge_peak.py text eol=lf
+scripts/analysis/relaxtime/plot_q0_charge_peak_v2.py text eol=lf
+scripts/analysis/relaxtime/plot_q0_charge_peak_v3.py -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+scripts/analysis/relaxtime/plot_q0_thermal_background.py text eol=lf
+scripts/analysis/relaxtime/run_charged_gbu_contour_scan.jl text eol=lf
+scripts/analysis/relaxtime/run_q0_bqs_branch_pair.jl -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+scripts/analysis/relaxtime/run_q0_charge_pair.jl -text whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+src/models/solver/orchestrator/ProblemSpecOrchestrator.jl text eol=lf
+src/models/solver/runtime/BQSPhaseSelection.jl text eol=lf
+src/models/solver/runtime/ConstraintSolver.jl text eol=lf
+src/models/solver/runtime/ConstraintSolverFixedMuBConservedCharges.jl text eol=lf
+src/models/workflow_apps/ChargedGBUWorkflow.jl text eol=lf
+tests/integration/relaxtime/test_bqs_phase_selection.jl -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
+tests/scripts/python/test_q0_charge_peak_v3_plot.py text eol=lf
+data/outputs/results/relaxtime/meson_density/q0_bqs_branch_20261215_v1/README.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+data/outputs/results/relaxtime/meson_density/q0_bqs_branch_20261215_v1/checks_source/verify.py whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+docs/analysis/relaxtime/q0_bqs_branch_20261215_v1_analysis/REPORT.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+src/models/solver/runtime/BQSPhaseSelection.jl whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol

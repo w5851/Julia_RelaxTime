@@ -1,0 +1,85 @@
+{
+  "schema_version": "plot_meta_v3",
+  "figure_id": "q0_charge_peak_balance",
+  "code_commit": "371adc980a9e1b9ff889cd43f303f86eeed7a5bd",
+  "code_dirty": true,
+  "prescription_id": "q0_lambda_reference",
+  "direct_inputs": [
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/freezeout_ratios.csv",
+      "sha256": "d309b78c23d01bb2974c5539a1ce558de995bc4a7cdbf385c5922021e00be225"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/manifest.json",
+      "sha256": "b4add4deb5160c4f08459ade789d1980e1d434ad9c07074a62c241c407b2d7a8"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/freezeout_defaults_20261017_fine/run.json",
+      "sha256": "686385ed03425ac8a8fe59589113c57a1efb1a46f79c1f5e30896b39f99598d8"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/q0_charge_pair_20261214_v1/freezeout_ratios.csv",
+      "sha256": "2716f5183c305185c8aa931e3971305cf78078a541210e2e73cbddefc6bed962"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/q0_charge_pair_20261214_v1/manifest.json",
+      "sha256": "925fe21916ad9ca0bb0485cbb2aaeba3698c2aa1855ecb146ce9593ed5e31df0"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/q0_charge_pair_20261214_v1/run.json",
+      "sha256": "a90dec7a878e9e8654d6e7cab6b3039af74a619deff2192e559918428442fc6b"
+    }
+  ],
+  "outputs": {
+    "png": {
+      "path": "fig.png",
+      "sha256": "383e729b0ee16011928a0dcfaded2ca8f2f66dcdc5d60d2e5ce90c1b5f8958e6"
+    },
+    "pdf": {
+      "path": "fig.pdf",
+      "sha256": "6761826b2048e02e994b8fece60a2c72de7389e6234d124ce2f6c366123204f6"
+    }
+  },
+  "quality_summary": {
+    "glyph": {
+      "pass": true,
+      "min_height_mm": 2.2515834960937493
+    },
+    "line": {
+      "pass": true,
+      "min_width_pt": 0.75,
+      "min_landmark_mm": 2.0461111111111108
+    },
+    "ticks": {
+      "pass": true,
+      "crowded_pairs": 0,
+      "min_major": 5,
+      "min_minor": 5
+    },
+    "overlap": {
+      "pass": true,
+      "clipped_text": 0,
+      "text_pairs": 0,
+      "legend_pairs": 0,
+      "legend_curves": 0,
+      "legend_landmarks": 0,
+      "legend_overflows": 0
+    },
+    "contrast": {
+      "pass": true,
+      "min_ratio": 3.5448862152994005
+    },
+    "vector": {
+      "pass": true,
+      "page_count": 1,
+      "font_count": 3,
+      "fonts_embedded": true,
+      "raster_image_count": 0,
+      "type3_font_count": 0
+    },
+    "size_inches": [
+      6.75,
+      5.5
+    ]
+  }
+}

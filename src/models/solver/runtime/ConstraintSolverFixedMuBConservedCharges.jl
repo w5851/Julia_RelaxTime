@@ -22,6 +22,7 @@ function _solve_constraint_fixedmub_conserved(
     rho0::Real,
     physicality_check::Function=((_, _) -> true),
     iterations::Int=600,
+    verified_single_seed::Bool=false,
     nlsolve_kwargs...,
 )
 
@@ -43,10 +44,10 @@ function _solve_constraint_fixedmub_conserved(
     else
         push!(candidate_seeds, extend_seed(Float64.(seed_guess), mode))
     end
-    if length(seed_guess) >= 5 && length(mu0) >= 3
+    if !verified_single_seed && length(seed_guess) >= 5 && length(mu0) >= 3
         push!(candidate_seeds, Float64[Float64.(seed_guess[1:5])..., Float64.(mu0[1:3])...])
     end
-    for seed in seed_catalog(mode, [T_fm])
+    for seed in (verified_single_seed ? () : seed_catalog(mode, [T_fm]))
         push!(candidate_seeds, length(seed) >= 8 ? Float64.(seed[1:8]) : extend_seed(Float64.(seed), mode))
     end
 
@@ -65,8 +66,11 @@ function _solve_constraint_fixedmub_conserved(
                 x0;
                 autodiff=:forward,
                 method=nlsolve_method,
-                xtol=1e-9,
-                ftol=1e-9,
+                # At low T, net strangeness is nearly flat in μ_s. Refine
+                # the joint equations before deduplication; do not silently
+                # merge distinct phases by widening the root tolerance.
+                xtol=verified_single_seed ? 1e-14 : 1e-9,
+                ftol=verified_single_seed ? 1e-13 : 1e-9,
                 iterations=iterations,
                 nlsolve_kwargs...,
             )
@@ -141,6 +145,15 @@ function _solve_constraint_fixedmub_conserved(
             residual_norm_max=residual_norm_max,
         )
 
+        if verified_single_seed
+            settings = (; xi, p_num, t_num, thermo_quadrature_policy)
+            err = thermo_finite ? _bqs_condensate_error(model, candidate.x_state,
+                candidate.mu_vec, T_fm, settings) : Inf
+            passed = isfinite(err) && err <= residual_norm_max
+            return (; candidate..., converged=candidate.converged && passed,
+                condensate_error_inv_fm3=err,
+                failed_constraints=passed ? Symbol[] : [:condensate_inconsistent])
+        end
         if best_joint === nothing ||
            (candidate.converged != best_joint.converged && candidate.converged) ||
            (candidate.converged == best_joint.converged && candidate.residual_norm < best_joint.residual_norm)
