@@ -210,3 +210,7 @@ data/outputs/results/relaxtime/meson_density/q0_bqs_branch_20261215_v1/README.md
 data/outputs/results/relaxtime/meson_density/q0_bqs_branch_20261215_v1/checks_source/verify.py whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 docs/analysis/relaxtime/q0_bqs_branch_20261215_v1_analysis/REPORT.md whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
 src/models/solver/runtime/BQSPhaseSelection.jl whitespace=blank-at-eol,-blank-at-eof,space-before-tab,cr-at-eol
+
+data/outputs/results/relaxtime/meson_density/bqs1218/** -text
+data/outputs/figures/relaxtime/meson_density/bqs_*_20261218_v1/** -text
+scripts/analysis/relaxtime/bqs_* -text

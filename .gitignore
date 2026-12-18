@@ -59,3 +59,12 @@ data/outputs/results/relaxtime/meson_density/andronic_envelope_20261018*/source_
 /data/inputs/meson_freezeout_polynomial_literature_20261017/search/chemical_recent.json
 /data/inputs/meson_freezeout_polynomial_literature_20261017/search/fluctuation_recent.json
 /data/inputs/meson_freezeout_polynomial_literature_20261017/search/parameterization_recent.json
+
+# BQS working downloads, launcher state and draft previews
+/data/outputs/results/relaxtime/meson_density/bqs1218/*/early.tgz
+/data/outputs/results/relaxtime/meson_density/bqs1218/*/mid.tgz
+/data/outputs/results/relaxtime/meson_density/bqs1218/*/stage3.tgz
+/data/outputs/results/relaxtime/meson_density/bqs1218/*/*.pid
+/data/outputs/results/relaxtime/meson_density/bqs1218/phase.png
+/data/outputs/results/relaxtime/meson_density/bqs1218/plane.png
+/data/outputs/results/relaxtime/meson_density/bqs1218/rays.png
