@@ -24,17 +24,14 @@ New validation code should use these helpers rather than hardcoding `tests/valid
 
 ## Test Discovery
 
-`tests/validation/runtests.jl` recursively includes nested `test_*.jl` files while preserving the top-level `PNJL Baselines` and `RelaxTime Baselines` testsets.
+From the repository root, run `julia --project=. tests/validation/runtests.jl`.
+The [runner](runtests.jl) selects tests in this order:
 
-This allows future subdivision such as:
+1. `VALIDATION_FILES` selects individual files instead of a profile. Separate paths with commas or semicolons. Use absolute paths or paths relative to `tests/validation/`.
+2. `VALIDATION_PROFILE=smoke` (default) and `core` (PR checks) use explicit file lists.
+3. Only `full` recursively discovers `test_*.jl` files in `pnjl/`, `relaxtime/` and `models/` under the testsets `PNJL Baselines`, `RelaxTime Baselines` and `Models References`, respectively.
 
-- `pnjl/literature/`
-- `pnjl/reference/`
-- `relaxtime/literature/`
-- `relaxtime/legacy/`
-- `relaxtime/advanced/`
-
-without changing the entrypoint again.
+See [focused test commands](../../docs/dev/agent_command_reference.md#focused-test-profiles) for examples.
 
 ## Family Semantics
 

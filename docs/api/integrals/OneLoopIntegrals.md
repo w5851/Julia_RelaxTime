@@ -22,6 +22,8 @@
 
 ## API 参考
 
+含 `include` 的示例各自从仓库根目录的干净 `julia --project=.` 会话开始。若已加载 `RelaxTime.jl`，无需再次加载。
+
 ### 2026-09-05 物理 cut 审查警告
 
 现有 `B0_pv_cut` 与 `B0_retarded` 在等质量、近真空的 spacelike 区域产生非零
@@ -60,8 +62,16 @@
 严格 phase/BU 审计用的显式 diagnostic，不改变 `B0` 的历史返回语义；
 `eta`、能量节点和截断收敛仍必须与 `B0_retarded` 分别比较。
 
+以下两个诊断示例共享输入，仅演示调用方式，不构成对上述物理 cut 的认证。
+
 ```julia
-value = B0_pv_cut(
+include("src/relaxtime/RelaxTime.jl")
+using .RelaxTime.OneLoopIntegrals: B0_pv_cut, B0_retarded
+
+k0, q = 0.30, 0.20
+m1, mu1, m2, mu2 = 0.25, 0.10, 0.38, -0.05
+T, Phi, PhiBar = 0.18, 0.15, 0.15
+pv = B0_pv_cut(
     k0 + mu1 - mu2,
     q,
     m1, mu1, m2, mu2, T;
@@ -77,7 +87,7 @@ value = B0_pv_cut(
 用于 strict charged-RPA 实轴上半平面探针；它不替换历史 `B0` oracle。
 
 ```julia
-value = B0_retarded(
+retarded = B0_retarded(
     k0 + mu1 - mu2,
     q,
     m1,
@@ -104,26 +114,26 @@ value = B0_retarded(
 
 #### 函数签名
 
-```julia
-A(m::Float64, μ::Float64, T::Float64, Φ::Float64, Φbar::Float64,
-   nodes_p::Vector{Float64}, weights_p::Vector{Float64}) -> Float64
+```text
+A(m::Real, μ::Real, T::Real, Φ::Real, Φbar::Real,
+  nodes_p::AbstractVector{<:Real}, weights_p::AbstractVector{<:Real})
 ```
 
 #### 参数
 
 | 参数 | 类型 | 说明 | 单位 |
 |------|------|------|------|
-| `m` | `Float64` | 传播子质量 | fm⁻¹ |
-| `μ` | `Float64` | 化学势 | fm⁻¹ |
-| `T` | `Float64` | 温度 | fm⁻¹ |
-| `Φ` | `Float64` | Polyakov 圈参数 Φ | 无量纲 |
-| `Φbar` | `Float64` | 共轭 Polyakov 圈参数 Φ̄ | 无量纲 |
-| `nodes_p` | `Vector{Float64}` | 动量积分节点（通常由 `gauleg` 生成，范围建议覆盖 `[0, p_{max}]`，`p_{max} ≥ Λ_inv_fm`） | fm⁻¹ |
-| `weights_p` | `Vector{Float64}` | 对应节点权重 | fm⁻¹ |
+| `m` | `Real` | 传播子质量 | fm⁻¹ |
+| `μ` | `Real` | 化学势 | fm⁻¹ |
+| `T` | `Real` | 温度 | fm⁻¹ |
+| `Φ` | `Real` | Polyakov 圈参数 Φ | 无量纲 |
+| `Φbar` | `Real` | 共轭 Polyakov 圈参数 Φ̄ | 无量纲 |
+| `nodes_p` | `AbstractVector{<:Real}` | 动量积分节点（通常由 `gauleg` 生成，范围建议覆盖 `[0, p_{max}]`，`p_{max} ≥ Λ_inv_fm`） | fm⁻¹ |
+| `weights_p` | `AbstractVector{<:Real}` | 对应节点权重 | fm⁻¹ |
 
 #### 返回值
 
-返回 `Float64`，即 A 积分的数值结果。
+返回单线积分 `A` 的数值，单位为 fm⁻²。
 
 #### 数值实现要点
 
@@ -135,9 +145,9 @@ A(m::Float64, μ::Float64, T::Float64, Φ::Float64, Φbar::Float64,
 #### 使用示例
 
 ```julia
-using RelaxTime
-include("src/relaxtime/OneLoopIntegrals.jl")
-using .OneLoopIntegrals: A, gauleg
+include("src/relaxtime/RelaxTime.jl")
+using .RelaxTime.GaussLegendre: gauleg
+using .RelaxTime.OneLoopIntegrals: A
 
 nodes, weights = gauleg(0.0, 20.0, 128)
 result = A(0.3, 0.1, 0.15, 0.2, 0.2, nodes, weights)
@@ -151,32 +161,31 @@ result = A(0.3, 0.1, 0.15, 0.2, 0.2, nodes, weights)
 
 #### 函数签名
 
-```julia
-B0(λ::Float64, k::Float64, m1::Float64, μ1::Float64,
-   m2::Float64, μ2::Float64, T::Float64;
-   Φ::Float64=0.0, Φbar::Float64=0.0) -> NTuple{2, Float64}
+```text
+B0(λ::Real, k::Real, m1::Real, μ1::Real, m2::Real, μ2::Real, T::Real;
+   Φ::Real=0.0, Φbar::Real=0.0)
 ```
 
 #### 参数
 
 | 参数 | 类型 | 说明 | 单位 | 默认值 |
 |------|------|------|------|--------|
-| `λ` | `Float64` | Matsubara 频率与化学势的组合量 | fm⁻¹ | — |
-| `k` | `Float64` | 外部三动量模长，`k ≈ 0` 时走主值积分分支 | fm⁻¹ | — |
-| `m1` | `Float64` | 第一条费米子传播线的质量 | fm⁻¹ | — |
-| `μ1` | `Float64` | 第一条传播线的化学势 | fm⁻¹ | — |
-| `m2` | `Float64` | 第二条费米子传播线的质量 | fm⁻¹ | — |
-| `μ2` | `Float64` | 第二条传播线的化学势 | fm⁻¹ | — |
-| `T` | `Float64` | 温度 | fm⁻¹ | — |
-| `Φ` | `Float64` | Polyakov 圈参数 Φ | 无量纲 | `0.0` |
-| `Φbar` | `Float64` | 共轭 Polyakov 圈参数 Φ̄ | 无量纲 | `0.0` |
+| `λ` | `Real` | Matsubara 频率与化学势的组合量 | fm⁻¹ | — |
+| `k` | `Real` | 外部三动量模长，`k ≈ 0` 时走主值积分分支 | fm⁻¹ | — |
+| `m1` | `Real` | 第一条费米子传播线的质量 | fm⁻¹ | — |
+| `μ1` | `Real` | 第一条传播线的化学势 | fm⁻¹ | — |
+| `m2` | `Real` | 第二条费米子传播线的质量 | fm⁻¹ | — |
+| `μ2` | `Real` | 第二条传播线的化学势 | fm⁻¹ | — |
+| `T` | `Real` | 温度 | fm⁻¹ | — |
+| `Φ` | `Real` | Polyakov 圈参数 Φ | 无量纲 | `0.0` |
+| `Φbar` | `Real` | 共轭 Polyakov 圈参数 Φ̄ | 无量纲 | `0.0` |
 
 #### 返回值
 
-返回一个二元组 `(Re, Im)`：
+返回无量纲二元组 `(Re, Im)`：
 
-- `Re::Float64` —— B₀ 的实部
-- `Im::Float64` —— B₀ 的虚部，虚部仅在满足判据时非零
+- `Re` —— B₀ 的实部
+- `Im` —— B₀ 的虚部，虚部仅在满足判据时非零
 
 #### 数值实现要点
 
@@ -188,9 +197,8 @@ B0(λ::Float64, k::Float64, m1::Float64, μ1::Float64,
 #### 使用示例
 
 ```julia
-using RelaxTime
-include("src/relaxtime/OneLoopIntegrals.jl")
-using .OneLoopIntegrals: B0
+include("src/relaxtime/RelaxTime.jl")
+using .RelaxTime.OneLoopIntegrals: B0
 
 λ = 0.45
 k = 0.30

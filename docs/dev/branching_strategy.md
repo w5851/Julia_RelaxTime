@@ -8,7 +8,7 @@
 - 基准以当前任务、PR 或已明确的 `main` 提交为准。
 - Codex 新建任务分支默认使用 `codex/<topic>`；用户指定的名称优先。
 - 当前目录被另一项工作使用或有无关改动时，用独立 worktree；普通小改动不强制新建 worktree。
-- 聚焦问题可以直接由 issue/PR 追踪；跨主线依赖按 [任务治理](task_tracking_governance.md) 记录。
+- 聚焦问题可以直接由 issue/PR 追踪；跨主线依赖按 [计划与项目记录](Codex高阶使用手册.md#计划与项目记录) 记录。
 
 ## 实现与提交
 

@@ -14,29 +14,26 @@ K系数 → 极化函数Π → 介子传播子D → 散射振幅M → 弛豫时�
 ## 依赖
 
 - `Constants_PNJL` —— 提供Gell-Mann矩阵（λ₀、λ₈）和夸克味波函数（ψ_u、ψ_d、ψ_s及其共轭）
-- `EffectiveCouplings` —— 提供K系数计算和det_K函数
-- `LinearAlgebra` —— 提供矩阵运算（det、inv、transpose）
+- `EffectiveCouplings` —— 提供耦合行列式和混合矩阵元素
+- `ParticleSymbols` —— 解析夸克味与反粒子标记
 
 ## 单位约定
 
 - 有效耦合系数K：fm²
 - 极化函数Π：fm⁻²（ComplexF64）
-- 耦合矩阵M：无量纲（ComplexF64矩阵）
+- 耦合矩阵M：fm²（ComplexF64矩阵）
 - det_K：fm⁴
 - 传播子D：fm²（ComplexF64）
 
-## 各向异性修正的设计哲学
+## 各向异性修正
 
-**重要**: 本模块不直接依赖各向异性参数ξ，这是有意的模块化设计：
-
-- 各向异性通过预计算的极化函数Π间接影响传播子
-- 调用链：`PolarizationAniso.polarization_aniso(ξ, ...)` → Π(ComplexF64) → `meson_propagator(...)`
-- 使用时在调用链最前端选择`Polarization.jl`(各向同性)或`PolarizationAniso.jl`(各向异性)
-- 传播子函数无需修改，保持模块简洁性
+在调用传播子前，用 [`polarization_aniso`](../polarization/PolarizationAniso.md) 计算 `(ReΠ, ImΠ)`。各向同性取 `ξ = 0.0`；各向异性还需按所选处方提供相应的单线积分。简单通道将 `complex(ReΠ, ImΠ)` 传给 `meson_propagator_simple`，无需向传播子另传 `ξ`。
 
 ---
 
 ## API 参考
+
+下方含 `include` 的示例均从仓库根目录的干净 `julia --project=.` 会话开始。示例常数只用于说明接口。
 
 ### 主函数
 
@@ -46,8 +43,8 @@ K系数 → 极化函数Π → 介子传播子D → 散射振幅M → 弛豫时�
 
 ##### 函数签名
 
-```julia
-meson_propagator_simple(meson_type::Symbol, K_coeffs::NamedTuple, Π::ComplexF64) -> ComplexF64
+```text
+meson_propagator_simple(meson_type::Symbol, K_coeffs::NamedTuple, Π::Complex{T}) where {T<:Real}
 ```
 
 ##### 物理公式
@@ -101,39 +98,28 @@ D(q^2)=\frac{2K_\alpha^\pm}{1-4K_\alpha^\pm\Pi(q^2)}.
 |------|------|------|------|
 | `meson_type` | `Symbol` | 介子类型（`:pi`, `:K`, `:sigma_pi`, `:sigma_K`） | — |
 | `K_coeffs` | `NamedTuple` | 预计算的K系数（通过`EffectiveCouplings.calculate_effective_couplings`获取） | fm² |
-| `Π` | `ComplexF64` | 预计算的极化函数（注意：K介子使用Π_{us}，不是Π_{uu}） | fm⁻² |
+| `Π` | `Complex{T}` | 预计算的极化函数（注意：K介子使用Π_{us}，不是Π_{uu}） | fm⁻² |
 
 ##### 返回值
 
-返回 `ComplexF64`，表示介子传播子D（单位：fm²）。
+返回复数传播子 `D`（单位：fm²）；下方示例取 `T = Float64`。
 
-**物理意义**:
-- 实部：传播子的色散关系
-- 虚部：介子的衰变宽度（若存在）
-- 极点位置（Re D → ∞）：介子质量
-- 留数：耦合强度
-
-##### 典型值
-
-| 介子 | q² (fm⁻²) | |D| (fm²) | 物理状态 |
-|------|-----------|-----------|----------|
-| π | -0.02 | ~100 | 接近质量壳 |
-| π | -0.1 | ~10 | 远离质量壳 |
-| K | -0.025 | ~80 | 接近质量壳 |
+当分母 `1 - 4KΠ` 的模小于 `PROPAGATOR_DENOM_EPS` 时，实现会给分母加上 `i * PROPAGATOR_DENOM_EPS`。返回的虚部不是衰变宽度本身；提取质量和宽度应使用[介子极点求解](MesonMass.md)。
 
 ##### 使用示例
 
 ```julia
-using .Constants_PNJL: G_fm2, K_fm5, ħc_MeV_fm
+include("src/relaxtime/RelaxTime.jl")
+using .Constants_PNJL: G_fm2, K_fm5
 using .EffectiveCouplings: calculate_effective_couplings
 using .MesonPropagator: meson_propagator_simple
 
 # 预计算K系数（所有介子共用，批量计算时只需计算一次）
-G_u = -0.3  # 通过calculate_G_from_A得到
+G_u = -0.3  # 以下为接口示例输入，不是自洽求解结果
 G_s = -0.2
 K_coeffs = calculate_effective_couplings(G_fm2, K_fm5, G_u, G_s)
 
-# 预计算极化函数（通过Polarization或PolarizationAniso模块）
+# 为各通道提供示例极化值，实际计算见下方集成示例
 Π_uu_P = 1.0e-5 + 0.0im  # ūu极化函数（赝标量通道）
 Π_us_P = 9.0e-6 + 0.0im  # ūs极化函数（赝标量通道）
 Π_uu_S = 1.2e-5 + 0.0im  # ūu极化函数（标量通道）
@@ -159,7 +145,7 @@ println("D_σK = ", D_sigma_K, " fm²")
 
 ##### 函数签名
 
-```julia
+```text
 meson_propagator_mixed(det_K::Float64, M_matrix::Matrix{ComplexF64},
                       q1::Symbol, q2::Symbol, q3::Symbol, q4::Symbol,
                       channel::Symbol) -> ComplexF64
@@ -170,7 +156,7 @@ meson_propagator_mixed(det_K::Float64, M_matrix::Matrix{ComplexF64},
 从性能角度，mixed 传播子只需要 2×2 对称矩阵 $M$ 的三个独立元素 $(M_{00}, M_{08}, M_{88})$。
 代码里提供了对应的重载以避免构造 2×2 矩阵与 `det`/矩阵乘法：
 
-```julia
+```text
 meson_propagator_mixed(det_K::Float64,
                       M00::ComplexF64, M08::ComplexF64, M88::ComplexF64,
                       q1::Symbol, q2::Symbol, q3::Symbol, q4::Symbol,
@@ -239,7 +225,7 @@ mixed 传播子需要的流向量分量形如 $J_a = \bar\psi\,\lambda_a\,\psi$�
 | 参数 | 类型 | 说明 | 单位 |
 |------|------|------|------|
 | `det_K` | `Float64` | 预计算的耦合矩阵行列式（通过`EffectiveCouplings.coupling_matrix_determinant`获取） | fm⁴ |
-| `M_matrix` | `Matrix{ComplexF64}` | 预计算的2×2复数耦合矩阵（通过`calculate_coupling_matrix`获取） | 无量纲 |
+| `M_matrix` | `Matrix{ComplexF64}` | 预计算的2×2复数耦合矩阵（通过`calculate_coupling_matrix`获取） | fm² |
 | `q1, q2, q3, q4` | `Symbol` | 散射过程q₁+q₂→q₃+q₄的夸克/反夸克类型（`:u`, `:d`, `:s`, `:ubar`, `:dbar`, `:sbar`） | — |
 | `channel` | `Symbol` | 散射道类型（`:t`, `:s`, `:u`） | — |
 
@@ -250,8 +236,9 @@ mixed 传播子需要的流向量分量形如 $J_a = \bar\psi\,\lambda_a\,\psi$�
 ##### 使用示例
 
 ```julia
+include("src/relaxtime/RelaxTime.jl")
 using .Constants_PNJL: G_fm2, K_fm5
-using .EffectiveCouplings: calculate_effective_couplings, coupling_matrix_determinant
+using .EffectiveCouplings: calculate_effective_couplings
 using .MesonPropagator: meson_propagator_mixed, calculate_coupling_matrix
 
 # 预计算K系数
@@ -260,7 +247,7 @@ G_s = -0.2
 K_coeffs = calculate_effective_couplings(G_fm2, K_fm5, G_u, G_s)
 
 # 预计算det_K（赝标量通道，用于η/η'）
-det_K_P = coupling_matrix_determinant(K_coeffs.K0_plus, K_coeffs.K8_plus, K_coeffs.K08_plus)
+det_K_P = K_coeffs.det_K_plus
 
 # 预计算极化函数和M矩阵
 Π_uu_P = 1.0e-5 + 0.0im
@@ -276,8 +263,9 @@ D_eta_s = meson_propagator_mixed(det_K_P, M_P, :u, :dbar, :u, :dbar, :s)
 println("D_η/η' (s道) = ", D_eta_s, " fm²")
 
 # 计算σ/σ'传播子（标量通道）
-det_K_S = coupling_matrix_determinant(K_coeffs.K0_minus, K_coeffs.K8_minus, K_coeffs.K08_minus)
-M_S = calculate_coupling_matrix(Π_uu_P, Π_ss_P, K_coeffs, :S)
+det_K_S = K_coeffs.det_K_minus
+Π_uu_S, Π_ss_S = 1.2e-5 + 0.0im, 7.0e-6 + 0.0im
+M_S = calculate_coupling_matrix(Π_uu_S, Π_ss_S, K_coeffs, :S)
 D_sigma = meson_propagator_mixed(det_K_S, M_S, :u, :d, :u, :d, :t)
 println("D_σ/σ' (t道) = ", D_sigma, " fm²")
 ```
@@ -292,7 +280,7 @@ println("D_σ/σ' (t道) = ", D_sigma, " fm²")
 
 ##### 函数签名
 
-```julia
+```text
 calculate_coupling_matrix(Π_uu::ComplexF64, Π_ss::ComplexF64, 
                          K_coeffs::NamedTuple, channel::Symbol) -> Matrix{ComplexF64}
 ```
@@ -321,7 +309,7 @@ M88 = K8 - (4/3) * detK * (2Π_uu + Π_ss)
 
 ##### 返回值
 
-返回2×2复数矩阵M（无量纲）。
+返回 2×2 复数矩阵 `M`。矩阵元素的单位为 fm²，与 `K` 和 `det_K * Π` 一致。
 
 ##### 重要修正
 
@@ -345,7 +333,7 @@ M_S = calculate_coupling_matrix(Π_uu_S, Π_ss_S, K_coeffs, :S)
 
 ##### 函数签名
 
-```julia
+```text
 extract_flavor(q::Symbol) -> (Symbol, Bool)
 get_quark_wavefunction(flavor::Symbol, is_bar::Bool) -> Union{Vector{Float64}, Matrix{Float64}}
 ```
@@ -360,11 +348,11 @@ get_quark_wavefunction(flavor::Symbol, is_bar::Bool) -> Union{Vector{Float64}, M
 
 #### `calculate_current_vector(q1, q2, channel)`
 
-根据散射道映射表自动选择场算符，计算流算符向量（内部辅助函数）。
+调用方按散射道选好一对粒子后，函数从这对粒子的味计算流算符向量。`channel` 参数保留在接口中，函数体不依赖它重新配对。
 
 ##### 函数签名
 
-```julia
+```text
 calculate_current_vector(q1::Symbol, q2::Symbol, channel::Symbol) -> Vector{Float64}
 ```
 
@@ -393,7 +381,7 @@ J = [ψ̄·λ₀·ψ, ψ̄·λ₈·ψ]
 
 ### Gell-Mann矩阵（3×3矩阵）
 
-```julia
+```text
 λ₀  # 味单位矩阵（归一化）
 λ₈  # Gell-Mann第8矩阵（u,d对称，s不同）
 ```
@@ -401,71 +389,28 @@ J = [ψ̄·λ₀·ψ, ψ̄·λ₈·ψ]
 ### 夸克味波函数
 
 **列向量**（夸克）：
-```julia
+```text
 ψ_u = [1.0, 0.0, 0.0]
 ψ_d = [0.0, 1.0, 0.0]
 ψ_s = [0.0, 0.0, 1.0]
 ```
 
 **行向量**（反夸克，1×3矩阵）：
-```julia
+```text
 ψbar_u = [1.0 0.0 0.0]
 ψbar_d = [0.0 1.0 0.0]
 ψbar_s = [0.0 0.0 1.0]
 ```
 
-**命名约定**：代码中使用ASCII命名（如`ψbar_u`），避免Unicode兼容性问题。
-
----
-
-## 旋量处理说明
-
-**重要概念**：本模块只处理味空间的3×3矩阵运算。
-
-- Dirac旋量指标已通过矩阵乘法$\bar{\psi}\lambda\psi$自动收缩
-- 公式中的ψ和ψ̄表示夸克场，但在计算中只保留味空间部分
-- 矩阵乘法顺序：从左到右依次进行（1×3矩阵 × 3×3矩阵 × 3×1向量）
+反粒子常量的名字用 `bar` 后缀标记，例如 `ψbar_u`。这里的矩阵运算只作用于味空间，不计算 Dirac 旋量迹。
 
 ---
 
 ## 性能优化建议
 
-### 批量计算策略
-
-当计算多个介子或多个动量点的传播子时，应采用以下优化策略：
-
-1. **预计算K系数**（所有介子共用）
-```julia
-K_coeffs = calculate_effective_couplings(G_fm2, K_fm5, G_u, G_s)
-```
-
-2. **预计算det_K和M矩阵**（混合介子共用）
-```julia
-det_K_P = coupling_matrix_determinant(K_coeffs.K0_plus, K_coeffs.K8_plus, K_coeffs.K08_plus)
-M_P = calculate_coupling_matrix(Π_uu_P, Π_ss_P, K_coeffs, :P)
-```
-
-3. **循环中只计算极化函数和传播子**
-```julia
-for q2 in q2_values
-    Π_uu = polarization_function(q2, ...)  # 各向同性或各向异性
-    D_pi = meson_propagator_simple(:pi, K_coeffs, Π_uu)
-    # ... 其他计算
-end
-```
-
-**预期性能提升**：3-5倍（相比每次重新计算K系数）
-
----
+同一热力学背景下可复用 `K_coeffs` 及其 `det_K_plus`、`det_K_minus`。改变能量、动量或通道后，要按对应的极化函数重算混合矩阵 `M`，不能只更新最外层的传播子。性能收益应以实际扫描为准。
 
 ## 物理约束与注意事项
-
-### 物理合理性检验
-
-1. **质量壳条件**：q² → -m²时，|D| → ∞（传播子极点）
-2. **无衰变条件**：若介子稳定，Im D ≈ 0
-3. **因果性**：det K > 0（保证传播子因果性）
-4. **手征极限**：G^μ = G^s = 0时，所有K_α^±退化为G
 
 ### 常见错误
 
@@ -478,52 +423,38 @@ end
 
 ## 与其他模块的集成
 
-### 完整计算流程
+### 从单线积分到 π 传播子
+
+本例在固定背景下比较 `ξ = 0.0` 与 `ξ = 0.1`，按一阶处方同步更新两种味道的单线积分、历史耦合输入和赝标量极化函数。使用平衡态凝聚的生产计算应优先参考[有效耦合说明](EffectiveCouplings.md)。
 
 ```julia
-# 第1步：计算A函数（OneLoopIntegrals或OneLoopIntegralsAniso）
-A_u = A(m_u, μ, T, Φ, Φbar, nodes, weights)
-A_s = A(m_s, μ, T, Φ, Φbar, nodes, weights)
+include("src/relaxtime/RelaxTime.jl")
+using .Constants_PNJL: G_fm2, K_fm5
+using .RelaxTime.GaussLegendre: gauleg
+using .RelaxTime.OneLoopIntegrals: A
+using .RelaxTime.OneLoopIntegralsCorrection: A_correction
+using .RelaxTime.EffectiveCouplings: calculate_G_from_A, calculate_effective_couplings
+using .RelaxTime.PolarizationAniso: polarization_aniso
+using .RelaxTime.MesonPropagator: meson_propagator_simple
 
-# 第2步：计算G^f（EffectiveCouplings）
-G_u = calculate_G_from_A(A_u)
-G_s = calculate_G_from_A(A_s)
+m_u, m_s, μ = 1.5, 2.5, 0.0
+T, Φ, Φbar = 0.75, 0.5, 0.5
+nodes, weights = gauleg(0.0, 20.0, 64)
+line(m, ξ) = A(m, μ, T, Φ, Φbar, nodes, weights) +
+             A_correction(m, μ, T, Φ, Φbar, ξ, nodes, weights)
 
-# 第3步：计算K系数（EffectiveCouplings）
-K_coeffs = calculate_effective_couplings(G_fm2, K_fm5, G_u, G_s)
-
-# 第4步：计算极化函数（Polarization或PolarizationAniso）
-Π_uu_P = polarization_uu(q2, :P, ...)  # 各向同性
-# 或
-Π_uu_P = polarization_aniso(ξ, q2, :P, ...)  # 各向异性
-
-# 第5步：计算传播子（MesonPropagator）
-D_pi = meson_propagator_simple(:pi, K_coeffs, Π_uu_P)
+for ξ in (0.0, 0.1)
+    A_u, A_s = line(m_u, ξ), line(m_s, ξ)
+    H_u, H_s = calculate_G_from_A(A_u, m_u), calculate_G_from_A(A_s, m_s)
+    couplings = calculate_effective_couplings(G_fm2, K_fm5, H_u, H_s)
+    re, im_part = polarization_aniso(:P, 0.4, 0.2, m_u, m_u, μ, μ,
+                                     T, Φ, Φbar, ξ, A_u, A_u, 0)
+    D_pi = meson_propagator_simple(:pi, couplings, complex(re, im_part))
+    @assert isfinite(D_pi)
+    println((; ξ, D_pi))
+end
 ```
-
-### 各向异性计算示例
-
-```julia
-# 各向同性（ξ=0）
-Π_iso = polarization_uu(q2, :P, ...)
-D_iso = meson_propagator_simple(:pi, K_coeffs, Π_iso)
-
-# 各向异性（ξ≠0）
-Π_aniso = polarization_aniso(ξ, q2, :P, ...)
-D_aniso = meson_propagator_simple(:pi, K_coeffs, Π_aniso)
-
-# 比较各向异性修正的影响
-Δ_aniso = abs(D_aniso - D_iso) / abs(D_iso)
-println("各向异性修正幅度: ", Δ_aniso * 100, "%")
-```
-
----
 
 ## 已知限制
 
-1. **衰变宽度计算**：当前版本未实现介子衰变宽度的自动提取
-2. **质量提取**：未实现从传播子极点自动提取介子质量的功能
-3. **Mott相变检测**：未实现det K符号变化的自动监测
-4. **高阶修正**：仅包含单圈RPA图，未考虑高阶量子修正
-
-这些功能留待后续步骤或作为独立工具函数实现。
+这里计算的是单圈 RPA 传播子，不包括高阶量子修正。质量、宽度和 Mott 判据分别见 [MesonMass](MesonMass.md) 和 [MottTransition](MottTransition.md)。接口行为见[传播子单元测试](../../../../tests/unit/relaxtime/test_meson_propagator.jl)。

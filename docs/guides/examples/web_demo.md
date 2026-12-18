@@ -170,10 +170,10 @@ http://localhost:8080/
 
 ```powershell
 # 测试坐标变换模块
-julia --project=. tests/unit/relaxtime/test_frame_transformations.jl
+julia --project=. tests/unit/simulation/test_frame_transformations.jl
 
 # 测试动量映射模块
-julia --project=. tests/unit/integration/test_momentum_mapping.jl
+julia --project=. tests/unit/simulation/test_momentum_mapping.jl
 ```
 
 ## 技术栈

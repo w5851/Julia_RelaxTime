@@ -77,12 +77,13 @@ julia --project=. -e 'ENV["UNIT_FILES"]="relaxtime/test_transport_coefficients.j
 julia --project=. -e 'include("tests/unit/relaxtime/test_transport_coefficients.jl")'
 ```
 
-Script, research, and artifact contracts use a dedicated runner.
+Script, research, and artifact contracts use a dedicated runner (default: `full`; PRs: `pr`).
 
 ```sh
 julia --project=. --threads=1 tests/scripts/runtests.jl
+julia --project=. --threads=1 -e 'ENV["SCRIPT_PROFILE"]="pr"; include("tests/scripts/runtests.jl")'
 julia --project=. --threads=1 -e 'ENV["SCRIPT_PROFILE"]="core"; include("tests/scripts/runtests.jl")'
-julia --project=. -e 'ENV["SCRIPT_FILES"]="models/test_palc_production_contract.jl"; include("tests/scripts/runtests.jl")'
+julia --project=. --threads=1 -e 'ENV["SCRIPT_FILES"]="models/test_palc_production_contract.jl"; include("tests/scripts/runtests.jl")'
 python -m pytest tests/scripts/python
 ```
 
@@ -105,21 +106,20 @@ julia --project=. -e 'ENV["REGRESSION_PROFILE"]="full"; include("tests/regressio
 julia --project=. -e 'ENV["REGRESSION_FILES"]="relaxtime/test_transport_fixedpoint_regression.jl"; include("tests/regression/runtests.jl")'
 ```
 
-Validation profiles:
+[Validation profiles](../../tests/validation/README.md#test-discovery) (default: `smoke`; PRs: `core`):
 
 ```sh
-julia --project=. tests/validation/runtests.jl
 julia --project=. -e 'ENV["VALIDATION_PROFILE"]="smoke"; include("tests/validation/runtests.jl")'
 julia --project=. -e 'ENV["VALIDATION_PROFILE"]="core"; include("tests/validation/runtests.jl")'
+julia --project=. -e 'ENV["VALIDATION_PROFILE"]="full"; include("tests/validation/runtests.jl")'
 julia --project=. -e 'ENV["VALIDATION_FILES"]="relaxtime/test_mott_reference_mapping.jl"; include("tests/validation/runtests.jl")'
 ```
 
-Optional test precompile warmup and the CLI runner for VS Code TestItems:
+Optional test precompile warmup:
 
 ```sh
 julia --project=. -e 'ENV["TEST_PRECOMPILE_WARMUP"]="1"; ENV["INTEGRATION_PROFILE"]="smoke"; include("tests/integration/runtests.jl")'
 julia --project=. -e 'ENV["TEST_PRECOMPILE_WARMUP"]="1"; ENV["TEST_PRECOMPILE_PROFILE"]="core"; ENV["INTEGRATION_PROFILE"]="core"; include("tests/integration/runtests.jl")'
-julia --project=test test/runtests.jl
 ```
 
 Local non-smoke profiles intentionally emit a smoke-first warning.

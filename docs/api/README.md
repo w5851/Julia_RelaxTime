@@ -32,7 +32,7 @@
 
 - 主题总入口：[relaxtime/README.md](relaxtime/README.md)
 - 链路核心：[transport/README.md](relaxtime/transport/README.md)、[transport/CoreConcepts.md](relaxtime/transport/CoreConcepts.md)
-- 分主题：[散射与截面](relaxtime/scattering/ScatteringAmplitude.md)、[极化](relaxtime/polarization/Polarization.md)、[传播子与有效耦合](relaxtime/propagator/EffectiveCouplings.md)、[介子热力学](relaxtime/meson_thermo/MesonThermodynamics.md)、[介子数密度](relaxtime/meson_density/MesonDensity.md)
+- 分主题：[散射与截面](relaxtime/scattering/ScatteringAmplitude.md)、[极化](relaxtime/polarization/PolarizationAniso.md)、[传播子与有效耦合](relaxtime/propagator/EffectiveCouplings.md)、[介子热力学](relaxtime/meson_thermo/MesonThermodynamics.md)、[介子数密度](relaxtime/meson_density/MesonDensity.md)
 
 ### 看数值积分
 

@@ -1,6 +1,6 @@
 # 测试组织与入口规范（Julia_RelaxTime）
 
-更新时间：2026-12-06
+更新时间：2026-12-14
 
 本文件用于统一项目内测试的放置规则、命名规则与入口策略，目标是：
 - 默认测试入口"稳定、确定、快速"（CI/本地都不折腾）。
@@ -11,7 +11,7 @@
 
 大量产物文件同批进入 PR 时，GitHub 的 `paths` 过滤只查看差异的前 300 个文件，可能遗漏后面的源码变更。
 合并前按完整 Git 差异核对实际触发的工作流；对缺席但适用的 unit、integration、regression/validation、
-dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终分支上使用 `workflow_dispatch` 补跑，
+dependency、legacy-switch 和活动文档检查，在 PR 最终分支上使用 `workflow_dispatch` 补跑，
 核对每次运行的 `headSha`，并在 PR 保存结果链接。未触发的检查不能视为通过；已有检查必须正常通过。
 
 `nightly-full-suite` 为 Julia unit、scripts、regression、validation 和四组 integration 分别创建独立 job，
@@ -25,14 +25,14 @@ dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终�
 
 ## 目录分层
 
-| 层级 | 目录 | 用途 | CI 层 |
+| 层级 | 目录 | 用途 | PR / nightly 或触发方式 |
 |------|------|------|-------|
-| Unit | `tests/unit/` | 确定性、快速、无外部依赖的单元测试 | smoke / full |
-| Numerics | `tests/unit/numerics/` | 核心数值算法测试（Gauss-Legendre、Cauchy PV 等） | smoke |
-| Integration | `tests/integration/` | 跨模块端到端正确性 | smoke / nightly |
-| Regression | `tests/regression/` | 内部 baseline 数值回归，对比仓库内 CSV 基线 | smoke / full |
-| Validation | `tests/validation/` | 外部参考值验证（Fortran / Mathematica / 文献） | nightly / milestone |
-| Scripts | [`tests/scripts/`](../../tests/scripts/README.md) | CLI、研究诊断、仓库工具与制品契约 | nightly / 专项工作流 |
+| Unit | `tests/unit/` | 确定性、快速、无外部依赖的单元测试 | [core](../../.github/workflows/unit-smoke.yml) / [full](../../.github/workflows/nightly-full-regression.yml) |
+| Numerics | `tests/unit/numerics/` | 核心数值算法测试（Gauss-Legendre、Cauchy PV 等） | 随 Unit 选例 |
+| Integration | `tests/integration/` | 跨模块端到端正确性 | [core](../../.github/workflows/ci-integration.yml) / `INTEGRATION_FILES` 四组分片 |
+| Regression | `tests/regression/` | 内部 baseline 数值回归，对比仓库内 CSV 基线 | [core](../../.github/workflows/ci-validation.yml) / full（磁场范围 nightly） |
+| Validation | `tests/validation/` | 外部参考值验证（Fortran / Mathematica / 文献） | core / full |
+| Scripts | [`tests/scripts/`](../../tests/scripts/README.md) | CLI、研究诊断、仓库工具与制品契约 | Julia：pr / full；Python：见上文专项检查 |
 | Benchmark | `benchmark/` | 性能比较与隔离的可选 oracle 环境 | PNJL 每周/相关变更/手动；其他按需 |
 | 分析脚本 | `scripts/analysis/` | 一次性分析/诊断/扫描脚本（非测试入口） | — |
 | 研究归档 | [`scripts/research_archive/`](../../scripts/research_archive/README.md) | 已完成研究的脚本与恢复说明 | — |
@@ -79,8 +79,7 @@ dependency、models-entry、legacy-switch 和活动文档检查，在 PR 最终�
 ### Benchmark（性能基准）
 - 使用 `BenchmarkTools.jl`。
 - 可选比较 oracle 与额外 benchmark 依赖放入独立 `benchmark/Project.toml`；环境叠加方式见命令参考。
-- 入口：`benchmark/` 下的独立脚本，批量趋势比较见 [benchmark trend guide](../guides/benchmark_trends.md)。
-- PNJL 单点/扫描 benchmark 从 `benchmark/Project.toml` 加载 BenchmarkTools；定时观测、环境记录、比较口径和历史 artifact 入口见 [benchmark 趋势观测](../guides/benchmark_trends.md)。相对波动仅作预警，不代替数值回归。
+- 运行 `benchmark/` 下的独立脚本。PNJL 单点/扫描的定时观测、环境记录和比较口径见 [benchmark 趋势观测](../guides/benchmark_trends.md)。相对波动仅作预警，不代替数值回归。
 
 ## 子系统分目录
 
