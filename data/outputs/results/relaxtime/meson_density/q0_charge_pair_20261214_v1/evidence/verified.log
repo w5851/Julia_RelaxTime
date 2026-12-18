@@ -1,0 +1,25 @@
+failed: andronic2018 17.27 K_plus ArgumentError: q0 reference onset is not positive real origin={
+               "real": -0.040116732291178625,
+       "shift_inv_fm": 0.2558113724334119,
+           "accepted": false,
+   "threshold_inv_fm": 5.19119099878597,
+               "imag": 0,
+      "landau_inv_fm": 1.40615353874633
+}
+failed: andronic2018 17.27 K_minus ArgumentError: q0 reference onset is not positive real origin={
+               "real": -0.04011673229117996,
+       "shift_inv_fm": -0.2558113724334119,
+           "accepted": false,
+   "threshold_inv_fm": 5.19119099878597,
+               "imag": 0,
+      "landau_inv_fm": 1.40615353874633
+}
+max |delta K+/pi+|=0.0 max |delta plus density|=0.0 max |delta muB| MeV=1.1368683772161603e-13
+cleymans2006: 7.7 + 0.41539335661986543 - 0.10564777949008582 nPi+=0.02979182355588219 nK+=0.012375325586704677 nPi-=0.034484845323476565 nK-=0.003643247334484369 T=139.61211954370506 muB=421.6498501015441 muQ=-9.242457507574663 muS=94.34027689746075
+cleymans2006 Kplus_over_pi_plus n=50 range=(0.2065344728992593, 0.4197915461252066) argmax GeV=9.5
+cleymans2006 Kminus_over_pi_minus n=50 range=(0.00024493095643098517, 0.2859016967405001) argmax GeV=5020.0
+andronic2018: 7.7 + 0.3898807630863314 - 0.10866433316693785 nPi+=0.029028821264326057 nK+=0.011317778986032166 nPi-=0.033416057307920397 nK-=0.0036311335844333506 T=138.42845611642903 muB=406.35877672799603 muQ=-8.819013687097673 muS=87.23825100082638
+andronic2018 Kplus_over_pi_plus n=49 range=(0.14657314412771355, 0.3954858274379151) argmax GeV=9.25
+andronic2018 Kminus_over_pi_minus n=49 range=(0.00014132775372951108, 0.2644290303878877) argmax GeV=5020.0
+Test Summary:                  | Pass  Total   Time
+frozen q0 charged-pair archive | 4123   4123  10.6s

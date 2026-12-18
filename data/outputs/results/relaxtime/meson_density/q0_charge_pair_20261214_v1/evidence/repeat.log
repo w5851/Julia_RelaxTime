@@ -1,0 +1,3 @@
+Test Summary:                                               | Pass  Total  Time
+earlier export failure did not change the numerical results | 4300   4300  0.8s
+Identical: points=100, channels=400, retained shells=12736

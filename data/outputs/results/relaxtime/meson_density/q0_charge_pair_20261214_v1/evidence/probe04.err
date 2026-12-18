@@ -1,0 +1,33 @@
+ERROR: LoadError: SystemError: opening file "D:\\CodexCompute\\Julia_RelaxTime\\q0p04_20261214_v1\\kernel\\scripts\\relaxtime\\config\\WorkflowConfig.jl": No such file or directory
+Stacktrace:
+  [1] include(mapexpr::Function, mod::Module, _path::String)
+    @ Base .\Base.jl:307
+  [2] top-level scope
+    @ D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\src\models\workflow_engine\adapters\RelaxtimeOrchestratorAdapter.jl:70
+  [3] include(mapexpr::Function, mod::Module, _path::String)
+    @ Base .\Base.jl:307
+  [4] top-level scope
+    @ D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\src\models\Models.jl:202
+  [5] include(mod::Module, _path::String)
+    @ Base .\Base.jl:306
+  [6] top-level scope
+    @ D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\scripts\analysis\relaxtime\run_charged_gbu_contour_scan.jl:14
+  [7] include(mod::Module, _path::String)
+    @ Base .\Base.jl:306
+  [8] top-level scope
+    @ D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\scripts\analysis\relaxtime\run_charged_gbu_freezeout_comparison.jl:3
+  [9] include(mapexpr::Function, mod::Module, _path::String)
+    @ Base .\Base.jl:307
+ [10] top-level scope
+    @ D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\probe04.jl:4
+ [11] include(mod::Module, _path::String)
+    @ Base .\Base.jl:306
+ [12] exec_options(opts::Base.JLOptions)
+    @ Base .\client.jl:317
+ [13] _start()
+    @ Base .\client.jl:550
+in expression starting at D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\src\models\workflow_engine\adapters\RelaxtimeOrchestratorAdapter.jl:69
+in expression starting at D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\src\models\Models.jl:1
+in expression starting at D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\scripts\analysis\relaxtime\run_charged_gbu_contour_scan.jl:14
+in expression starting at D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\kernel\scripts\analysis\relaxtime\run_charged_gbu_freezeout_comparison.jl:3
+in expression starting at D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\probe04.jl:4

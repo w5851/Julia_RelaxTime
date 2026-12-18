@@ -1,0 +1,6 @@
+2026-12-14T11:35:40.157 Julia 1.12.5 alderlake 1 BLAS 1
+loaded: (:pi_plus, :pi_minus, :K_plus, :K_minus) (mesh = 256, cut_nodes = 96, tail_nodes = 96, omega_nodes = 128, q_nodes = 32, qmax = 8.0, endpoint_policy = "finite_window", omega_lower_inv_fm = 1.0e-5)
+pi_plus Main.RelaxTime.ChargedRPAKernel.ChargedRPAKernelSpec(:pi_plus, (:u, :d), :P, :K12, :retarded_e_minus_iwt, :charged_ladder_goldstone)
+pi_minus Main.RelaxTime.ChargedRPAKernel.ChargedRPAKernelSpec(:pi_minus, (:d, :u), :P, :K12, :retarded_e_minus_iwt, :charged_ladder_goldstone)
+K_plus Main.RelaxTime.ChargedRPAKernel.ChargedRPAKernelSpec(:K_plus, (:u, :s), :P, :K45, :retarded_e_minus_iwt, :charged_ladder_goldstone)
+K_minus Main.RelaxTime.ChargedRPAKernel.ChargedRPAKernelSpec(:K_minus, (:s, :u), :P, :K45, :retarded_e_minus_iwt, :charged_ladder_goldstone)

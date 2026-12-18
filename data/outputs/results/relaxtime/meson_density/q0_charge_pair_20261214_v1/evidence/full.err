@@ -1,0 +1,41 @@
+ERROR: LoadError: InexactError: Int64(62.4)
+Stacktrace:
+  [1] Int64
+    @ .\float.jl:923 [inlined]
+  [2] convert
+    @ .\number.jl:7 [inlined]
+  [3] macro expansion
+    @ .\namedtuple.jl:129 [inlined]
+  [4] NamedTuple
+    @ .\namedtuple.jl:124 [inlined]
+  [5] convert(::Type{@NamedTuple{profile_name::String, family::String, source_tag::String, energy_index::Int64, sqrt_s_NN_GeV::Int64, T_MeV::Float64, muB_MeV::Float64, muQ_MeV::Float64, muS_MeV::Float64, mu_u_inv_fm::Float64, mu_d_inv_fm::Float64, mu_s_inv_fm::Float64, background_residual::Float64, background_source::String, background_source_sha256::String, point_path::String, density_route::String, endpoint_policy::String, production_authorized::Bool, diagnostic_only::Bool, Kplus_over_pi_plus::Float64, Kminus_over_pi_minus::Float64, plus_passed::Bool, minus_passed::Bool, paired_passed::Bool, status::String, plus_status::String, minus_status::String, pi_plus_density_inv_fm3::Float64, K_plus_density_inv_fm3::Float64, pi_minus_density_inv_fm3::Float64, K_minus_density_inv_fm3::Float64, pi_plus_endpoint_warning_shells::Int64, K_plus_endpoint_warning_shells::Int64, pi_minus_endpoint_warning_shells::Int64, K_minus_endpoint_warning_shells::Int64, pi_plus_failure_reason::String, K_plus_failure_reason::String, pi_minus_failure_reason::String, K_minus_failure_reason::String, failure_reason::String, original_plus_passed::Bool, positive_regression_passed::Bool}}, nt::@NamedTuple{profile_name::String, family::String, source_tag::String, energy_index::Int64, sqrt_s_NN_GeV::Float64, T_MeV::Float64, muB_MeV::Float64, muQ_MeV::Float64, muS_MeV::Float64, mu_u_inv_fm::Float64, mu_d_inv_fm::Float64, mu_s_inv_fm::Float64, background_residual::Float64, background_source::String, background_source_sha256::String, point_path::String, density_route::String, endpoint_policy::String, production_authorized::Bool, diagnostic_only::Bool, Kplus_over_pi_plus::Float64, Kminus_over_pi_minus::Float64, plus_passed::Bool, minus_passed::Bool, paired_passed::Bool, status::String, plus_status::String, minus_status::String, pi_plus_density_inv_fm3::Float64, K_plus_density_inv_fm3::Float64, pi_minus_density_inv_fm3::Float64, K_minus_density_inv_fm3::Float64, pi_plus_endpoint_warning_shells::Int64, K_plus_endpoint_warning_shells::Int64, pi_minus_endpoint_warning_shells::Int64, K_minus_endpoint_warning_shells::Int64, pi_plus_failure_reason::String, K_plus_failure_reason::String, pi_minus_failure_reason::String, K_minus_failure_reason::String, failure_reason::String, original_plus_passed::Bool, positive_regression_passed::Bool})
+    @ Base .\namedtuple.jl:184
+  [6] setindex!
+    @ .\genericmemory.jl:259 [inlined]
+  [7] unsafe_copyto!(dest::Memory{@NamedTuple{profile_name::String, family::String, source_tag::String, energy_index::Int64, sqrt_s_NN_GeV::Int64, T_MeV::Float64, muB_MeV::Float64, muQ_MeV::Float64, muS_MeV::Float64, mu_u_inv_fm::Float64, mu_d_inv_fm::Float64, mu_s_inv_fm::Float64, background_residual::Float64, background_source::String, background_source_sha256::String, point_path::String, density_route::String, endpoint_policy::String, production_authorized::Bool, diagnostic_only::Bool, Kplus_over_pi_plus::Float64, Kminus_over_pi_minus::Float64, plus_passed::Bool, minus_passed::Bool, paired_passed::Bool, status::String, plus_status::String, minus_status::String, pi_plus_density_inv_fm3::Float64, K_plus_density_inv_fm3::Float64, pi_minus_density_inv_fm3::Float64, K_minus_density_inv_fm3::Float64, pi_plus_endpoint_warning_shells::Int64, K_plus_endpoint_warning_shells::Int64, pi_minus_endpoint_warning_shells::Int64, K_minus_endpoint_warning_shells::Int64, pi_plus_failure_reason::String, K_plus_failure_reason::String, pi_minus_failure_reason::String, K_minus_failure_reason::String, failure_reason::String, original_plus_passed::Bool, positive_regression_passed::Bool}}, doffs::Int64, src::Memory{Any}, soffs::Int64, n::Int64)
+    @ Base .\genericmemory.jl:158
+  [8] unsafe_copyto!
+    @ .\genericmemory.jl:137 [inlined]
+  [9] _copyto_impl!
+    @ .\array.jl:308 [inlined]
+ [10] copyto!
+    @ .\array.jl:294 [inlined]
+ [11] copyto!
+    @ .\array.jl:319 [inlined]
+ [12] copyto_axcheck!
+    @ .\abstractarray.jl:1176 [inlined]
+ [13] Array
+    @ .\array.jl:621 [inlined]
+ [14] convert(::Type{Vector{@NamedTuple{profile_name::String, family::String, source_tag::String, energy_index::Int64, sqrt_s_NN_GeV::Int64, T_MeV::Float64, muB_MeV::Float64, muQ_MeV::Float64, muS_MeV::Float64, mu_u_inv_fm::Float64, mu_d_inv_fm::Float64, mu_s_inv_fm::Float64, background_residual::Float64, background_source::String, background_source_sha256::String, point_path::String, density_route::String, endpoint_policy::String, production_authorized::Bool, diagnostic_only::Bool, Kplus_over_pi_plus::Float64, Kminus_over_pi_minus::Float64, plus_passed::Bool, minus_passed::Bool, paired_passed::Bool, status::String, plus_status::String, minus_status::String, pi_plus_density_inv_fm3::Float64, K_plus_density_inv_fm3::Float64, pi_minus_density_inv_fm3::Float64, K_minus_density_inv_fm3::Float64, pi_plus_endpoint_warning_shells::Int64, K_plus_endpoint_warning_shells::Int64, pi_minus_endpoint_warning_shells::Int64, K_minus_endpoint_warning_shells::Int64, pi_plus_failure_reason::String, K_plus_failure_reason::String, pi_minus_failure_reason::String, K_minus_failure_reason::String, failure_reason::String, original_plus_passed::Bool, positive_regression_passed::Bool}}}, a::Vector{Any})
+    @ Base .\array.jl:614
+ [15] execute04()
+    @ Main D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\run_q0_charge_pair.jl:170
+ [16] top-level scope
+    @ D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\run_q0_charge_pair.jl:189
+ [17] include(mod::Module, _path::String)
+    @ Base .\Base.jl:306
+ [18] exec_options(opts::Base.JLOptions)
+    @ Base .\client.jl:317
+ [19] _start()
+    @ Base .\client.jl:550
+in expression starting at D:\CodexCompute\Julia_RelaxTime\q0p04_20261214_v1\run_q0_charge_pair.jl:189

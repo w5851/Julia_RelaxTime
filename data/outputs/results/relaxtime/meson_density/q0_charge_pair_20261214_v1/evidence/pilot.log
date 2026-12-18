@@ -1,0 +1,37 @@
+Julia=1.12.5 cpu=alderlake threads=1 BLAS=1 hc=197.3269804 (mesh = 256, cut_nodes = 96, tail_nodes = 96, omega_nodes = 128, q_nodes = 32, qmax = 8.0, endpoint_policy = "finite_window", omega_lower_inv_fm = 1.0e-5)
+Source + output hashes PASS; background n=100 max_residual=1.4820823196665595e-10 max_muB_error_MeV=1.1368683772161603e-13
+cleymans2006_17.27 pi_plus screened 0.04635299481969225 seconds=0.8689965 
+cleymans2006_17.27 pi_minus screened 0.051465291810826735 seconds=1.5468539 
+cleymans2006_17.27 K_plus screened 0.018342172507766243 seconds=2.1536168 
+cleymans2006_17.27 K_minus screened 0.009168111091464091 seconds=1.5667213 
+cleymans2006_17.27 (Kplus_over_pi_plus = 0.39570630935746776, Kminus_over_pi_minus = 0.1781416323289048, plus_passed = true, minus_passed = true)
+cleymans2006_7.7 pi_plus screened 0.02979182355588219 seconds=1.5328425 
+cleymans2006_7.7 pi_minus screened 0.034484845323476565 seconds=1.5246376 
+cleymans2006_7.7 K_plus screened 0.012375325586704677 seconds=2.1661057 
+cleymans2006_7.7 K_minus screened 0.003643247334484369 seconds=1.5334384 
+cleymans2006_7.7 (Kplus_over_pi_plus = 0.41539335661986543, Kminus_over_pi_minus = 0.10564777949008582, plus_passed = true, minus_passed = true)
+andronic2018_17.27 pi_plus screened 0.0003679359046280845 seconds=1.3950518 
+andronic2018_17.27 pi_minus screened 0.0003997440369477487 seconds=1.3925126 
+andronic2018_17.27 K_plus evaluation_failed NaN seconds=0.0048908 ArgumentError: q0 reference onset is not positive real
+origin=-0.040116732291178625 - 0.0im shift=0.2558113724334119 landau=1.40615353874633 threshold=5.19119099878597
+andronic2018_17.27 K_minus evaluation_failed NaN seconds=0.0025503 ArgumentError: q0 reference onset is not positive real
+origin=-0.04011673229117996 - 0.0im shift=-0.2558113724334119 landau=1.40615353874633 threshold=5.19119099878597
+andronic2018_17.27 (Kplus_over_pi_plus = NaN, Kminus_over_pi_minus = NaN, plus_passed = false, minus_passed = false)
+andronic2018_7.7 pi_plus screened 0.029028821264326057 seconds=1.5535497 
+andronic2018_7.7 pi_minus screened 0.033416057307920397 seconds=1.5300583 
+andronic2018_7.7 K_plus screened 0.011317778986032166 seconds=2.0772712 
+andronic2018_7.7 K_minus screened 0.0036311335844333506 seconds=1.5268103 
+andronic2018_7.7 (Kplus_over_pi_plus = 0.3898807630863314, Kminus_over_pi_minus = 0.10866433316693785, plus_passed = true, minus_passed = true)
+symmetric_control pi_plus screened 0.03265053285245117 seconds=1.435154 
+symmetric_control pi_minus screened 0.03265053285245117 seconds=1.4433811 
+symmetric_control K_plus screened 0.006728636470359072 seconds=1.4943805 
+symmetric_control K_minus screened 0.006728636470359072 seconds=1.4805359 
+symmetric_control (Kplus_over_pi_plus = 0.20608044900112354, Kminus_over_pi_minus = 0.20608044900112354, plus_passed = true, minus_passed = true)
+conjugate_control pi_plus screened 0.034484845323476565 seconds=1.3725643 
+conjugate_control pi_minus screened 0.02979182355588219 seconds=1.4641484 
+conjugate_control K_plus screened 0.003643247334484369 seconds=1.4863829 
+conjugate_control K_minus screened 0.012375325586704677 seconds=2.1421274 
+conjugate_control (Kplus_over_pi_plus = 0.10564777949008582, Kminus_over_pi_minus = 0.41539335661986543, plus_passed = true, minus_passed = true)
+Test Summary:   | Pass  Total  Time
+frozen controls |    4      4  0.0s
+Pilot passed
