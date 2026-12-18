@@ -140,7 +140,7 @@ def plane():
                 ax.fill_between(upper.index,upper-2,upper,color=color,alpha=.22)
                 ax.plot(upper.index,upper-1,color=color,ls=ls,lw=1.5,
                         label=("$K$" if meson=="K" else r"$\pi$")+" root loss")
-            ax.legend(loc="lower left",frameon=False,fontsize=10,ncol=2,columnspacing=.8,handlelength=1.6)
+            ax.legend(loc="lower left",frameon=False,fontsize=10,ncol=i+1,columnspacing=.8,handlelength=1.6)
         fig.savefig(data/"mott_overlay.pdf")
         fig.savefig(data/"mott_overlay.png",dpi=150)
         return
