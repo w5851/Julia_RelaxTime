@@ -18,9 +18,15 @@ from scripts.plotting.plot_accessibility import accessibility_record
 profile = load_profile("strict_aps_v2")
 data = ROOT/"data/outputs/results/relaxtime/meson_density/bqs1218"
 out = ROOT/"data/outputs/figures/relaxtime/meson_density"
+checks = out / data.name
 palette = ["#19588a","#bd470f","#00735d","#813781"]
 styles = ["-","--","-.",":"]
 inputs = []
+
+def check_path(filename):
+    checks.mkdir(parents=True, exist_ok=True)
+    return checks / filename
+
 
 def read(path):
     inputs.append(data/path)
@@ -35,7 +41,7 @@ def save(fig, name, params, backgrounds=("#ffffff",)):
     if "preview" in sys.argv:
         from scripts.plotting.plot_quality import measure_figure
         print(measure_figure(fig,intended_width_inches=6.75)["text_overlap_pairs"])
-        fig.savefig(data/(name+".png"),dpi=130)
+        fig.savefig(check_path(name+".png"),dpi=130)
     else:
         dest=out/(key+"_20261218_v1")
         if dest.exists() and "replace" not in sys.argv:
@@ -141,8 +147,8 @@ def plane():
                 ax.plot(upper.index,upper-1,color=color,ls=ls,lw=1.5,
                         label=("$K$" if meson=="K" else r"$\pi$")+" root loss")
             ax.legend(loc="lower left",frameon=False,fontsize=10,ncol=i+1,columnspacing=.8,handlelength=1.6)
-        fig.savefig(data/"mott_overlay.pdf")
-        fig.savefig(data/"mott_overlay.png",dpi=150)
+        fig.savefig(check_path("mott_overlay.pdf"))
+        fig.savefig(check_path("mott_overlay.png"),dpi=150)
         return
     if "overlay" in sys.argv:
         fr=pd.read_csv(data.parent/"q0_bqs_branch_20261215_v1/freezeout_ratios.csv")
@@ -154,7 +160,7 @@ def plane():
                 peak=s.loc[s.Kplus_over_pi_plus.idxmax()]
                 ax.scatter(peak.muB_MeV,peak.T_MeV,color=c,s=20)
             ax.set_xlim(0,900)
-        fig.savefig(data/"internal_overlay.pdf")
+        fig.savefig(check_path("internal_overlay.pdf"))
         return
     save(fig,"plane",[("ratio","#162433","numbered contours")],colors)
 

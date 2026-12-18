@@ -10,7 +10,7 @@
 - W -t12 bqs_plane.jl survey survey 1 2 fine，node2 -t12 bqs_plane.jl survey survey 2 2 fine。温度行 1–101 从 20 到 220 MeV，步长 2，每行从 0 到 900 MeV，步长 5。102–107 为 0、1、2、2.5、3、4 的固定比值线，温度倒序，步长 1。每条路径独立初始化，内部沿用上点种子。失败点独立记录，未填补。汇总以逐行 CSV 和 fail 文件为准，多线程 stdout 行可能交错。
 - W -t3 bqs_plane.jl verify dense 1 1 1e-6，node2 同命令末项 1e-4。每档 100 点覆盖 140–153.75 和 186–196.75 MeV。check.json 比较两机下限及网格的复合变化，非全平面收敛证明。
 - W 的 Python + SciPy 运行 bqs_hrg.py list.dat hrg.csv。输入为 https://raw.githubusercontent.com/vlvovch/Thermal-FIST/c506f065817fed38eb35746d31a43588833b6bdd/input/list/PDG2020/list.dat ，哈希固定在脚本。独立计算理想 HRG，补入反粒子，守恒方程忽略全中性项。1206 点全部通过，32/64 阶差异最大 6.59e-9 以内，归一化守恒残差低于 1e-13。
-- 在仓库内运行 python scripts/analysis/relaxtime/bqs_audit.py，随后 plot_bqs_plane.py 分别传 phase、rays、plane。默认导出要求全新目标目录，作者允许原位替换时增加 replace 参数，预览可附加 preview。plane overlay 生成内部核查版 internal_overlay.pdf。图件在 data/outputs/figures/relaxtime/meson_density/bqs_*_20261218_v1。
+- 在仓库内运行 python scripts/analysis/relaxtime/bqs_audit.py，随后 plot_bqs_plane.py 分别传 phase、rays、plane。默认导出要求全新目标目录，作者允许原位替换时增加 replace 参数，预览可附加 preview。plane overlay 生成内部核查版 internal_overlay.pdf。两种核查图（overlay、mott）均写入 data/outputs/figures/relaxtime/meson_density/bqs1218/。正文图件在 data/outputs/figures/relaxtime/meson_density/bqs_*_20261218_v1。
 
 ## 结果边界
 
