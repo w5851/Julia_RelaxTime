@@ -1,0 +1,6 @@
+(v"1.12.6", 3, (mesh = 512, cut_nodes = 128, tail_nodes = 128, omega_nodes = 192, q_nodes = 48, qmax = 8.0, endpoint_policy = "finite_window", omega_lower_inv_fm = 0.0001), 1.797600702449e9)
+((1.797600935793e9, 2, 100)
+1.797600935793e9, 4, 100)
+(1.797600935807e9, 3, 100)
+(1.797600998929e9, 1, 100)
+DONE

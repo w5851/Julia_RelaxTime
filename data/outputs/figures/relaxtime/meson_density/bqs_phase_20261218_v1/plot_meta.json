@@ -1,0 +1,97 @@
+{
+  "schema_version": "plot_meta_v3",
+  "figure_id": "bqs_phase",
+  "code_commit": "680382d441f770c195fc6d2a70f6607815b10c20",
+  "code_dirty": false,
+  "prescription_id": "q0_lambda_reference",
+  "direct_inputs": [
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_10_K_minus.csv",
+      "sha256": "7117e1fbe2e7c58f8c06476d82bb00f1aa0865bbf8b4e23b1673795a5b2f2909"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_10_K_plus.csv",
+      "sha256": "f3f4012d302a4f38dc3758bae713621fdfd0fd7b816f489c447e1a09d49f1be5"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_10_pi_plus.csv",
+      "sha256": "dc6cebae050cd7d8ad8d6e5cd983820b82283d4aff4b0173489fe9539a9a6f55"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_4_K_minus.csv",
+      "sha256": "d923b0ba1e54ad02ae699cea3492e1b8ad13d66a69ee2a1d266888c0a883e358"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_4_K_plus.csv",
+      "sha256": "9ca00bec4f112cbca796304b0a69720f9e7406dfa0baaf9499b6fc7d0174e386"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_4_pi_plus.csv",
+      "sha256": "8ea112c7bc0e8af1989a6927f597faf2f310031a7a39f34535211bd8134a8282"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_9_K_minus.csv",
+      "sha256": "cc82e4cabc13cfb263ae65ff64390f696754ae40f91cd28e46eefa6a62927db4"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_9_K_plus.csv",
+      "sha256": "8eeea0ab774fed47073ccd1d280cb8632f48ab9844930adbe7be29aa7db953ce"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/p2/phase_9_pi_plus.csv",
+      "sha256": "78b79e8dc1afc92889901b80b3a89a498a85c268eccf71e347d56b78263042a4"
+    }
+  ],
+  "outputs": {
+    "png": {
+      "path": "fig.png",
+      "sha256": "5f314b7caa508b6b32dc3a814b112cc2a2d735ec8a3b3c01dd9bac1545384d15"
+    },
+    "pdf": {
+      "path": "fig.pdf",
+      "sha256": "c9753f2e42c6b9d26cd3949f115b3caa4414964e5300207038e83eb2733b27fa"
+    }
+  },
+  "quality_summary": {
+    "glyph": {
+      "pass": true,
+      "min_height_mm": 2.096211067708333
+    },
+    "line": {
+      "pass": true,
+      "min_width_pt": 1.55,
+      "min_landmark_mm": null
+    },
+    "ticks": {
+      "pass": true,
+      "crowded_pairs": 0,
+      "min_major": 3,
+      "min_minor": 3
+    },
+    "overlap": {
+      "pass": true,
+      "clipped_text": 0,
+      "text_pairs": 0,
+      "legend_pairs": 0,
+      "legend_curves": 0,
+      "legend_landmarks": 0,
+      "legend_overflows": 0
+    },
+    "contrast": {
+      "pass": true,
+      "min_ratio": 5.157225903039384
+    },
+    "vector": {
+      "pass": true,
+      "page_count": 1,
+      "font_count": 3,
+      "fonts_embedded": true,
+      "raster_image_count": 0,
+      "type3_font_count": 0
+    },
+    "size_inches": [
+      6.75,
+      5.15
+    ]
+  }
+}

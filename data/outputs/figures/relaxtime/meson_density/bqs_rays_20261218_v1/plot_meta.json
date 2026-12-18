@@ -1,0 +1,69 @@
+{
+  "schema_version": "plot_meta_v3",
+  "figure_id": "bqs_rays",
+  "code_commit": "680382d441f770c195fc6d2a70f6607815b10c20",
+  "code_dirty": false,
+  "prescription_id": "q0_lambda_reference",
+  "direct_inputs": [
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/rays.csv",
+      "sha256": "83f531961fd7d411cd3f0fa6add436a6ca6ceb7e226cafe85d2ffb5362af655c"
+    },
+    {
+      "path": "data/outputs/results/relaxtime/meson_density/bqs1218/w/hrg.csv",
+      "sha256": "ab3a62b905b2661ec63b8e5250d5d1fec3f8bb743b44f9dc631af667cd9371d8"
+    }
+  ],
+  "outputs": {
+    "png": {
+      "path": "fig.png",
+      "sha256": "6eee4251cc77790c4f629847c1d8cef6acecc829b5f4a0a29ba27c124c50d31f"
+    },
+    "pdf": {
+      "path": "fig.pdf",
+      "sha256": "7481066323ce5e4fcf75bf32d49d731c3e3cf5493033d3bf9e48c18650bbf7be"
+    }
+  },
+  "quality_summary": {
+    "glyph": {
+      "pass": true,
+      "min_height_mm": 2.096211067708333
+    },
+    "line": {
+      "pass": true,
+      "min_width_pt": 1.25,
+      "min_landmark_mm": 1.5875
+    },
+    "ticks": {
+      "pass": true,
+      "crowded_pairs": 0,
+      "min_major": 4,
+      "min_minor": 3
+    },
+    "overlap": {
+      "pass": true,
+      "clipped_text": 0,
+      "text_pairs": 0,
+      "legend_pairs": 0,
+      "legend_curves": 0,
+      "legend_landmarks": 0,
+      "legend_overflows": 0
+    },
+    "contrast": {
+      "pass": true,
+      "min_ratio": 5.157225903039384
+    },
+    "vector": {
+      "pass": true,
+      "page_count": 1,
+      "font_count": 3,
+      "fonts_embedded": true,
+      "raster_image_count": 0,
+      "type3_font_count": 0
+    },
+    "size_inches": [
+      6.75,
+      5.7
+    ]
+  }
+}

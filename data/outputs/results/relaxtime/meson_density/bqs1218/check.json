@@ -1,0 +1,30 @@
+{
+  "Rp": {
+    "140": {
+      "lower_window_max_relative_change": 2.9976021664879227e-14,
+      "resolution_and_window_max_relative_change": 8.528706970212241e-06,
+      "max_T": 153.0,
+      "min_T": 140.0
+    },
+    "186": {
+      "lower_window_max_relative_change": 3.053157694110631e-06,
+      "resolution_and_window_max_relative_change": 1.7820519442324212e-05,
+      "max_T": 189.0,
+      "min_T": 194.0
+    }
+  },
+  "Rm": {
+    "140": {
+      "lower_window_max_relative_change": 0.0,
+      "resolution_and_window_max_relative_change": 8.899842862897245e-06,
+      "max_T": 147.0,
+      "min_T": 140.0
+    },
+    "186": {
+      "lower_window_max_relative_change": 0.0,
+      "resolution_and_window_max_relative_change": 2.7996002428087863e-05,
+      "max_T": 196.0,
+      "min_T": 186.0
+    }
+  }
+}
