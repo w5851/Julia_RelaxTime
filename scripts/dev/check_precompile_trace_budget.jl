@@ -12,11 +12,11 @@ const _TRACE_EXPR = "ENV[\"UNIT_FILES\"]=\"pnjl/test_conserved_charge_susceptibi
 const NO_SYS_CMD = `$(Base.julia_cmd()) --project=$(PROJECT_ROOT) --trace-compile=$(joinpath(TRACE_DIR, "unit_conserved_no_sys.jl")) -e $(_TRACE_EXPR)`
 const WITH_SYS_CMD = `$(Base.julia_cmd()) --sysimage=$(SYSIMAGE_PATH) --project=$(PROJECT_ROOT) --trace-compile=$(joinpath(TRACE_DIR, "unit_conserved_with_sys.jl")) -e $(_TRACE_EXPR)`
 
-# Recent Ubuntu CI runs (Julia 1.12.5) observed up to 1047 lines without
-# the sysimage and 402 with it. Cap the work left in each mode; covering
-# more statements with the sysimage can increase both diagnostic deltas.
-const MAX_NO_SYS_LINES = 1100
-const MAX_WITH_SYS_LINES = 450
+# Ubuntu, Julia 1.12.5, conserved-charge suite (59 checks). December 2026
+# runs peaked at 1227 / 514. Keep about 5% headroom in each mode.
+# See docs/dev/agent_command_reference.md for the before/after runs.
+const MAX_NO_SYS_LINES = 1280
+const MAX_WITH_SYS_LINES = 540
 
 function trace_budget_errors(no_sys_count::Int, with_sys_count::Int)
     errors = String[]

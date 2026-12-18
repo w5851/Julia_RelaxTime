@@ -181,9 +181,18 @@ julia --project=. scripts/dev/sync_claude_skills.jl --check
 ```
 
 The scheduled precompile check runs on Ubuntu with Julia 1.12.5. It caps the trace at
-1100 lines without a sysimage and 450 with a fresh sysimage. Statements found only
+1280 lines without a sysimage and 540 with a fresh sysimage. Statements found only
 in the trace without the sysimage, including the focused AD subset, are reported as
 coverage diagnostics.
+
+The previous caps were 1100 and 450 lines. The same 59 checks passed in both modes
+at [1042/406 on Dec 11](https://github.com/w5851/Julia_RelaxTime/actions/runs/48847530346),
+[1151/473 after the transport and PNJL changes](https://github.com/w5851/Julia_RelaxTime/actions/runs/49001555011)
+and [1221/514 after the thermal integral changes](https://github.com/w5851/Julia_RelaxTime/actions/runs/49133385854).
+At `b6d23138`, the [Dec 17](https://github.com/w5851/Julia_RelaxTime/actions/runs/50012441770)
+and [Dec 18](https://github.com/w5851/Julia_RelaxTime/actions/runs/50258048483)
+runs recorded 1215/514 and 1227/514. The revised caps allow about 5% above
+the observed maxima. These counts measure compilation statements only.
 
 Task scope and progress live in the conversation, an existing issue/PR, or the task's saved outputs.
 
